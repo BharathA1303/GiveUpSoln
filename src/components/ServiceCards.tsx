@@ -2,6 +2,12 @@ import type { ReactNode } from 'react'
 import type { SimpleIcon } from 'simple-icons'
 import {
   siDocker,
+  siGoogleads,
+  siGoogleanalytics,
+  siMake,
+  siMeta,
+  siN8n,
+  siZapier,
   siFigma,
   siFlutter,
   siFramer,
@@ -243,6 +249,96 @@ function PipelineArt() {
 /* The deck                                                            */
 /* ------------------------------------------------------------------ */
 
+/** Ad creative (poster) + sponsored unit + campaign trend */
+function AdsArt() {
+  return (
+    <svg viewBox="0 0 160 110" className={artCls} {...line}>
+      {/* poster */}
+      <g transform="rotate(-6 34 54)">
+        <rect x="8" y="12" width="52" height="80" rx="6" strokeWidth="1.6" />
+        <circle cx="34" cy="38" r="12" fill="currentColor" opacity="0.18" />
+        <path d="M22 44l8-10 6 7 4-4 8 9" />
+        <path d="M16 62h36M16 69h24" opacity="0.7" />
+        <rect x="16" y="76" width="22" height="8" rx="4" fill="currentColor" opacity="0.85" stroke="none" />
+      </g>
+      {/* sponsored ad unit */}
+      <rect x="72" y="10" width="80" height="44" rx="7" />
+      <text x="79" y="21" fontSize="6.5" fill="currentColor" stroke="none" opacity="0.6" fontFamily="var(--font-mono)">
+        Sponsored · ad
+      </text>
+      <path d="M79 30h48M79 37h34" opacity="0.7" />
+      <rect x="118" y="40" width="28" height="9" rx="4.5" fill="currentColor" stroke="none" />
+      {/* campaign trend */}
+      <path d="M74 100h80M74 100V64" opacity="0.35" />
+      <path d="M76 96L90 90L102 92L114 80L126 82L138 70L152 66" strokeWidth="1.8" pathLength="1" className="svc-draw" />
+      <g className="node-pulse">
+        <rect x="118" y="58" width="36" height="12" rx="6" fill="currentColor" stroke="none" />
+        <text x="136" y="66.5" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#fff7ed" stroke="none" fontFamily="var(--font-mono)">
+          CTR 4.8%
+        </text>
+      </g>
+    </svg>
+  )
+}
+
+/** n8n-style workflow: trigger → AI agent → three actions, packets flowing */
+function FlowArt() {
+  const outs = [
+    { y: 18, label: 'gmail' },
+    { y: 55, label: 'sheets' },
+    { y: 92, label: 'crm' },
+  ]
+  const edgeIn = 'M30 55C42 55 46 55 58 55'
+  const edge = (y: number) => `M86 55C102 55 104 ${y} 122 ${y}`
+  return (
+    <svg viewBox="0 0 160 110" className={artCls} {...line}>
+      {/* edges */}
+      <path d={edgeIn} className="dash-flow" strokeWidth="1.6" />
+      {outs.map((o) => (
+        <path key={o.y} d={edge(o.y)} className="dash-flow" strokeWidth="1.6" />
+      ))}
+      {/* execution packets */}
+      <circle r="2.6" fill="currentColor" stroke="none">
+        <animateMotion dur="2.4s" repeatCount="indefinite" path={edgeIn} keyTimes="0;0.4;1" keyPoints="0;1;1" calcMode="linear" />
+      </circle>
+      {outs.map((o, i) => (
+        <circle key={`p${o.y}`} r="2.6" fill="currentColor" stroke="none">
+          <animateMotion
+            dur="2.4s"
+            begin={`${i * 0.12}s`}
+            repeatCount="indefinite"
+            path={edge(o.y)}
+            keyTimes="0;0.45;1"
+            keyPoints="0;0;1"
+            calcMode="linear"
+          />
+        </circle>
+      ))}
+      {/* trigger */}
+      <rect x="6" y="43" width="24" height="24" rx="7" strokeWidth="1.6" />
+      <path d="M15 50l6 5-6 5" strokeWidth="1.6" />
+      {/* AI agent */}
+      <rect x="58" y="39" width="28" height="32" rx="8" strokeWidth="1.8" className="node-pulse" />
+      <text x="72" y="58" textAnchor="middle" fontSize="8" fontWeight="700" fill="currentColor" stroke="none" fontFamily="var(--font-mono)">
+        AI
+      </text>
+      {/* actions */}
+      {outs.map((o, i) => (
+        <g key={`n${o.y}`}>
+          <rect x="122" y={o.y - 9} width="18" height="18" rx="5" strokeWidth="1.5" />
+          <circle cx="131" cy={o.y} r="3" fill="currentColor" stroke="none" className="node-pulse" style={{ animationDelay: `${0.9 + i * 0.15}s` }} />
+          <text x="144" y={o.y + 2.5} fontSize="6.5" fill="currentColor" stroke="none" opacity="0.7" fontFamily="var(--font-mono)">
+            {o.label}
+          </text>
+        </g>
+      ))}
+      <text x="6" y="104" fontSize="6.5" fill="currentColor" stroke="none" opacity="0.6" fontFamily="var(--font-mono)">
+        ✓ executed · 1.2s
+      </text>
+    </svg>
+  )
+}
+
 const glowBlob = (cls: string) => <div className={`blob animate-drift ${cls}`} />
 
 /** Order matters: index 0 is the hero card, the rest follow round the ring. */
@@ -340,6 +436,36 @@ export const serviceCards: { id: string; node: ReactNode }[] = [
         art={<PipelineArt />}
         surface="bg-[#0c221e] border border-white/10"
         glow={glowBlob('top-[2%] left-[14%] h-[48%] w-[72%] bg-[#2fae8f]/55')}
+      />
+    ),
+  },
+  {
+    id: 'growth',
+    node: (
+      <ServiceCard
+        index="07"
+        label="Growth & Ads"
+        title={<>Ads that run.<br />Posters that pop.</>}
+        body="Google & Meta campaigns, scroll-stopping creatives and posters — tracked down to every click."
+        stack={[{ icon: siGoogleads, color: '#4285F4' }, { icon: siMeta, color: '#0467DF' }, { icon: siGoogleanalytics, color: '#E37400' }]}
+        art={<AdsArt />}
+        light
+        surface="bg-[linear-gradient(160deg,#fff7ed_0%,#fed7aa_42%,#fb923c_100%)] border border-white/60"
+      />
+    ),
+  },
+  {
+    id: 'automation',
+    node: (
+      <ServiceCard
+        index="08"
+        label="Workflow Automation"
+        title={<>Busywork,<br />on autopilot</>}
+        body="n8n, Zapier and Make workflows wired to AI — leads, reports and follow-ups that run themselves."
+        stack={[{ icon: siN8n, color: '#EA4B71' }, { icon: siZapier, color: '#FF4F00' }, { icon: siMake, color: '#B57BFF' }]}
+        art={<FlowArt />}
+        surface="bg-[#1a0d16] border border-white/10"
+        glow={glowBlob('top-[4%] left-[16%] h-[46%] w-[70%] bg-[#ea4b71]/45')}
       />
     ),
   },

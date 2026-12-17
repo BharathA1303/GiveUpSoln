@@ -264,6 +264,8 @@ body {
 .bracket-r { animation: bracket-r 3.2s ease-in-out infinite; }
 
 /* ---------- Service card line-art ---------- */
+@keyframes svc-draw { 0% { stroke-dashoffset: 1; } 55%, 100% { stroke-dashoffset: 0; } }
+.svc-draw { stroke-dasharray: 1; animation: svc-draw 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @keyframes node-pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 .node-pulse { animation: node-pulse 2.4s ease-in-out infinite; }
 @keyframes dash-flow { to { stroke-dashoffset: -40; } }
@@ -320,6 +322,12 @@ body {
   }
   22%, 100% { color: rgb(255 255 255 / 0.82); background-color: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16); box-shadow: none; }
 }
+
+/* ---------- Manifesto extras ---------- */
+@keyframes inf-draw { 0% { stroke-dashoffset: 1; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -1; } }
+.inf-draw { stroke-dasharray: 1; animation: inf-draw 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes star-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.star-breathe { transform-origin: 50% 50%; animation: star-breathe 3.6s ease-in-out infinite; }
 
 /* ---------- Team pendulum objects ---------- */
 @keyframes rk-flicker { 0%, 100% { transform: scaleY(1) scaleX(1); opacity: 1; } 50% { transform: scaleY(0.78) scaleX(0.92); opacity: 0.85; } }
@@ -431,12 +439,15 @@ body {
   .uptime-bar,
   .txt-grad,
   .spin-slow,
+  .inf-draw,
+  .star-breathe,
   .rk-flame,
   .cl-arrow,
   .hero-chip,
   .live-ui *,
   .chip-ping,
-  .dash-flow {
+  .dash-flow,
+  .svc-draw {
     animation: none;
   }
 }
