@@ -177,7 +177,6 @@ export function Footer() {
       {/* bottom bar */}
       <div className="mt-6 flex flex-col gap-3 border-t border-ink/10 px-[5%] py-5 font-mono text-[10px] tracking-[0.15em] text-ink/45 uppercase sm:flex-row sm:items-center sm:justify-between md:px-[3.5%] md:text-[11px]">
         <span>© {new Date().getFullYear()} GiveUp Solutions</span>
-        <span>Built with React · Three.js · GSAP</span>
         <button onClick={toTop} className="text-left uppercase transition-colors hover:text-ink sm:text-right">
           Back to top ↑
         </button>

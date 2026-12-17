@@ -303,6 +303,24 @@ body {
 @keyframes spin-z { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin-z 6s linear infinite; }
 
+/* ---------- Hero capability chips ---------- */
+.hero-chip {
+  color: rgb(255 255 255 / 0.82);
+  background-color: rgb(255 255 255 / 0.06);
+  border-color: rgb(255 255 255 / 0.16);
+  animation: chip-glow 8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes chip-glow {
+  0% { color: rgb(255 255 255 / 0.82); background-color: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16); box-shadow: none; }
+  4%, 16% {
+    color: #0b0b10;
+    background-color: #fff;
+    border-color: #fff;
+    box-shadow: 0 0 28px -4px rgb(216 180 254 / 0.85);
+  }
+  22%, 100% { color: rgb(255 255 255 / 0.82); background-color: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.16); box-shadow: none; }
+}
+
 /* ---------- Live UI tiles (stack tunnel) ---------- */
 @keyframes bar-bounce { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes ticker-up { to { transform: translateY(-50%); } }
@@ -374,6 +392,7 @@ body {
   .uptime-bar,
   .txt-grad,
   .spin-slow,
+  .hero-chip,
   .live-ui *,
   .dash-flow {
     animation: none;

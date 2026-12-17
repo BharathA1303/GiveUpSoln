@@ -7,7 +7,10 @@ import { serviceCards } from '../components/ServiceCards'
 const CARD_COUNT = serviceCards.length
 const STEP = 360 / CARD_COUNT
 
-const rotatingWords = ['ships first', 'scales hard', 'just works', 'hits different']
+/** Capabilities row under the headline — a highlight steps through them */
+const capabilities = ['Web Apps', 'Mobile', 'AI & Agents', 'Cloud', 'Product Design']
+
+const rotatingWords = ['ships first', 'never quits', 'scales hard', 'hits different']
 
 /** Big kinetic marquee — mixed type styles for a louder, editorial feel */
 const marqueeWords: { t: string; s: 'solid' | 'outline' | 'grad' }[] = [
@@ -20,14 +23,6 @@ const marqueeWords: { t: string; s: 'solid' | 'outline' | 'grad' }[] = [
 ]
 
 const stack = ['React', 'Next.js', 'TypeScript', 'Node', 'Python', 'Flutter', 'AWS', 'GCP', 'Kubernetes', 'OpenAI', 'Postgres', 'Figma']
-
-const avatarGradients = [
-  'linear-gradient(135deg,#a78bfa,#6d28d9)',
-  'linear-gradient(135deg,#f0abfc,#be185d)',
-  'linear-gradient(135deg,#67e8f9,#1d4ed8)',
-  'linear-gradient(135deg,#bef264,#15803d)',
-  'linear-gradient(135deg,#fdba74,#9a3412)',
-]
 
 /**
  * Hero + "What we do" carousel as ONE pinned scroll scene, so the
@@ -55,8 +50,7 @@ export function HeroShowcase() {
       const panel = one('[data-panel]')
       const heading = one('[data-heading]')
       const lower = one('[data-lower]')
-      const caption = one('[data-caption]')
-      const status = one('[data-status]')
+      const chips = one('[data-chips]')
       const tickerWrap = one('[data-ticker]')
       const anchor = one('[data-anchor]')
       const intro = one('[data-intro]')
@@ -127,11 +121,11 @@ export function HeroShowcase() {
             gsap
               .timeline({ defaults: { ease: 'expo.out' } })
               .from(panel, { scale: 0.965, autoAlpha: 0, duration: 1.4 })
-              .from(q('[data-status] [data-in]'), { y: 14, autoAlpha: 0, duration: 1 }, 0.2)
               .from(q('[data-line]'), { yPercent: 115, duration: 1.4, stagger: 0.12 }, 0.3)
               .from(intro, { y: 90, rotationX: 22, autoAlpha: 0, duration: 1.6 }, 0.45)
               .from(q('[data-lower] [data-in]'), { y: 24, autoAlpha: 0, duration: 1.1, stagger: 0.08 }, 0.65)
-              .from(q('[data-caption] [data-in], [data-ticker] [data-in]'), { y: 16, autoAlpha: 0, duration: 1.1 }, 1)
+              .from(q('[data-ticker] [data-in]'), { y: 16, autoAlpha: 0, duration: 1.1 }, 1)
+              .from(q('[data-chip-in]'), { y: 18, autoAlpha: 0, duration: 1, stagger: 0.07 }, 0.85)
 
             /* Rotating word in the headline.
                Every word starts hidden except the first; incoming tweens use
@@ -197,8 +191,8 @@ export function HeroShowcase() {
           // Phase 1 — hero recedes
           tl.to(heading, { scale: 0.84, yPercent: 18, autoAlpha: 0, filter: 'blur(6px)', duration: 1.4, ease: 'power2.in' }, 0)
             .to(lower, { y: -40, autoAlpha: 0, duration: 1.1, ease: 'power2.in' }, 0.05)
-            .to([caption, tickerWrap], { autoAlpha: 0, duration: 0.8 }, 0)
-            .to(status, { y: -20, autoAlpha: 0, duration: 0.8, ease: 'power2.in' }, 0)
+            .to(tickerWrap, { autoAlpha: 0, duration: 0.8 }, 0)
+            .to(chips, { y: -30, autoAlpha: 0, duration: 1, ease: 'power2.in' }, 0.02)
             .to(
               anchor,
               {
@@ -270,19 +264,9 @@ export function HeroShowcase() {
         <HeroBackground active={bgActive} />
 
         <div className="pointer-events-none relative z-10 h-full text-white [&_a]:pointer-events-auto">
-          <div data-status className="absolute top-[11%] left-[6%] md:top-[12%] md:left-[8.5%]">
-            <span
-              data-in
-              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 py-1.5 pr-3.5 pl-2.5 text-[12px] font-medium text-white/90 backdrop-blur-md"
-            >
-              <span className="animate-pulse-dot size-2 rounded-full bg-[#c4ff5a]" />
-              Now booking builds for 2027
-            </span>
-          </div>
-
           <h1
             data-heading
-            className="display absolute top-[16%] left-[6%] origin-top-left text-[clamp(3.2rem,12vw,8.8rem)] md:top-[17%] md:left-[8.5%] md:text-[clamp(3.6rem,7.4vw,9rem)]"
+            className="display absolute top-[16%] left-[6%] origin-top-left text-[clamp(3.2rem,12vw,8.8rem)] md:top-[15%] md:left-[8.5%] md:text-[clamp(3.6rem,7.4vw,9rem)]"
           >
             <span className="sr-only">Software that {rotatingWords[0]}</span>
             <span aria-hidden="true" className="block overflow-hidden pb-[0.08em]">
@@ -303,46 +287,46 @@ export function HeroShowcase() {
             </span>
           </h1>
 
+          {/* capabilities row (desktop) */}
+          <div data-chips className="absolute top-[50%] left-[8.5%] hidden md:block">
+            <ul aria-label="What we build" className="flex flex-wrap gap-2.5">
+              {capabilities.map((c, i) => (
+                <li
+                  key={c}
+                  data-chip-in
+                  className="hero-chip flex items-center gap-2.5 rounded-full border px-4 py-2 text-[14px] font-medium backdrop-blur-md"
+                  style={{ animationDelay: `${i * 1.6}s` }}
+                >
+                  <span className="font-mono text-[11px] opacity-60">0{i + 1}</span>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+
           <div
             data-lower
             className="absolute top-[47%] left-[6%] max-w-[88%] md:top-auto md:bottom-[13%] md:left-[8.5%] md:max-w-[400px]"
           >
             <p data-in className="text-[14px] leading-[1.55] text-white/85 md:text-[15px]">
-              Turn ideas into products and roadmaps into releases. One senior crew that designs, engineers and
-              ships across every platform you already run on.
+              You bring the wild idea. We turn it into a real product — designed, engineered and shipped across
+              web, mobile, cloud and AI. <span className="text-white">No fluff. No hand-offs. No giving up.</span>
             </p>
             <div data-in className="mt-6 flex flex-wrap gap-2.5">
               <a
                 href="#our-work"
                 className="rounded-xl border border-white/15 bg-[rgb(60_24_130/0.65)] px-4 py-3 text-sm font-medium backdrop-blur-md transition-colors hover:bg-[rgb(80_36_160/0.8)]"
               >
-                See our work
+                See the receipts
               </a>
               <a
                 href="#lets-cook"
                 className="group flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-medium text-ink transition-transform hover:scale-[1.02]"
               >
-                Start a project
+                Start building
                 <span className="transition-transform group-hover:translate-x-0.5">→</span>
               </a>
             </div>
-            <div
-              data-in
-              className="mt-6 inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/10 py-1.5 pr-4 pl-1.5 backdrop-blur-md"
-            >
-              <div className="flex -space-x-2">
-                {avatarGradients.map((g) => (
-                  <span key={g} className="size-6 rounded-full border-2 border-[#3b1590]" style={{ background: g }} />
-                ))}
-              </div>
-              <span className="text-[13px] text-white/85">Trusted by 120+ product teams</span>
-            </div>
-          </div>
-
-          <div data-caption className="absolute right-[8%] bottom-[12%] hidden max-w-[270px] md:block">
-            <p data-in className="text-right text-[13px] leading-[1.5] text-white/60">
-              From discovery to deployment — GiveUp keeps the whole build loop under one roof.
-            </p>
           </div>
 
           {/* tech stack ticker */}

@@ -82,7 +82,7 @@ export function Beyond() {
   return (
     <section
       ref={root}
-      id="whos-behind"
+      id="manifesto"
       aria-labelledby="beyond-title"
       className="relative z-10 -mt-[30px] h-svh overflow-hidden rounded-t-[30px] bg-[#08070c] text-white"
     >
