@@ -1,45 +1,41 @@
 import { useRef } from 'react'
-import { gsap, useGSAP } from '../lib/gsap'
+import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
+import { liveTiles, type LiveTileKey } from '../components/LiveTiles'
 
-/* Tile looks — gradients only (no blur filters) to keep the tunnel cheap. */
-const looks = {
-  chrome:
-    'bg-[conic-gradient(from_200deg_at_60%_45%,#f4f4f6,#8d8f97_14%,#e6e6ea_28%,#6f7179_42%,#f2f2f5_56%,#9a9ca3_72%,#dcdce1_86%,#f4f4f6)]',
-  steel:
-    'bg-[linear-gradient(135deg,#c7ccd8_0%,#8fa3c9_45%,#4062b3_100%)] [background-image:repeating-linear-gradient(120deg,rgb(255_255_255/0.08)_0_1px,transparent_1px_6px),linear-gradient(135deg,#c7ccd8_0%,#8fa3c9_45%,#4062b3_100%)]',
-  ember: 'bg-[#1a0a0c] [background-image:radial-gradient(45%_40%_at_45%_45%,#b91c1c_0%,rgb(127_29_29/0.4)_45%,transparent_75%)]',
-  violet: 'bg-[#140a24] [background-image:radial-gradient(50%_45%_at_50%_40%,#a855f7_0%,rgb(107_33_168/0.45)_45%,transparent_75%)]',
-  moss: 'bg-[#0b1a10] [background-image:radial-gradient(50%_45%_at_50%_50%,#16a34a_0%,rgb(21_128_61/0.35)_45%,transparent_75%)]',
-  lime: 'bg-transparent [background-image:radial-gradient(50%_50%_at_50%_50%,#d9f99d_0%,#84cc16_35%,transparent_70%)]',
-  amber: 'bg-[#170f08] [background-image:radial-gradient(40%_40%_at_50%_55%,#f59e0b_0%,rgb(180_83_9/0.4)_45%,transparent_75%)]',
-  night: 'bg-[#0d1020] [background-image:radial-gradient(22%_22%_at_50%_50%,#e0e7ff_0%,rgb(129_140_248/0.4)_45%,transparent_80%)]',
-  slate: 'bg-[#2a2a30]',
+type Tile = {
+  key: LiveTileKey
+  x: number // % of viewport width from centre
+  y: number // % of viewport height from centre
+  w: number // vw
+  z: number // starting depth (px)
+  shape: 'wide' | 'tall' | 'square'
+  mobile?: boolean
 }
 
-type Tile = { label: string; x: number; y: number; w: number; z: number; look: keyof typeof looks; tall?: boolean; mobile?: boolean }
+const ASPECT = { wide: '4 / 3', tall: '3 / 4', square: '1 / 1' } as const
 
-/* Hand-placed so the composition never covers the headline. x/y are % of viewport from centre; w is vw. */
+/* Hand-placed: early (near) tiles sit around the edges so the headline stays clear. */
 const tiles: Tile[] = [
-  { label: 'Design tokens', x: -26, y: -22, w: 20, z: -300, look: 'steel', mobile: true },
-  { label: 'Auth kit', x: 22, y: 26, w: 19, z: -700, look: 'chrome', mobile: true },
-  { label: 'Payments', x: -34, y: 18, w: 9, z: -500, look: 'ember', tall: true, mobile: true },
-  { label: 'AI agents', x: 40, y: -30, w: 6, z: -900, look: 'violet', tall: true, mobile: true },
-  { label: 'Realtime', x: 34, y: -6, w: 7, z: -350, look: 'moss' },
-  { label: '', x: 30, y: 4, w: 5, z: -200, look: 'lime' },
-  { label: 'Analytics', x: -12, y: 36, w: 8, z: -1100, look: 'amber', mobile: true },
-  { label: 'Search', x: 12, y: 30, w: 7, z: -1300, look: 'night' },
-  { label: 'CMS', x: -40, y: -36, w: 6, z: -1500, look: 'violet' },
-  { label: 'Billing', x: -6, y: -34, w: 16, z: -1700, look: 'chrome', mobile: true },
-  { label: 'Feature flags', x: 28, y: 32, w: 8, z: -1900, look: 'ember' },
-  { label: 'Edge cache', x: -30, y: 4, w: 12, z: -2100, look: 'steel', mobile: true },
-  { label: 'Notifications', x: 38, y: 14, w: 7, z: -2300, look: 'violet', tall: true },
-  { label: 'Onboarding', x: 8, y: -12, w: 5, z: -2500, look: 'slate' },
-  { label: 'Media', x: -20, y: 28, w: 9, z: -2700, look: 'moss', mobile: true },
-  { label: 'Chat', x: 20, y: -26, w: 10, z: -2900, look: 'night' },
+  { key: 'analytics', x: -29, y: -22, w: 17, z: -250, shape: 'wide', mobile: true },
+  { key: 'auth', x: 27, y: 20, w: 12.5, z: -650, shape: 'tall', mobile: true },
+  { key: 'payments', x: -32, y: 22, w: 13.5, z: -500, shape: 'square', mobile: true },
+  { key: 'ai', x: 33, y: -24, w: 13, z: -950, shape: 'tall', mobile: true },
+  { key: 'flags', x: 37, y: 4, w: 12, z: -1200, shape: 'square' },
+  { key: 'search', x: -6, y: 33, w: 17, z: -1400, shape: 'wide', mobile: true },
+  { key: 'realtime', x: -36, y: -32, w: 15, z: -1600, shape: 'wide' },
+  { key: 'notifications', x: 14, y: -31, w: 12.5, z: -1800, shape: 'tall' },
+  { key: 'edge', x: 31, y: 30, w: 11, z: -2000, shape: 'square', mobile: true },
+  { key: 'billing', x: -31, y: 6, w: 13, z: -2200, shape: 'square' },
+  { key: 'frontend', x: 12, y: 27, w: 14, z: -2400, shape: 'wide', mobile: true },
+  { key: 'onboarding', x: 36, y: -8, w: 11.5, z: -2600, shape: 'tall' },
+  { key: 'tokens', x: -20, y: -30, w: 16, z: -2800, shape: 'wide', mobile: true },
+  { key: 'backend', x: -14, y: 24, w: 14, z: -3000, shape: 'wide', mobile: true },
+  { key: 'media', x: 22, y: -18, w: 15, z: -3200, shape: 'wide' },
 ]
 
-const TRAVEL = 3400
+const TRAVEL = 3900
+const FAR = -3400
 
 /**
  * "A stack that keeps growing" — tiles fly out of the dark toward the
@@ -54,6 +50,8 @@ export function Library() {
       const el = root.current!
       const nodes = q('[data-tile]') as HTMLElement[]
       bindNavTheme(el, 'dark', 'dark')
+      // Only run the tiles' CSS animations while the section is on screen
+      ScrollTrigger.create({ trigger: el, start: 'top bottom', end: 'bottom top', toggleClass: 'is-live' })
 
       const state = { p: 0 }
       const apply = () => {
@@ -65,7 +63,7 @@ export function Library() {
           const t = tiles[i]
           const z = t.z + state.p * TRAVEL
           // fog in from the distance, fade as it passes the camera
-          const fogIn = gsap.utils.clamp(0, 1, (z + 2900) / 900)
+          const fogIn = gsap.utils.clamp(0, 1, (z - FAR) / 900)
           const fogOut = 1 - gsap.utils.clamp(0, 1, (z - 350) / 350)
           const o = fogIn * fogOut
           n.style.opacity = String(o)
@@ -99,34 +97,35 @@ export function Library() {
   return (
     <section
       ref={root}
+      data-lib
       aria-labelledby="lib-title"
       className="relative h-svh overflow-hidden bg-[#07070a] text-white"
     >
       <div className="absolute inset-0" style={{ perspective: '900px', perspectiveOrigin: '50% 50%' }}>
         <div className="absolute top-1/2 left-1/2 h-0 w-0" style={{ transformStyle: 'preserve-3d' }}>
-          {tiles.map((t, i) => (
-            <div
-              key={i}
-              data-tile
-              data-i={i}
-              aria-hidden="true"
-              className={`invisible absolute will-change-transform ${t.mobile ? '' : 'hidden md:block'}`}
-              style={{
-                width: `max(${t.w}vw, ${t.w * 9}px)`,
-                aspectRatio: t.tall ? '3 / 4.2' : '4 / 3',
-                marginLeft: `calc(max(${t.w}vw, ${t.w * 9}px) / -2)`,
-                marginTop: `calc(max(${t.w}vw, ${t.w * 9}px) * ${t.tall ? 1.4 : 0.75} / -2)`,
-              }}
-            >
-              <div className={`relative h-full w-full overflow-hidden rounded-[10px] ${looks[t.look]}`}>
-                {t.label && (
-                  <span className="absolute top-2 left-2.5 font-mono text-[9px] text-white/55 mix-blend-difference md:text-[10px]">
-                    {t.label}
-                  </span>
-                )}
+          {tiles.map((t, i) => {
+            const width = `max(${t.w}vw, ${t.w * 12}px)`
+            const ratio = t.shape === 'wide' ? 0.75 : t.shape === 'tall' ? 4 / 3 : 1
+            return (
+              <div
+                key={t.key}
+                data-tile
+                data-i={i}
+                aria-hidden="true"
+                className={`invisible absolute will-change-transform ${t.mobile ? '' : 'hidden md:block'}`}
+                style={{
+                  width,
+                  aspectRatio: ASPECT[t.shape],
+                  marginLeft: `calc(${width} / -2)`,
+                  marginTop: `calc(${width} * ${ratio} / -2)`,
+                  // every widget is sized in em → scales with its tile
+                  fontSize: `calc(${width} * 0.062)`,
+                }}
+              >
+                {liveTiles[t.key]}
               </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       </div>
 

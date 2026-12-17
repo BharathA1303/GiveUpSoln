@@ -5,15 +5,15 @@ import { bindNavTheme } from '../lib/navTheme'
 /** Concave four-point star (matches the reference's curved sides). */
 const STAR_PATH = 'M50 0C53.5 33 67 46.5 100 50C67 53.5 53.5 67 50 100C46.5 67 33 53.5 0 50C33 46.5 46.5 33 50 0Z'
 
-/* Placeholder figures — replace with real numbers before launch. */
+/* Brand promises rather than invented metrics. */
 const stats = [
-  { value: '2 wks', label: 'To first release' },
-  { value: '40+', label: 'Products shipped' },
-  { value: '1', label: 'Team, every layer' },
+  { value: '0', label: 'Ideas given up on' },
+  { value: '∞', label: "Iterations till it's right" },
+  { value: '1', label: 'Crew, every layer' },
 ]
 
 /**
- * "Beyond the backlog" — pinned dark scene.
+ * "Never give up." — the brand motto as a pinned dark scene.
  * star grows in → copy + stats reveal → words recede →
  * star zooms until it fills the screen (the wipe into Selected Work).
  */
@@ -91,10 +91,12 @@ export function Beyond() {
 
       <h2 id="beyond-title" className="display">
         <span data-word-wrap className="absolute top-[12%] left-[5%] block overflow-hidden pb-[0.06em] text-[clamp(3.6rem,11vw,6rem)] md:top-[11%] md:left-[3.5%] md:text-[clamp(4rem,9.6vw,11.5rem)]">
-          <span data-word className="block">Beyond</span>
+          <span data-word className="block">Never</span>
         </span>
         <span data-word-wrap className="absolute right-[5%] bottom-[7%] block overflow-hidden pb-[0.1em] text-[clamp(3.6rem,11vw,6rem)] md:right-[2.5%] md:bottom-[6%] md:text-[clamp(4rem,9.6vw,11.5rem)]">
-          <span data-word className="block">the backlog</span>
+          <span data-word className="block">
+            give <span className="txt-grad">up.</span>
+          </span>
         </span>
       </h2>
 
@@ -114,12 +116,12 @@ export function Beyond() {
         className="absolute bottom-[26%] left-[5%] max-w-[88%] space-y-3 text-[13px] leading-[1.55] text-white/60 md:bottom-[18%] md:left-[10%] md:max-w-[360px] md:text-[14px]"
       >
         <p>
-          GiveUp Solutions is a product engineering studio that turns ideas into shipped software — designing,
-          building and scaling it across web, mobile, cloud and AI.
+          <span className="text-white">The name&apos;s a promise, not a mood.</span> GiveUp Solutions exists so your idea
+          never gets shelved — we design, engineer and ship it across web, mobile, cloud and AI.
         </p>
         <p className="hidden md:block">
-          One team, every layer: design, code and infrastructure. No hand-offs, no lost context — just momentum that
-          keeps pace with your roadmap.
+          Stalled sprint, messy codebase, a launch that keeps slipping? That&apos;s exactly where we start. One senior
+          crew, every layer, zero hand-offs.
         </p>
       </div>
 
