@@ -146,12 +146,7 @@ export function Cta() {
         <div className="relative grid items-center gap-10 px-[6%] pt-20 pb-8 md:grid-cols-[1.25fr_1fr] md:gap-12 md:pt-24 md:pb-10">
           {/* ---------------- left ---------------- */}
           <div>
-            <p data-k-in className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.25em] text-white/55 uppercase">
-              <span className="animate-pulse-dot size-2 rounded-full bg-[#ff5a36]" />
-              Let&apos;s cook · kitchen&apos;s open
-            </p>
-
-            <h2 id="cta-title" className="display mt-4 text-[clamp(2.4rem,5vw,5rem)]">
+            <h2 id="cta-title" className="display text-[clamp(2.4rem,5vw,5rem)]">
               <span className="block overflow-hidden pb-[0.06em]">
                 <span data-k-line className="block">Bring the idea.</span>
               </span>
