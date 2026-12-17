@@ -2,233 +2,300 @@ import '@fontsource/anton/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/unbounded/index.css'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
+import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 
 /* ================================================================== */
-/* Crew themes — each member gets a palette, a typeface and an object  */
-/* Roles / stacks / links are placeholders: confirm with the team.     */
+/* Hanging objects — each is drawn with its hang point at top-centre   */
+/* ================================================================== */
+
+/** Founder — a rocket, hung by its nose, engine flickering */
+const ROCKET = (
+  <svg viewBox="0 0 84 168" className="h-[clamp(120px,13vw,170px)] w-auto overflow-visible" aria-hidden="true">
+    <defs>
+      <linearGradient id="rk-body" x1="0" x2="1">
+        <stop offset="0" stopColor="#d4d4de" />
+        <stop offset="0.45" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#a3a3b5" />
+      </linearGradient>
+      <linearGradient id="rk-fire" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#fde68a" />
+        <stop offset="0.5" stopColor="#fb923c" />
+        <stop offset="1" stopColor="#f43f5e" stopOpacity="0" />
+      </linearGradient>
+    </defs>
+    <circle cx="42" cy="5" r="4" fill="none" stroke="#c4b5fd" strokeWidth="2.5" />
+    {/* body */}
+    <path d="M42 9c16 14 22 36 22 62v38H20V71c0-26 6-48 22-62Z" fill="url(#rk-body)" />
+    <path d="M42 9c8 7 13 16 16 26H26c3-10 8-19 16-26Z" fill="#7c3aed" />
+    {/* window */}
+    <circle cx="42" cy="62" r="11" fill="#2e1065" stroke="#c4b5fd" strokeWidth="3" />
+    <circle cx="38.5" cy="58.5" r="3" fill="#fff" opacity="0.7" />
+    {/* fins */}
+    <path d="M20 84 4 108v14l16-9Z" fill="#7c3aed" />
+    <path d="M64 84l16 24v14l-16-9Z" fill="#7c3aed" />
+    <path d="M37 96h10v26H37Z" fill="#6d28d9" />
+    {/* nozzle + flame */}
+    <path d="M28 109h28l-4 9H32Z" fill="#52525b" />
+    <path className="rk-flame" d="M32 118h20c0 14-4 30-10 44-6-14-10-30-10-44Z" fill="url(#rk-fire)" />
+  </svg>
+)
+
+/** Designer — a pencil, hung from its eraser, tip down */
+const PENCIL = (
+  <svg viewBox="0 0 48 200" className="h-[clamp(140px,15vw,200px)] w-auto overflow-visible" aria-hidden="true">
+    <circle cx="24" cy="5" r="4" fill="none" stroke="#be185d" strokeWidth="2.5" />
+    {/* eraser + ferrule */}
+    <rect x="11" y="9" width="26" height="20" rx="6" fill="#fda4af" />
+    <rect x="10" y="27" width="28" height="16" fill="#d4d4d8" />
+    <path d="M10 31h28M10 35h28M10 39h28" stroke="#a1a1aa" strokeWidth="1.2" />
+    {/* body with facets */}
+    <rect x="10" y="43" width="28" height="112" fill="#e11d74" />
+    <rect x="10" y="43" width="9" height="112" fill="#f472b6" />
+    <rect x="29" y="43" width="9" height="112" fill="#be185d" />
+    <text x="24" y="104" transform="rotate(90 24 104)" textAnchor="middle" fontSize="8" fontWeight="700" letterSpacing="2" fill="#fff" fontFamily="var(--font-mono)">
+      GIVEUP·HB
+    </text>
+    {/* sharpened wood + graphite */}
+    <path d="M10 155h28l-14 34Z" fill="#f5d0a9" />
+    <path d="M10 155c3 3 6 3 9 0 3 3 7 3 10 0 3 3 6 3 9 0" fill="#e11d74" />
+    <path d="M19.6 178h8.8L24 189Z" fill="#27272a" />
+  </svg>
+)
+
+/** Cloud engineer — a cloud with a live upload arrow */
+const CLOUD = (
+  <svg viewBox="0 0 160 112" className="h-[clamp(84px,9vw,118px)] w-auto overflow-visible" aria-hidden="true">
+    <defs>
+      <linearGradient id="cl-g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#a5f3fc" />
+      </linearGradient>
+    </defs>
+    <circle cx="80" cy="5" r="4" fill="none" stroke="#2dd4bf" strokeWidth="2.5" />
+    <path d="M80 9v10" stroke="#2dd4bf" strokeWidth="2" />
+    <path
+      d="M42 100a30 30 0 0 1-3-60 36 36 0 0 1 68-8 30 30 0 0 1 16 68Z"
+      fill="url(#cl-g)"
+      stroke="#5eead4"
+      strokeWidth="2"
+    />
+    <g className="cl-arrow">
+      <path d="M80 82V54" stroke="#0f766e" strokeWidth="7" strokeLinecap="round" />
+      <path d="M67 66l13-13 13 13" stroke="#0f766e" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+    </g>
+  </svg>
+)
+
+/* ================================================================== */
+/* Crew themes. Roles / stacks / links are placeholders.               */
 /* ================================================================== */
 
 type Theme = {
   name: string
   role: string
   meta: string
-  question: string
-  answer: string
-  /** problem side */
-  a: { bg: string; fg: string }
-  /** answer side (revealed by the swinging string) */
-  b: { bg: string; fg: string }
-  dot: string
+  question: [string, string]
+  answer: [string, string]
+  a: { bg: string; fg: string } // problem side
+  b: { bg: string; fg: string } // answer side
+  accent: string
   string: string
   font: CSSProperties
+  size: string
   object: ReactNode
   linkedin: string
 }
-
-const DUCK = (
-  <svg viewBox="0 0 96 96" className="h-[clamp(64px,7vw,96px)] w-auto" aria-hidden="true">
-    <ellipse cx="50" cy="66" rx="34" ry="22" fill="#facc15" />
-    <path d="M18 60c-6-2-10 2-8 8 6 2 10 0 12-3Z" fill="#eab308" />
-    <circle cx="58" cy="34" r="18" fill="#facc15" />
-    <path d="M74 36c8-1 14 2 14 5s-6 5-14 3Z" fill="#fb923c" />
-    <circle cx="63" cy="30" r="3.2" fill="#0b0b10" />
-    <circle cx="64" cy="29" r="1" fill="#fff" />
-    <ellipse cx="44" cy="58" rx="14" ry="6" fill="#eab308" opacity="0.7" />
-    <circle cx="58" cy="16" r="3" fill="none" stroke="#a16207" strokeWidth="2" />
-  </svg>
-)
-
-const SWATCH = (
-  <svg viewBox="0 0 80 112" className="h-[clamp(84px,9vw,118px)] w-auto" aria-hidden="true">
-    <rect x="2" y="2" width="76" height="108" rx="6" fill="#fff" />
-    <rect x="2" y="2" width="76" height="70" rx="6" fill="#e11d74" />
-    <rect x="2" y="60" width="76" height="12" fill="#e11d74" />
-    <circle cx="40" cy="12" r="4" fill="#fff" stroke="#be185d" strokeWidth="1.5" />
-    <text x="8" y="90" fontSize="9" fontWeight="700" fill="#0b0b10" fontFamily="var(--font-sans)">
-      GIVEUP
-    </text>
-    <text x="8" y="102" fontSize="8" fill="#0b0b10" opacity="0.6" fontFamily="var(--font-mono)">
-      E11D74 C
-    </text>
-  </svg>
-)
-
-const CHIP = (
-  <svg viewBox="0 0 96 96" className="h-[clamp(68px,7.5vw,100px)] w-auto" aria-hidden="true">
-    {[24, 38, 52, 66].map((p) => (
-      <g key={p} stroke="#5eead4" strokeWidth="3" strokeLinecap="round">
-        <path d={`M${p + 3} 14v-8`} />
-        <path d={`M${p + 3} 82v8`} />
-        <path d={`M14 ${p + 3}h-8`} />
-        <path d={`M82 ${p + 3}h8`} />
-      </g>
-    ))}
-    <rect x="14" y="14" width="68" height="68" rx="12" fill="#0b1416" stroke="#5eead4" strokeWidth="2.5" />
-    <rect x="28" y="28" width="40" height="40" rx="7" fill="#134e4a" />
-    <text x="48" y="54" textAnchor="middle" fontSize="17" fontWeight="700" fill="#99f6e4" fontFamily="var(--font-sans)">
-      AI
-    </text>
-    <circle cx="48" cy="6" r="3" fill="none" stroke="#5eead4" strokeWidth="2" />
-  </svg>
-)
 
 const THEMES: Theme[] = [
   {
     name: 'Bharath A',
     role: 'Founder · Engineering',
     meta: 'Founder · Engineering · React · Three.js',
-    question: 'Code stuck in review?',
-    answer: 'Bharath ships it.',
+    question: ['Idea stuck in', 'the backlog?'],
+    answer: ['Bharath', 'launches it.'],
     a: { bg: '#140a33', fg: '#c4b5fd' },
     b: { bg: '#c4b5fd', fg: '#140a33' },
-    dot: '#a78bfa',
-    string: 'rgb(255 255 255 / 0.55)',
-    font: { fontFamily: 'Anton, var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.005em', lineHeight: 0.92 },
-    object: DUCK,
+    accent: '#a78bfa',
+    string: 'rgb(196 181 253 / 0.75)',
+    font: { fontFamily: 'Anton, var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.01em', lineHeight: 0.95 },
+    size: 'text-[clamp(3.2rem,13vw,6rem)] md:text-[clamp(4rem,9vw,10.5rem)]',
+    object: ROCKET,
     linkedin: '#',
   },
   {
     name: 'Sharathi M',
     role: 'Design · Product',
     meta: 'Design · Product · Figma · Motion',
-    question: 'UI looking a bit mid?',
-    answer: 'Sharathi makes it iconic.',
+    question: ['UI looking', 'a bit mid?'],
+    answer: ['Sharathi makes', 'it iconic.'],
     a: { bg: '#f6ece6', fg: '#7a1f45' },
     b: { bg: '#e11d74', fg: '#fff1f6' },
-    dot: '#f472b6',
-    string: 'rgb(122 31 69 / 0.5)',
-    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em', lineHeight: 0.95 },
-    object: SWATCH,
+    accent: '#f472b6',
+    string: 'rgb(122 31 69 / 0.55)',
+    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em', lineHeight: 0.98 },
+    size: 'text-[clamp(3rem,12vw,5.6rem)] md:text-[clamp(4rem,8.4vw,10rem)]',
+    object: PENCIL,
     linkedin: '#',
   },
   {
     name: 'Shyam V',
     role: 'Cloud · AI',
     meta: 'Cloud · AI · AWS · DevOps',
-    question: 'Servers down at 3 a.m.?',
-    answer: 'Shyam’s already on it.',
+    question: ['Servers down', 'at 3 a.m.?'],
+    answer: ['Shyam’s already', 'on it.'],
     a: { bg: '#071012', fg: '#5eead4' },
     b: { bg: '#5eead4', fg: '#042f2e' },
-    dot: '#2dd4bf',
-    string: 'rgb(94 234 212 / 0.6)',
-    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 650, letterSpacing: '-0.04em', lineHeight: 1.02 },
-    object: CHIP,
+    accent: '#2dd4bf',
+    string: 'rgb(94 234 212 / 0.7)',
+    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 650, letterSpacing: '-0.045em', lineHeight: 1.04 },
+    size: 'text-[clamp(1.7rem,7.2vw,3.4rem)] md:text-[clamp(2.2rem,5.2vw,6.2rem)]',
+    object: CLOUD,
     linkedin: '#',
   },
 ]
 
 /* ================================================================== */
-/* Pendulum physics                                                    */
+/* Pendulum geometry & physics                                         */
 /* ================================================================== */
 
-const K = (2 * Math.PI / 5.6) ** 2 // ≈ 5.6 s period (small-angle)
-const AMP = (62 * Math.PI) / 180 // target swing amplitude
-const TARGET_E = K * (1 - Math.cos(AMP))
-const DAMP = 0.06
-const PUMP = 0.35
-const BIG = 5000
+/**
+ * The pivot sits far above the stage on a very long string, so the
+ * object travels almost purely left ↔ right. The swing amplitude is
+ * derived from the stage's aspect ratio so the wipe line fully clears
+ * the screen at both extremes.
+ */
+const PIVOT_UP = 2.6 // pivot height above the stage, in stage-heights
+const REST_Y = 0.6 // where the object rests, as a fraction of stage height
+const PERIOD = 5.2 // seconds per full swing
+const K = (2 * Math.PI / PERIOD) ** 2
+const DAMP = 0.08
+const PUMP = 0.12
+const BIG = 20000
 
 /* ================================================================== */
 /* Section                                                             */
 /* ================================================================== */
 
-/**
- * Who's Behind — a swinging object whose string is a live diagonal wipe:
- * the problem on one side, the crew member's answer on the other.
- * Drag the object to fling it. Physics only runs while on screen.
- */
 export function Team() {
   const root = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const layerB = useRef<HTMLDivElement>(null)
   const bob = useRef<HTMLDivElement>(null)
+  const objRef = useRef<HTMLDivElement>(null)
   const [idx, setIdx] = useState(0)
-  const touched = useRef(0) // last user interaction (ms)
-  const phys = useRef({ phi: 0.9, w: 0, drag: false, lastPhi: 0, lastT: 0, crossings: 0 })
+  const touched = useRef(0)
+  const phys = useRef({ phi: 0, w: 0, amp: 0.3, drag: false, lastPhi: 0, lastT: 0, crossings: 0 })
 
   const t = THEMES[idx]
 
-  const go = useCallback((i: number, byUser = false) => {
+  const select = useCallback((i: number, byUser: boolean) => {
     if (byUser) touched.current = performance.now()
-    setIdx(i)
-    phys.current.w += phys.current.phi > 0 ? -1.4 : 1.4 // kick on change
     phys.current.crossings = 0
+    setIdx(i)
   }, [])
 
-  /* text swap animation on theme change */
+  /* swap animation when the member changes */
+  const first = useRef(true)
   useEffect(() => {
+    if (first.current) {
+      first.current = false
+      return
+    }
     const el = stage.current
     if (!el) return
     gsap.fromTo(
       el.querySelectorAll('[data-say]'),
-      { yPercent: 40, autoAlpha: 0 },
-      { yPercent: 0, autoAlpha: 1, duration: 0.8, ease: 'expo.out', stagger: 0.05 },
+      { yPercent: 45, autoAlpha: 0 },
+      { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: 'expo.out', stagger: 0.06, overwrite: true },
     )
-    gsap.fromTo(bob.current!.querySelector('[data-obj]'), { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.9, ease: 'back.out(2)' })
+    gsap.fromTo(objRef.current, { y: -60, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.1, ease: 'elastic.out(1, 0.45)', overwrite: true })
   }, [idx])
 
   useGSAP(
     () => {
       const el = root.current!
       const st = stage.current!
+      const lb = layerB.current!
+      const pend = bob.current!
+      const grab = objRef.current!
       bindNavTheme(el, 'dark', 'dark')
 
       gsap.from(st, {
-        scale: 0.94,
-        borderRadius: 60,
+        scale: 0.95,
         autoAlpha: 0,
         duration: 1.4,
         ease: 'expo.out',
-        scrollTrigger: { trigger: el, start: 'top 70%', toggleActions: 'play none none reverse' },
+        scrollTrigger: { trigger: el, start: 'top 75%', toggleActions: 'play none none reverse' },
       })
 
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-      /* ---- render ---- */
+      /* ---- geometry (recomputed on resize) ---- */
+      let W = 0
+      let H = 0
+      let px = 0
+      let py = 0
+      let L = 0
+      const measure = () => {
+        W = st.clientWidth
+        H = st.clientHeight
+        px = W / 2
+        py = -H * PIVOT_UP
+        L = H * (PIVOT_UP + REST_Y)
+        // angle at which the line reaches past the bottom corner (+8% margin)
+        const reach = Math.atan((W / 2) * 1.08 / (H - py))
+        phys.current.amp = reach * 1.06
+        pend.style.setProperty('--len', `${L}px`)
+      }
+
+      /* ---- render one frame ---- */
       const render = () => {
         const { phi } = phys.current
-        const W = st.clientWidth
-        const H = st.clientHeight
-        const px = W * 0.5
-        const py = -H * 0.06
-        // direction of the string and its normal
         const dx = -Math.sin(phi)
         const dy = Math.cos(phi)
         const nx = Math.cos(phi)
         const ny = Math.sin(phi)
-        const p1 = [px - dx * BIG, py - dy * BIG]
-        const p2 = [px + dx * BIG, py + dy * BIG]
-        const p3 = [p2[0] - nx * BIG, p2[1] - ny * BIG]
-        const p4 = [p1[0] - nx * BIG, p1[1] - ny * BIG]
-        layerB.current!.style.clipPath = `polygon(${p1[0]}px ${p1[1]}px, ${p2[0]}px ${p2[1]}px, ${p3[0]}px ${p3[1]}px, ${p4[0]}px ${p4[1]}px)`
-        bob.current!.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${phi}rad)`
+        const ax = px - dx * BIG
+        const ay = py - dy * BIG
+        const bx = px + dx * BIG
+        const by = py + dy * BIG
+        lb.style.clipPath = `polygon(${ax}px ${ay}px, ${bx}px ${by}px, ${bx - nx * BIG}px ${by - ny * BIG}px, ${ax - nx * BIG}px ${ay - ny * BIG}px)`
+        pend.style.transform = `translate3d(${px}px, ${py}px, 0) rotate(${phi}rad)`
       }
 
-      /* ---- physics tick ---- */
-      const tick = (_time: number, deltaMs: number) => {
+      /* ---- physics ---- */
+      const tick = (_t: number, deltaMs: number) => {
         const p = phys.current
+        if (p.drag || reduce) return
         const dt = Math.min(deltaMs / 1000, 1 / 30)
-        if (!p.drag && !reduce) {
-          const E = 0.5 * p.w * p.w + K * (1 - Math.cos(p.phi))
-          let acc = -K * Math.sin(p.phi) - DAMP * p.w
-          if (E < TARGET_E) acc += PUMP * Math.sign(p.w || 1)
-          p.w += acc * dt
-          const prev = p.phi
-          p.phi += p.w * dt
-          // auto-advance after a few swings if nobody is playing with it
-          if (Math.sign(prev) !== Math.sign(p.phi)) {
-            p.crossings += 1
-            if (p.crossings >= 5 && performance.now() - touched.current > 20000) {
-              p.crossings = 0
-              setIdx((i) => (i + 1) % THEMES.length)
-            }
+        const targetE = K * (1 - Math.cos(p.amp))
+        const E = 0.5 * p.w * p.w + K * (1 - Math.cos(p.phi))
+        let acc = -K * Math.sin(p.phi) - DAMP * p.w
+        // keep it swinging at the target amplitude (gentle motor)
+        if (E < targetE) acc += PUMP * Math.sign(p.w || 1)
+        // after a hard fling, bleed energy back down to the normal swing
+        else if (E > targetE * 1.4) acc -= 0.9 * p.w
+        p.w += acc * dt
+        const prev = p.phi
+        p.phi += p.w * dt
+        // hard stop just past the target so it never flies up
+        const limit = p.amp * 1.15
+        if (Math.abs(p.phi) > limit) {
+          p.phi = Math.sign(p.phi) * limit
+          p.w *= -0.35
+        }
+        if (Math.sign(prev) !== Math.sign(p.phi)) {
+          p.crossings += 1
+          if (p.crossings >= 6 && performance.now() - touched.current > 20000) {
+            p.crossings = 0
+            setIdx((i) => (i + 1) % THEMES.length)
           }
         }
         render()
       }
 
+      /* ---- run only while visible (robust: IntersectionObserver) ---- */
       let running = false
       const start = () => {
         if (running) return
@@ -236,77 +303,92 @@ export function Team() {
         gsap.ticker.add(tick)
       }
       const stop = () => {
+        if (!running) return
         running = false
         gsap.ticker.remove(tick)
       }
+      measure()
+      phys.current.phi = phys.current.amp // start at one extreme
+      phys.current.w = 0
       render()
-      ScrollTrigger.create({
-        trigger: el,
-        start: 'top bottom',
-        end: 'bottom top',
-        onToggle: (s) => (s.isActive ? start() : stop()),
+      const io = new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0 })
+      io.observe(st)
+      const ro = new ResizeObserver(() => {
+        measure()
+        render()
       })
+      ro.observe(st)
 
       /* ---- drag & fling ---- */
-      const obj = bob.current!.querySelector('[data-grab]') as HTMLElement
       const angleAt = (e: PointerEvent) => {
         const r = st.getBoundingClientRect()
-        const x = e.clientX - r.left - r.width * 0.5
-        const y = e.clientY - r.top + r.height * 0.06
+        const x = e.clientX - r.left - px
+        const y = e.clientY - r.top - py
         return Math.atan2(-x, y)
+      }
+      const end = () => {
+        const p = phys.current
+        if (!p.drag) return
+        p.drag = false
+        grab.style.cursor = 'grab'
       }
       const down = (e: PointerEvent) => {
         const p = phys.current
         p.drag = true
         p.lastPhi = angleAt(e)
         p.lastT = performance.now()
+        p.w = 0
         touched.current = performance.now()
-        obj.setPointerCapture(e.pointerId)
-        obj.style.cursor = 'grabbing'
+        grab.setPointerCapture(e.pointerId)
+        grab.style.cursor = 'grabbing'
       }
       const move = (e: PointerEvent) => {
         const p = phys.current
         if (!p.drag) return
-        const a = gsap.utils.clamp(-1.35, 1.35, angleAt(e))
+        const lim = p.amp * 1.15
+        const a = gsap.utils.clamp(-lim, lim, angleAt(e))
         const now = performance.now()
         const dt = Math.max((now - p.lastT) / 1000, 1 / 120)
-        p.w = gsap.utils.clamp(-6, 6, (a - p.lastPhi) / dt)
+        p.w = gsap.utils.clamp(-2.5, 2.5, (a - p.lastPhi) / dt)
         p.phi = a
         p.lastPhi = a
         p.lastT = now
         render()
       }
-      const up = () => {
-        phys.current.drag = false
-        obj.style.cursor = 'grab'
-      }
-      obj.addEventListener('pointerdown', down)
-      obj.addEventListener('pointermove', move)
-      obj.addEventListener('pointerup', up)
-      obj.addEventListener('pointercancel', up)
+      grab.addEventListener('pointerdown', down)
+      grab.addEventListener('pointermove', move)
+      grab.addEventListener('pointerup', end)
+      grab.addEventListener('pointercancel', end)
+      grab.addEventListener('lostpointercapture', end)
+      window.addEventListener('blur', end)
 
       return () => {
         stop()
-        obj.removeEventListener('pointerdown', down)
-        obj.removeEventListener('pointermove', move)
-        obj.removeEventListener('pointerup', up)
-        obj.removeEventListener('pointercancel', up)
+        io.disconnect()
+        ro.disconnect()
+        grab.removeEventListener('pointerdown', down)
+        grab.removeEventListener('pointermove', move)
+        grab.removeEventListener('pointerup', end)
+        grab.removeEventListener('pointercancel', end)
+        grab.removeEventListener('lostpointercapture', end)
+        window.removeEventListener('blur', end)
       }
     },
     { scope: root },
   )
 
-  const bigText = 'text-[clamp(3rem,10vw,9.5rem)] md:text-[clamp(3.5rem,8.6vw,10rem)]'
-  const bigTextWide = 'text-[clamp(2.1rem,7vw,5rem)] md:text-[clamp(2.4rem,5.6vw,6.6rem)]'
-  const sizeCls = idx === 2 ? bigTextWide : bigText
-
   const renderLayer = (side: 'a' | 'b') => {
     const c = t[side]
+    const lines = side === 'a' ? t.question : t.answer
     return (
       <div aria-hidden="true" className="absolute inset-0 transition-colors duration-700" style={{ background: c.bg, color: c.fg }}>
-        <div className="absolute inset-x-[6%] top-[30%] text-center md:top-[32%]">
-          <p data-say className={`mx-auto max-w-[14ch] ${sizeCls}`} style={t.font}>
-            {side === 'a' ? t.question : t.answer}
+        <div className="absolute inset-x-0 top-[22%] bottom-[34%] flex items-center justify-center px-[4%] md:top-[18%] md:bottom-[30%]">
+          <p className={`text-center ${t.size}`} style={t.font}>
+            {lines.map((l) => (
+              <span key={l} data-say className="block whitespace-nowrap">
+                {l}
+              </span>
+            ))}
           </p>
         </div>
         <p
@@ -320,18 +402,11 @@ export function Team() {
   }
 
   return (
-    <section
-      ref={root}
-      id="whos-behind"
-      aria-labelledby="team-title"
-      className="relative bg-frame px-2.5 pb-2.5 md:px-3 md:pb-3"
-    >
+    <section ref={root} id="whos-behind" aria-labelledby="team-title" className="relative bg-frame px-2.5 pb-2.5 md:px-3 md:pb-3">
       <h2 id="team-title" className="sr-only">
         Who&apos;s behind GiveUp Solutions
       </h2>
-      <p className="sr-only">
-        {THEMES.map((m) => `${m.name}, ${m.role}.`).join(' ')}
-      </p>
+      <p className="sr-only">{THEMES.map((m) => `${m.name}, ${m.role}.`).join(' ')}</p>
 
       <div
         ref={stage}
@@ -342,35 +417,30 @@ export function Team() {
           {renderLayer('b')}
         </div>
 
-        {/* pendulum: pivot sits just above the stage */}
+        {/* pendulum — pivot far above the stage; only the lower string is visible */}
         <div ref={bob} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-20 will-change-transform" style={{ transformOrigin: '0 0' }}>
-          <div className="absolute top-0 left-[-0.5px] w-px transition-colors duration-700" style={{ height: '58svh', background: t.string }} />
-          <div
-            data-grab
-            className="pointer-events-auto absolute left-0 cursor-grab touch-none"
-            style={{ top: '58svh', transform: 'translate(-50%, -6px)' }}
-          >
-            <div data-obj className="drop-shadow-[0_18px_16px_rgb(0_0_0/0.35)]">
+          <div className="absolute top-0 left-[-0.75px] w-[1.5px] transition-colors duration-700" style={{ height: 'var(--len)', background: t.string }} />
+          <div className="absolute left-0" style={{ top: 'var(--len)' }}>
+            <div
+              ref={objRef}
+              className="pointer-events-auto -translate-x-1/2 cursor-grab touch-none drop-shadow-[0_22px_18px_rgb(0_0_0/0.35)]"
+              style={{ marginTop: -2 }}
+            >
               {t.object}
             </div>
           </div>
         </div>
 
-        {/* chrome: label · CTA · tabs (never clipped) */}
+        {/* chrome — never clipped */}
         <div className="pointer-events-none absolute inset-0 z-30">
-          <div className="absolute top-5 left-5 flex items-center gap-2.5 md:top-7 md:left-7">
-            <span className="grid size-7 place-items-center rounded-lg bg-white/90 font-mono text-[11px] font-bold text-ink">
-              {t.name[0]}
-            </span>
-            <span className="rounded-full bg-black/30 px-3 py-1.5 text-[12px] text-white/90 backdrop-blur-md">
-              who&apos;s behind <span className="text-white/50">· {t.role.toLowerCase()}</span>
-            </span>
-          </div>
+          <span className="absolute top-5 left-5 rounded-full bg-black/35 px-3.5 py-1.5 text-[12px] text-white/90 backdrop-blur-md md:top-7 md:left-7">
+            who&apos;s behind <span className="text-white/55">· {t.role.toLowerCase()}</span>
+          </span>
 
           <a
             href={t.linkedin}
-            className="pointer-events-auto absolute top-5 right-5 hidden rounded-full px-4 py-2 text-[12px] font-semibold transition-colors duration-700 md:top-7 md:right-7 md:block"
-            style={{ background: t.dot, color: '#0b0b10' }}
+            className="pointer-events-auto absolute top-5 right-5 hidden rounded-full px-4 py-2 text-[12px] font-semibold text-ink transition-colors duration-700 md:top-7 md:right-7 md:block"
+            style={{ background: t.accent }}
           >
             Say hi to {t.name.split(' ')[0]} →
           </a>
@@ -382,20 +452,20 @@ export function Team() {
                   key={m.name}
                   role="tab"
                   aria-selected={i === idx}
-                  onClick={() => go(i, true)}
+                  onClick={() => select(i, true)}
                   className={`flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-medium whitespace-nowrap transition-colors duration-300 md:px-4 md:text-[13px] ${
                     i === idx ? 'bg-white text-ink' : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full" style={{ background: m.dot }} />
+                  <span className="size-1.5 rounded-full" style={{ background: m.accent }} />
                   {m.name}
                 </button>
               ))}
             </div>
           </div>
 
-          <p className="absolute right-5 bottom-20 hidden font-mono text-[10px] tracking-[0.2em] text-white/60 uppercase mix-blend-difference md:right-7 md:bottom-8 md:block">
-            grab it ↻ fling it
+          <p className="absolute right-7 bottom-8 hidden font-mono text-[10px] tracking-[0.2em] text-white uppercase mix-blend-difference md:block">
+            grab it ↔ swing it
           </p>
         </div>
       </div>
