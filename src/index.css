@@ -376,6 +376,39 @@ body {
 .live-ui .a-play { transform-origin: 0 50%; animation: play-progress 8s linear infinite; }
 .live-ui .a-blink { animation: blink 1s steps(1) infinite; }
 .live-ui .a-pulse { animation: pulse-dot 1.8s ease-in-out infinite; }
+@keyframes gauge { 0% { stroke-dashoffset: var(--c); } 45%, 100% { stroke-dashoffset: 0; } }
+@keyframes dash-move { to { stroke-dashoffset: -24; } }
+@keyframes draw-line { 0% { stroke-dashoffset: 1; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes cipher { to { transform: translateX(-50%); } }
+.live-ui .a-gauge { animation: gauge 4s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+.live-ui .a-dash { stroke-dasharray: 5 4; animation: dash-move 1.4s linear infinite; }
+.live-ui .a-draw { stroke-dasharray: 1; animation: draw-line 4s ease-in-out infinite; }
+.live-ui .a-cipher { animation: cipher 5s linear infinite; }
+
+/* Stack wall chips */
+.stack-chip {
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s, background-color 0.35s, box-shadow 0.35s, color 0.35s;
+}
+.stack-chip:hover {
+  transform: translateY(-4px) scale(1.04);
+  border-color: var(--c);
+  background-color: color-mix(in oklab, var(--c) 14%, transparent);
+  box-shadow: 0 10px 30px -10px var(--c);
+  color: #fff;
+}
+@keyframes chip-ping { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(1.35, 1.8); opacity: 0; } }
+.chip-ping {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid var(--c);
+  opacity: 0;
+  pointer-events: none;
+  animation: chip-ping 6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+[data-spot] {
+  background: radial-gradient(320px circle at var(--sx, 50%) var(--sy, 50%), transparent 0%, rgb(7 7 10 / 0.3) 100%);
+}
 
 /* Freeze every tile animation while the section is off screen */
 [data-lib]:not(.is-live) .live-ui,
@@ -402,6 +435,7 @@ body {
   .cl-arrow,
   .hero-chip,
   .live-ui *,
+  .chip-ping,
   .dash-flow {
     animation: none;
   }

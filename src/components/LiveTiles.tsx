@@ -396,6 +396,246 @@ function Media() {
 }
 
 /* ------------------------------------------------------------------ */
+/* Knowledge cards — technical concepts                                */
+/* ------------------------------------------------------------------ */
+
+const mono = 'font-mono'
+
+function Pipeline() {
+  const stages = ['lint', 'test', 'build', 'deploy']
+  return (
+    <Shell label="CI / CD" accent="#22c55e">
+      <p className={`${mono} text-[0.55em] text-white/45`}>main · #482 · 2m 14s</p>
+      <div className="mt-[0.8em] flex items-center">
+        {stages.map((s, i) => (
+          <div key={s} className="flex flex-1 items-center last:flex-none">
+            <div className="flex flex-col items-center gap-[0.35em]">
+              <span
+                className="a-check grid size-[1.6em] place-items-center rounded-full bg-[#22c55e] text-[0.6em] font-bold text-ink"
+                style={{ animationDelay: `${i * 1.1}s` }}
+              >
+                ✓
+              </span>
+              <span className={`${mono} text-[0.5em] text-white/60`}>{s}</span>
+            </div>
+            {i < stages.length - 1 && <span className="mx-[0.3em] mb-[1.1em] h-px flex-1 bg-white/20" />}
+          </div>
+        ))}
+      </div>
+      <div className="mt-auto h-[0.35em] overflow-hidden rounded-full bg-white/10">
+        <span className="a-play block h-full bg-[linear-gradient(90deg,#4ade80,#22d3ee)]" />
+      </div>
+    </Shell>
+  )
+}
+
+function Pods() {
+  return (
+    <Shell label="Kubernetes" accent="#6366f1">
+      <div className="flex items-baseline justify-between">
+        <span className={`${mono} text-[0.55em] text-white/50`}>deploy/api</span>
+        <span className="text-[0.62em] font-semibold text-[#a5b4fc]">HPA ↑</span>
+      </div>
+      <div className="mt-[0.7em] grid flex-1 grid-cols-4 gap-[0.4em]">
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span
+            key={i}
+            className={`rounded-[0.35em] border border-[#818cf8]/40 bg-[#6366f1]/30 ${i > 7 ? 'a-check' : ''}`}
+            style={i > 7 ? { animationDelay: `${(i - 8) * 0.6}s` } : undefined}
+          />
+        ))}
+      </div>
+      <p className={`${mono} mt-[0.6em] text-[0.5em] text-white/45`}>replicas 8 → 12 · cpu 62%</p>
+    </Shell>
+  )
+}
+
+function ApiCall() {
+  const lines = ['{', '  "id": "usr_42",', '  "plan": "pro",', '  "active": true', '}']
+  return (
+    <Shell label="REST API" accent="#38bdf8">
+      <p className={`${mono} text-[0.6em]`}>
+        <span className="rounded-[0.3em] bg-[#22c55e]/20 px-[0.4em] text-[#4ade80]">GET</span>{' '}
+        <span className="text-white/80">/v1/users/42</span>
+      </p>
+      <div className={`${mono} mt-[0.6em] flex-1 rounded-[0.5em] bg-black/40 p-[0.7em] text-[0.52em] leading-[1.6] text-[#bae6fd]`}>
+        {lines.map((l, i) => (
+          <div key={i} className="a-check whitespace-pre" style={{ animationDelay: `${i * 0.35}s` }}>
+            {l}
+          </div>
+        ))}
+      </div>
+      <p className={`${mono} mt-[0.5em] text-[0.5em] text-white/55`}>
+        <span className="text-[#4ade80]">200 OK</span> · 38ms · gzip
+      </p>
+    </Shell>
+  )
+}
+
+function Sql() {
+  const rows = [
+    ['ava', 'pro', '✓'],
+    ['raj', 'team', '✓'],
+    ['li', 'pro', '✓'],
+  ]
+  return (
+    <Shell label="SQL" accent="#60a5fa" live={false}>
+      <p className={`${mono} text-[0.52em] leading-[1.6] text-white/80`}>
+        <span className="text-[#c084fc]">SELECT</span> name, plan <span className="text-[#c084fc]">FROM</span> users
+        <br />
+        <span className="text-[#c084fc]">WHERE</span> active <span className="text-[#c084fc]">LIMIT</span> 3;
+      </p>
+      <div className={`${mono} mt-auto text-[0.5em]`}>
+        {rows.map((r, i) => (
+          <div key={i} className="a-flash grid grid-cols-3 rounded-[0.3em] px-[0.4em] py-[0.3em] text-white/75" style={{ animationDelay: `${i * 1.2}s` }}>
+            {r.map((c, j) => (
+              <span key={j}>{c}</span>
+            ))}
+          </div>
+        ))}
+      </div>
+    </Shell>
+  )
+}
+
+function Lighthouse() {
+  const labels = ['Perf', 'A11y', 'BP', 'SEO']
+  const C = 2 * Math.PI * 15
+  return (
+    <Shell label="Lighthouse" accent="#22c55e" live={false}>
+      <div className="grid flex-1 grid-cols-4 items-center gap-[0.3em]">
+        {labels.map((l, i) => (
+          <div key={l} className="flex flex-col items-center gap-[0.3em]">
+            <svg viewBox="0 0 36 36" className="w-full -rotate-90">
+              <circle cx="18" cy="18" r="15" fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="3" />
+              <circle
+                cx="18"
+                cy="18"
+                r="15"
+                fill="none"
+                stroke="#22c55e"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeDasharray={C}
+                className="a-gauge"
+                style={{ ['--c' as string]: C, animationDelay: `${i * 0.25}s` }}
+              />
+            </svg>
+            <span className="text-[0.62em] font-semibold text-[#4ade80]">100</span>
+            <span className={`${mono} text-[0.45em] text-white/50`}>{l}</span>
+          </div>
+        ))}
+      </div>
+    </Shell>
+  )
+}
+
+function GitGraph() {
+  return (
+    <Shell label="Git" accent="#f97316" live={false}>
+      <svg viewBox="0 0 160 70" className="w-full flex-1">
+        <path d="M8 46H152" stroke="#a78bfa" strokeWidth="2.5" />
+        <path d="M40 46C52 46 52 20 66 20H100C114 20 114 46 126 46" fill="none" stroke="#f97316" strokeWidth="2.5" className="a-dash" />
+        {[8, 40, 126, 152].map((x) => (
+          <circle key={x} cx={x} cy="46" r="5" fill="#0f0e16" stroke="#a78bfa" strokeWidth="2.5" />
+        ))}
+        {[66, 100].map((x) => (
+          <circle key={x} cx={x} cy="20" r="5" fill="#0f0e16" stroke="#f97316" strokeWidth="2.5" />
+        ))}
+      </svg>
+      <p className={`${mono} text-[0.5em] text-white/55`}>
+        <span className="text-[#fb923c]">feat/checkout</span> → main · merged
+      </p>
+    </Shell>
+  )
+}
+
+function LoadBalancer() {
+  const ys = [16, 50, 84]
+  return (
+    <Shell label="Load balancer" accent="#22d3ee">
+      <svg viewBox="0 0 160 100" className="w-full flex-1">
+        {ys.map((y) => (
+          <path key={y} d={`M44 50L116 ${y}`} stroke="rgb(34 211 238 / 0.35)" strokeWidth="1.5" />
+        ))}
+        {ys.map((y, i) => (
+          <circle key={`p${y}`} r="3" fill="#a5f3fc">
+            <animateMotion dur="1.6s" begin={`${i * 0.5}s`} repeatCount="indefinite" path={`M44 50L116 ${y}`} />
+          </circle>
+        ))}
+        <rect x="14" y="36" width="30" height="28" rx="7" fill="#0e7490" stroke="#22d3ee" />
+        <text x="29" y="54" textAnchor="middle" fontSize="10" fontWeight="700" fill="#cffafe" fontFamily="var(--font-mono)">LB</text>
+        {ys.map((y) => (
+          <g key={`s${y}`}>
+            <rect x="116" y={y - 10} width="34" height="20" rx="4" fill="#0f172a" stroke="rgb(34 211 238 / 0.6)" />
+            <circle cx="124" cy={y} r="2.5" fill="#4ade80" />
+            <path d={`M130 ${y - 3}h14M130 ${y + 3}h10`} stroke="rgb(255 255 255 / 0.3)" />
+          </g>
+        ))}
+      </svg>
+      <p className={`${mono} text-[0.5em] text-white/55`}>round-robin · 3 healthy</p>
+    </Shell>
+  )
+}
+
+function VectorSearch() {
+  const pts = [
+    [22, 30], [40, 72], [58, 22], [70, 58], [92, 84], [110, 30], [128, 66], [140, 18], [30, 86], [118, 88],
+  ]
+  const q = [84, 48]
+  const near = [3, 2, 5]
+  return (
+    <Shell label="Vector search" accent="#c084fc">
+      <svg viewBox="0 0 160 100" className="w-full flex-1">
+        {near.map((i, k) => (
+          <path key={i} d={`M${q[0]} ${q[1]}L${pts[i][0]} ${pts[i][1]}`} stroke="#c084fc" strokeWidth="1.5" className="a-dash" style={{ animationDelay: `${k * 0.2}s` }} />
+        ))}
+        {pts.map(([x, y], i) => (
+          <circle key={i} cx={x} cy={y} r={near.includes(i) ? 4.5 : 3} fill={near.includes(i) ? '#e9d5ff' : 'rgb(255 255 255 / 0.3)'} />
+        ))}
+        <circle cx={q[0]} cy={q[1]} r="6" fill="#c084fc" className="a-pulse" />
+      </svg>
+      <p className={`${mono} text-[0.5em] text-white/55`}>RAG · top-k 3 · cosine 0.92</p>
+    </Shell>
+  )
+}
+
+function Encryption() {
+  const cipher = 'x9F#2kQ!aZ7$Lm0@pW4&vR8*Ty1^Nc6%'
+  return (
+    <Shell label="Security" accent="#f43f5e" live={false}>
+      <div className="flex items-center gap-[0.6em]">
+        <svg viewBox="0 0 24 24" className="size-[1.6em]" fill="none" stroke="#fda4af" strokeWidth="1.8">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <span className="text-[0.75em] font-semibold">AES-256 · TLS 1.3</span>
+      </div>
+      <div className={`${mono} relative mt-auto overflow-hidden rounded-[0.5em] bg-black/40 px-[0.7em] py-[0.6em] text-[0.55em] text-[#fda4af]`}>
+        <div className="a-cipher whitespace-nowrap">{cipher + cipher}</div>
+      </div>
+      <p className={`${mono} mt-[0.4em] text-[0.48em] text-white/45`}>zero-trust · SOC-ready</p>
+    </Shell>
+  )
+}
+
+function Latency() {
+  const d = 'M4 52L20 46L36 50L52 30L68 38L84 22L100 34L116 18L132 26L148 12L156 16'
+  return (
+    <Shell label="Latency" accent="#facc15">
+      <div className="flex items-baseline gap-[0.5em]">
+        <span className="text-[1.3em] leading-none font-semibold">42ms</span>
+        <span className={`${mono} text-[0.5em] text-white/50`}>p95 · last 1h</span>
+      </div>
+      <svg viewBox="0 0 160 60" className="mt-auto w-full">
+        <path d={`${d}V60H4Z`} fill="rgb(250 204 21 / 0.08)" />
+        <path d={d} fill="none" stroke="#facc15" strokeWidth="2" pathLength="1" className="a-draw" />
+      </svg>
+    </Shell>
+  )
+}
+
+/* ------------------------------------------------------------------ */
 /* Registry                                                            */
 /* ------------------------------------------------------------------ */
 
@@ -441,6 +681,16 @@ export const liveTiles = {
     />
   ),
   media: <Media />,
+  pipeline: <Pipeline />,
+  pods: <Pods />,
+  api: <ApiCall />,
+  sql: <Sql />,
+  lighthouse: <Lighthouse />,
+  git: <GitGraph />,
+  lb: <LoadBalancer />,
+  vector: <VectorSearch />,
+  security: <Encryption />,
+  latency: <Latency />,
 } satisfies Record<string, ReactNode>
 
 export type LiveTileKey = keyof typeof liveTiles
