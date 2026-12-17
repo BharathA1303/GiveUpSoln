@@ -1,0 +1,138 @@
+import { useRef } from 'react'
+import { gsap, useGSAP } from '../lib/gsap'
+import { bindNavTheme } from '../lib/navTheme'
+
+/** Concave four-point star (matches the reference's curved sides). */
+const STAR_PATH = 'M50 0C53.5 33 67 46.5 100 50C67 53.5 53.5 67 50 100C46.5 67 33 53.5 0 50C33 46.5 46.5 33 50 0Z'
+
+/* Placeholder figures — replace with real numbers before launch. */
+const stats = [
+  { value: '2 wks', label: 'To first release' },
+  { value: '40+', label: 'Products shipped' },
+  { value: '1', label: 'Team, every layer' },
+]
+
+/**
+ * "Beyond the backlog" — pinned dark scene.
+ * star grows in → copy + stats reveal → words recede →
+ * star zooms until it fills the screen (the wipe into Selected Work).
+ */
+export function Beyond() {
+  const root = useRef<HTMLElement>(null)
+
+  useGSAP(
+    () => {
+      const q = gsap.utils.selector(root)
+      const el = root.current!
+      bindNavTheme(el, 'dark', 'light')
+
+      // Soften the rounded top as the panel reaches the top edge
+      gsap.fromTo(
+        el,
+        { borderTopLeftRadius: 30, borderTopRightRadius: 30 },
+        {
+          borderTopLeftRadius: 0,
+          borderTopRightRadius: 0,
+          ease: 'none',
+          scrollTrigger: { trigger: el, start: 'top 40%', end: 'top top', scrub: true },
+        },
+      )
+
+      // Big words rise in as the panel arrives
+      gsap.from(q('[data-word]'), {
+        yPercent: 105,
+        duration: 1.3,
+        ease: 'expo.out',
+        stagger: 0.12,
+        scrollTrigger: { trigger: el, start: 'top 65%', toggleActions: 'play none none reverse' },
+      })
+
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
+        scrollTrigger: {
+          trigger: el,
+          start: 'top top',
+          end: () => `+=${window.innerHeight * 2.6}`,
+          pin: true,
+          scrub: 1,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+        },
+      })
+
+      tl.fromTo(q('[data-star]'), { scale: 0.25, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, 0)
+        .from(q('[data-copy] > *'), { y: 30, autoAlpha: 0, duration: 0.8, stagger: 0.15, ease: 'power2.out' }, 0.5)
+        .from(q('[data-stat]'), { y: 24, autoAlpha: 0, duration: 0.7, stagger: 0.15, ease: 'power2.out' }, 0.8)
+        // hold
+        .to({}, { duration: 0.6 })
+        // recede
+        .to(q('[data-word-wrap]'), { autoAlpha: 0.18, filter: 'blur(4px)', duration: 0.7, stagger: 0.1 }, 2.6)
+        .to(q('[data-copy]'), { autoAlpha: 0, y: -20, duration: 0.6 }, 2.7)
+        .to(q('[data-word-wrap]'), { autoAlpha: 0, duration: 0.5 }, 3.3)
+        .to(q('[data-stat]'), { autoAlpha: 0, duration: 0.5, stagger: 0.05 }, 3.4)
+        // the wipe: star swallows the screen…
+        .to(q('[data-star]'), { scale: 34, rotation: 45, duration: 1.4, ease: 'power3.in' }, 3.3)
+        // …then the whole scene dissolves, revealing Selected Work already
+        // parked underneath (it overlaps this pin by one viewport)
+        .to(el, { autoAlpha: 0, duration: 0.6, ease: 'power1.inOut' }, 4.75)
+    },
+    { scope: root },
+  )
+
+  return (
+    <section
+      ref={root}
+      id="whos-behind"
+      aria-labelledby="beyond-title"
+      className="relative z-10 -mt-[30px] h-svh overflow-hidden rounded-t-[30px] bg-[#08070c] text-white"
+    >
+      {/* ambient violet haze */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(40%_45%_at_50%_48%,rgb(109_40_217/0.32),transparent_70%)]" />
+
+      <h2 id="beyond-title" className="display">
+        <span data-word-wrap className="absolute top-[12%] left-[5%] block overflow-hidden pb-[0.06em] text-[clamp(3.6rem,11vw,6rem)] md:top-[11%] md:left-[3.5%] md:text-[clamp(4rem,9.6vw,11.5rem)]">
+          <span data-word className="block">Beyond</span>
+        </span>
+        <span data-word-wrap className="absolute right-[5%] bottom-[7%] block overflow-hidden pb-[0.1em] text-[clamp(3.6rem,11vw,6rem)] md:right-[2.5%] md:bottom-[6%] md:text-[clamp(4rem,9.6vw,11.5rem)]">
+          <span data-word className="block">the backlog</span>
+        </span>
+      </h2>
+
+      {/* star */}
+      <div className="pointer-events-none absolute inset-0 grid place-items-center">
+        <div data-star className="relative aspect-square w-[clamp(110px,26vw,150px)] md:w-[clamp(120px,12vw,240px)]">
+          <div className="absolute inset-[-80%] rounded-full bg-[radial-gradient(circle,rgb(168_85_247/0.55),rgb(109_40_217/0.18)_40%,transparent_68%)]" />
+          <svg viewBox="0 0 100 100" className="relative h-full w-full" aria-hidden="true">
+            <path d={STAR_PATH} fill="#fff" />
+          </svg>
+        </div>
+      </div>
+
+      {/* copy */}
+      <div
+        data-copy
+        className="absolute bottom-[26%] left-[5%] max-w-[88%] space-y-3 text-[13px] leading-[1.55] text-white/60 md:bottom-[18%] md:left-[10%] md:max-w-[360px] md:text-[14px]"
+      >
+        <p>
+          GiveUp Solutions is a product engineering studio that turns ideas into shipped software — designing,
+          building and scaling it across web, mobile, cloud and AI.
+        </p>
+        <p className="hidden md:block">
+          One team, every layer: design, code and infrastructure. No hand-offs, no lost context — just momentum that
+          keeps pace with your roadmap.
+        </p>
+      </div>
+
+      {/* stats */}
+      <dl className="absolute top-[30%] right-[5%] flex flex-col items-end gap-5 text-right md:top-[32%] md:right-[3%] md:gap-7">
+        {stats.map((s) => (
+          <div key={s.label} data-stat>
+            <dt className="sr-only">{s.label}</dt>
+            <dd className="text-[clamp(1.1rem,1.6vw,1.6rem)] font-medium tracking-[-0.02em]">{s.value}</dd>
+            <dd className="mt-1 font-mono text-[9px] tracking-[0.2em] text-white/40 uppercase md:text-[10px]">{s.label}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
