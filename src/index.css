@@ -329,6 +329,13 @@ body {
 @keyframes star-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .star-breathe { transform-origin: 50% 50%; animation: star-breathe 3.6s ease-in-out infinite; }
 
+/* ---------- Manifesto (Beyond) ambience ---------- */
+@keyframes spark-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
+.spark-twinkle { transform-origin: 50% 50%; animation: spark-twinkle 3.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgb(196 181 253 / 0.8)); }
+@keyframes halo-pulse { 0%, 100% { opacity: 0.85; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+.halo-pulse { animation: halo-pulse 3.6s ease-in-out infinite; }
+.orbit-dot { filter: drop-shadow(0 0 3px #fff); }
+
 /* ---------- Team pendulum objects ---------- */
 @keyframes rk-flicker { 0%, 100% { transform: scaleY(1) scaleX(1); opacity: 1; } 50% { transform: scaleY(0.78) scaleX(0.92); opacity: 0.85; } }
 .rk-flame { transform-box: fill-box; transform-origin: 50% 0; animation: rk-flicker 0.18s ease-in-out infinite; }
@@ -441,6 +448,8 @@ body {
   .spin-slow,
   .inf-draw,
   .star-breathe,
+  .spark-twinkle,
+  .halo-pulse,
   .rk-flame,
   .cl-arrow,
   .hero-chip,

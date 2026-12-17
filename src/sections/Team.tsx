@@ -105,6 +105,8 @@ type Theme = {
   size: string
   object: ReactNode
   linkedin: string
+  /** optional headshot URL — falls back to a monogram */
+  photo?: string
 }
 
 const THEMES: Theme[] = [
@@ -172,6 +174,37 @@ const K = (2 * Math.PI / PERIOD) ** 2
 const DAMP = 0.08
 const PUMP = 0.12
 const BIG = 20000
+
+/* ================================================================== */
+/* Avatar — headshot if provided, otherwise a monogram                 */
+/* ================================================================== */
+
+const initials = (name: string) =>
+  name
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase()
+
+function Avatar({ m, className = '', spin = false }: { m: Theme; className?: string; spin?: boolean }) {
+  return (
+    <span className={`relative grid shrink-0 place-items-center rounded-full ${className}`}>
+      {spin && (
+        <span
+          className="spin-slow absolute -inset-[3px] rounded-full"
+          style={{ background: `conic-gradient(from 0deg, ${m.accent}, transparent 55%, ${m.accent})` }}
+        />
+      )}
+      <span
+        className="relative grid h-full w-full place-items-center overflow-hidden rounded-full font-semibold tracking-[-0.02em]"
+        style={{ background: m.a.bg, color: m.accent, boxShadow: `inset 0 0 0 1.5px ${m.accent}55` }}
+      >
+        {m.photo ? <img src={m.photo} alt="" className="h-full w-full object-cover" /> : initials(m.name)}
+      </span>
+    </span>
+  )
+}
 
 /* ================================================================== */
 /* Section                                                             */
@@ -433,9 +466,28 @@ export function Team() {
 
         {/* chrome — never clipped */}
         <div className="pointer-events-none absolute inset-0 z-30">
-          <span className="absolute top-5 left-5 rounded-full bg-black/35 px-3.5 py-1.5 text-[12px] text-white/90 backdrop-blur-md md:top-7 md:left-7">
-            who&apos;s behind <span className="text-white/55">· {t.role.toLowerCase()}</span>
-          </span>
+          <div className="pointer-events-auto absolute top-5 left-5 flex items-center gap-3 rounded-full bg-black/40 py-1.5 pr-4 pl-1.5 backdrop-blur-md md:top-7 md:left-7">
+            <div className="flex -space-x-2.5">
+              {THEMES.map((m, i) => (
+                <button
+                  key={m.name}
+                  type="button"
+                  aria-label={`Show ${m.name}`}
+                  onClick={() => select(i, true)}
+                  className="relative rounded-full ring-2 ring-black/60 transition-transform duration-500 ease-out hover:-translate-y-1"
+                  style={{ zIndex: i === idx ? 3 : 2 - i, transform: i === idx ? 'translateY(-3px) scale(1.08)' : undefined }}
+                >
+                  <Avatar m={m} className={`size-8 text-[11px] ${i === idx ? '' : 'opacity-60 grayscale-[0.4]'}`} />
+                </button>
+              ))}
+            </div>
+            <span className="text-[12px] leading-tight text-white/90">
+              Who&apos;s behind
+              <span className="block font-mono text-[9px] tracking-[0.2em] text-white/50 uppercase">
+                {THEMES.length} humans · 1 crew
+              </span>
+            </span>
+          </div>
 
           <a
             href={t.linkedin}
@@ -457,16 +509,12 @@ export function Team() {
                     i === idx ? 'bg-white text-ink' : 'text-white/75 hover:text-white'
                   }`}
                 >
-                  <span className="size-1.5 rounded-full" style={{ background: m.accent }} />
+                  <Avatar m={m} className="-my-1 -ml-1.5 size-6 text-[9px]" />
                   {m.name}
                 </button>
               ))}
             </div>
           </div>
-
-          <p className="absolute right-7 bottom-8 hidden font-mono text-[10px] tracking-[0.2em] text-white uppercase mix-blend-difference md:block">
-            grab it ↔ swing it
-          </p>
         </div>
       </div>
     </section>
