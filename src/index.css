@@ -598,3 +598,58 @@ body {
   background: linear-gradient(120deg, #ff5a36, #db2777 55%, #7c3aed);
   box-shadow: 0 14px 30px -14px rgb(255 90 54 / 0.8);
 }
+
+/* ---------- Hero "Product Studio" reactor (transform/opacity only) ---------- */
+.studio .studio-holo {
+  translate: -50% -50%;
+  background: conic-gradient(from 0deg, #7c3aed, #f0abfc, #67e8f9, #c4ff5a, #a78bfa, #7c3aed);
+  animation: spin-z 7s linear infinite;
+}
+.studio .iso { transform-style: preserve-3d; transform: translateY(18%) rotateX(58deg) rotateZ(-45deg); }
+.studio .slab { transform-style: preserve-3d; animation: slab-z 8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes slab-z {
+  0%, 30% { transform: translateZ(var(--zx)); }
+  48%, 88% { transform: translateZ(var(--za)); }
+  100% { transform: translateZ(var(--zx)); }
+}
+.studio .slab-top { box-shadow: 0 0 1.4em -0.2em var(--glow); }
+.studio .studio-beam { animation: beam 8s ease-in-out infinite; opacity: 0; }
+@keyframes beam {
+  0%, 30% { top: 78%; opacity: 0; }
+  36% { opacity: 1; }
+  50% { top: 18%; opacity: 0.9; }
+  56%, 100% { top: 10%; opacity: 0; }
+}
+.studio .studio-tag { animation: tag 8s ease-out infinite; }
+@keyframes tag {
+  0%, 4% { opacity: 0; transform: translateY(0.4em); }
+  10%, 30% { opacity: 1; transform: none; }
+  40%, 100% { opacity: 0; transform: translateY(-0.3em); }
+}
+.studio .studio-ship { animation: ship 8s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; translate: -50% 0; }
+@keyframes ship {
+  0%, 52% { opacity: 0; transform: scale(0.4); }
+  58%, 86% { opacity: 1; transform: scale(1); }
+  94%, 100% { opacity: 0; transform: scale(0.9); }
+}
+.studio .studio-phase { opacity: 0; animation: phase 8s linear infinite; }
+@keyframes phase {
+  0% { opacity: 0; transform: translateY(100%); }
+  3%, 22% { opacity: 1; transform: none; }
+  25%, 100% { opacity: 0; transform: translateY(-100%); }
+}
+.studio .studio-seg { transform: scaleX(0); animation: seg 8s linear infinite; }
+@keyframes seg {
+  0% { transform: scaleX(0); }
+  25%, 94% { transform: scaleX(1); }
+  100% { transform: scaleX(0); }
+}
+.studio .studio-pulse { animation: pulse-dot 1.8s ease-in-out infinite; }
+/* pause every loop while the card is off screen */
+.studio:not([data-live]) *,
+.studio:not([data-live]) *::before { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .studio * { animation: none !important; }
+  .studio .studio-phase:first-child, .studio .studio-tag { opacity: 1; }
+  .studio .studio-seg { transform: scaleX(1); }
+}
