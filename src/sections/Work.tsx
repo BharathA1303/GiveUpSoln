@@ -122,12 +122,17 @@ export function Work() {
       // per-panel entrances, driven by the horizontal reel
       panels.forEach((p) => {
         const st = { trigger: p, containerAnimation: reel, start: 'left 72%', toggleActions: 'play none none reverse' }
-        gsap
-          .timeline({ scrollTrigger: st, defaults: { ease: 'expo.out' } })
-          .from(p.querySelectorAll('[data-rise]'), { yPercent: 110, duration: 1.1, stagger: 0.08 })
-          .fromTo(p.querySelectorAll('[data-wipe]'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'power3.inOut' }, 0.2)
-          .from(p.querySelectorAll('[data-fade]'), { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.07 }, 0.35)
-          .from(p.querySelectorAll('[data-win]'), { x: 40, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.5)
+        // intro/outro panels don't have every part — only animate what exists
+        const all = (sel: string) => {
+          const n = p.querySelectorAll(sel)
+          return n.length ? n : null
+        }
+        const tl = gsap.timeline({ scrollTrigger: st, defaults: { ease: 'expo.out' } })
+        const rise = all('[data-rise]'), wipe = all('[data-wipe]'), fade = all('[data-fade]'), win = all('[data-win]')
+        if (rise) tl.from(rise, { yPercent: 110, duration: 1.1, stagger: 0.08 }, 0)
+        if (wipe) tl.fromTo(wipe, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'power3.inOut' }, 0.2)
+        if (fade) tl.from(fade, { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.07 }, 0.35)
+        if (win) tl.from(win, { x: 40, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.5)
 
         // watermark drifts against the reel
         const mark = p.querySelector('[data-mark]')

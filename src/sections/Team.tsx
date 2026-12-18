@@ -469,7 +469,7 @@ export function Team() {
 
         {/* chrome — never clipped */}
         <div className="pointer-events-none absolute inset-0 z-30">
-          <div className="pointer-events-auto absolute top-5 left-5 flex items-center gap-3 rounded-full bg-black/40 py-1.5 pr-4 pl-1.5 backdrop-blur-md md:top-7 md:left-7">
+          <div className="pointer-events-auto absolute top-[88px] left-1/2 flex -translate-x-1/2 items-center gap-3 rounded-full bg-black/40 py-1.5 pr-4 pl-1.5 whitespace-nowrap backdrop-blur-md md:top-7 md:left-7 md:translate-x-0">
             <div className="flex -space-x-2.5">
               {THEMES.map((m, i) => (
                 <button
