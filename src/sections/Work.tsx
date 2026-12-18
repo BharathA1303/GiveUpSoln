@@ -6,7 +6,6 @@ import { Sparkle } from '../components/Sparkle'
 type Project = {
   name: string
   kind: string
-  year: string
   hook: string
   desc: string
   wins: string[]
@@ -18,9 +17,18 @@ type Project = {
 /* Real projects — facts from each codebase / live site. */
 const projects: Project[] = [
   {
+    name: 'Notes Dock',
+    kind: 'Student notes platform',
+    hook: 'Notes that quiz you back.',
+    desc: 'Every subject, unit and semester’s notes in one place — and one tap turns any PDF, slide deck or even a scanned page into a practice quiz. Exam prep, but on easy mode.',
+    wins: ['AI-made quizzes', 'Reads scanned notes', 'Works like an app'],
+    stack: 'Flask · Python · AWS S3 · OCR · PWA',
+    color: '#fbbf24',
+    link: 'https://notesdock.ddns.net',
+  },
+  {
     name: 'Hive',
     kind: 'Academic department OS',
-    year: '2026',
     hook: 'Your whole department, finally in one place.',
     desc: 'Hive swaps the chaos of WhatsApp groups, spreadsheets and email threads for one live portal for HODs, faculty and students. Projects, classes, notes and announcements update in real time — and an AI coach tells students how placement-ready their resume actually is.',
     wins: ['3 roles, zero chaos', 'Real-time everything', 'AI that rates your resume (nicely)'],
@@ -29,19 +37,8 @@ const projects: Project[] = [
     link: 'https://hive.ddns.net',
   },
   {
-    name: 'CredX',
-    kind: 'Credential trust platform',
-    year: '2026',
-    hook: 'Fake certificates? Not on our watch.',
-    desc: 'CredX lets verified institutions issue credentials that simply can’t be faked — every one is fingerprinted, tamper-evident and checkable in seconds. Built as three separate services, so identity, registry and platform never share a single point of failure.',
-    wins: ['Zero plaintext, ever', '3 locked-down services', 'MFA on every door'],
-    stack: 'FastAPI · React · PostgreSQL · AES-256-GCM',
-    color: '#b56bff',
-  },
-  {
     name: 'Rani Thirumana Sevai Maiyam',
     kind: 'Matrimony platform',
-    year: 'Live',
     hook: 'Matchmaking, but make it digital.',
     desc: 'A trusted Tamil marriage centre, now online. Families register through a guided flow, horoscopes and birth stars do the matching, and the team reviews every profile before an introduction — on a site that installs like an app.',
     wins: ['Horoscope-first matching', 'Every profile human-reviewed', 'Installs like an app'],
@@ -52,7 +49,6 @@ const projects: Project[] = [
   {
     name: 'LockBox',
     kind: 'Offline password manager',
-    year: '2026',
     hook: 'Your passwords. Your machine. Nobody else’s.',
     desc: 'An offline-first vault for Windows: passwords, API keys, SSH keys, 2FA codes and private files in one encrypted file that never touches the internet. No cloud to breach, no account to leak, no tracking — ever.',
     wins: ['AES-256 + Argon2id', '0 servers, 0 tracking', 'Flags breached passwords'],
@@ -60,15 +56,14 @@ const projects: Project[] = [
     color: '#60a5fa',
   },
   {
-    name: 'Notes Dock',
-    kind: 'Student notes platform',
-    year: '2025',
-    hook: 'Notes that quiz you back.',
-    desc: 'Every subject, unit and semester’s notes in one place — and one tap turns any PDF, slide deck or even a scanned page into a practice quiz. Exam prep, but on easy mode.',
-    wins: ['AI-made quizzes', 'Reads scanned notes', 'Works like an app'],
-    stack: 'Flask · Python · AWS S3 · OCR · PWA',
-    color: '#fbbf24',
-    link: 'https://notesdock.ddns.net',
+    name: 'DV Dream Homes',
+    kind: 'Real estate & construction',
+    hook: 'Dream homes, now with a dream website.',
+    desc: 'A Chennai home builder’s story, told the way it deserves — a cinematic scroll through their journey, completed and ongoing projects, and one-tap calls, visit bookings and a built-in chat assistant that turn browsers into buyers.',
+    wins: ['Story-led scrolling', 'Book a site visit in a tap', 'Chat assistant built in'],
+    stack: 'HTML · CSS · JavaScript · Netlify',
+    color: '#f5c400',
+    link: 'https://dvdreamshomes.netlify.app/',
   },
 ]
 
@@ -206,7 +201,6 @@ export function Work() {
                   <span style={{ color: p.color }}>{pad(i + 1)}</span>
                   <span className="h-px w-10 bg-white/25" />
                   <span className="text-white/50">{p.kind}</span>
-                  <span className="text-white/30">· {p.year}</span>
                 </div>
                 <h3 id={`proj-${i}`} className="display mt-4 text-[clamp(2.8rem,7vw,7.5rem)] leading-[0.92]">
                   {p.name.split(' ').length > 2 ? (
@@ -253,7 +247,7 @@ export function Work() {
 
                 <div data-fade className="mt-7 flex flex-wrap items-center justify-between gap-4">
                   <p className="font-mono text-[11px] tracking-wider text-white/45">{p.stack}</p>
-                  {p.link ? (
+                  {p.link && (
                     <a
                       href={p.link}
                       target="_blank"
@@ -265,10 +259,6 @@ export function Work() {
                         ↗
                       </span>
                     </a>
-                  ) : (
-                    <span className="rounded-full border border-white/15 px-4 py-2 font-mono text-[10px] tracking-[0.18em] text-white/55 uppercase">
-                      Private build · demo on request
-                    </span>
                   )}
                 </div>
               </div>
