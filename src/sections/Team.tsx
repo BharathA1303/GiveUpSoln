@@ -298,6 +298,8 @@ export function Team() {
       }
 
       /* ---- physics ---- */
+      const phone = window.matchMedia('(max-width: 767px)').matches
+      let frame = 0
       const tick = (_t: number, deltaMs: number) => {
         const p = phys.current
         if (p.drag || reduce) return
@@ -325,7 +327,8 @@ export function Team() {
             setIdx((i) => (i + 1) % THEMES.length)
           }
         }
-        render()
+        // phones: repaint the full-screen wipe every other frame (motion stays smooth)
+        if (!phone || (frame = (frame + 1) % 2) === 0) render()
       }
 
       /* ---- run only while visible (robust: IntersectionObserver) ---- */

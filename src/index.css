@@ -360,8 +360,6 @@ body {
     #0b0b10 8px 11px, transparent 11px 12px, #0b0b10 12px 13px, transparent 13px 16px
   );
 }
-@keyframes ticket-sway { 0%, 100% { transform: rotate(-0.7deg); } 50% { transform: rotate(0.7deg); } }
-.k-sway { transform-origin: 50% 0; will-change: transform; animation: ticket-sway 6s ease-in-out infinite; }
 .ticket { contain: paint; }
 @keyframes print-line {
   from { clip-path: inset(0 100% 0 0); }
@@ -424,7 +422,6 @@ body {
 .k-toast { animation: k-toast 4.2s cubic-bezier(0.16, 1, 0.3, 1) both; }
 
 /* pause looping animations while the kitchen is off screen */
-.kitchen:not(.is-live) .k-sway,
 .kitchen:not(.is-live) .animate-ticker,
 .kitchen:not(.is-live) .animate-pulse-dot { animation-play-state: paused; }
 
@@ -532,7 +529,6 @@ body {
   .uptime-bar,
   .txt-grad,
   .spin-slow,
-  .k-sway,
   .print-line,
   .inf-draw,
   .star-breathe,
@@ -564,4 +560,14 @@ body {
   .nav-pill { background: rgb(22 8 52 / 0.9); }
   [data-nav="light"] .nav-pill { background: rgb(255 255 255 / 0.94); }
   .glass-chip { background: rgb(10 0 30 / 0.55); }
+  /* smaller blur kernel on the drifting card glows — same look, far cheaper raster */
+  .blob { filter: blur(16px); }
 }
+
+/* ORDER UP stamp — lands in its own row (no overlap with ticket text) */
+@keyframes stamp-in {
+  0% { transform: rotate(-8deg) scale(2.2); opacity: 0; }
+  60% { transform: rotate(-8deg) scale(0.94); opacity: 1; }
+  100% { transform: rotate(-8deg) scale(1); opacity: 1; }
+}
+.stamp-in { display: inline-block; animation: stamp-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both; mix-blend-mode: multiply; }

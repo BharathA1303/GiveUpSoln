@@ -2,6 +2,9 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 
+/** Phones get a lighter shader (3 noise octaves, low-res, no MSAA). Desktop unchanged. */
+const IS_PHONE = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
+
 const vertex = /* glsl */ `
   varying vec2 vUv;
   void main() {
@@ -14,6 +17,7 @@ const vertex = /* glsl */ `
 // deep indigo body, and a lavender "horizon" light along the bottom.
 const fragment = /* glsl */ `
   precision highp float;
+  #define OCTAVES ${IS_PHONE ? 3 : 5}
   varying vec2 vUv;
   uniform float uTime;
   uniform vec2  uRes;
@@ -28,7 +32,7 @@ const fragment = /* glsl */ `
   }
   float fbm(vec2 p) {
     float v = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.02; a *= 0.5; }
+    for (int i = 0; i < OCTAVES; i++) { v += a * noise(p); p *= 2.02; a *= 0.5; }
     return v;
   }
 
@@ -118,10 +122,8 @@ export function HeroBackground({ active = true }: { active?: boolean }) {
   return (
     <Canvas
       className="!absolute inset-0"
-      dpr={
-        typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? [0.5, 0.75] : [1, 1.5]
-      }
-      gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+      dpr={IS_PHONE ? [0.5, 0.75] : [1, 1.5]}
+      gl={{ antialias: !IS_PHONE, alpha: false, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 6], fov: 45 }}
       frameloop={active ? 'always' : 'never'}
       eventSource={typeof document !== 'undefined' ? document.body : undefined}
