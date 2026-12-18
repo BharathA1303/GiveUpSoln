@@ -98,6 +98,16 @@ export function HeroShowcase() {
           const { desktop, reduce } = ctx.conditions as { desktop: boolean; reduce: boolean }
 
           /* Where the card sits inside the hero */
+          // Space-aware placement for small screens (desktop values untouched)
+          const mobileFit = () => {
+            const vh = window.innerHeight
+            const top = lower.offsetTop + lower.offsetHeight + 20 // under the buttons
+            const room = Math.max(120, vh - top - 16)
+            const cardH = cards[0].offsetHeight || 300
+            const scale = Math.min(0.66, room / cardH)
+            return { scale, y: top + room / 2 - vh / 2 }
+          }
+
           const heroCard = desktop
             ? {
                 x: () => window.innerWidth * 0.255,
@@ -108,8 +118,9 @@ export function HeroShowcase() {
               }
             : {
                 x: 0,
-                y: () => window.innerHeight * 0.38,
-                scale: 0.78,
+                // phones: fit the card into the space left under the CTA buttons
+                y: () => mobileFit().y,
+                scale: () => mobileFit().scale,
                 rotationY: 0,
                 rotationZ: 0,
               }
@@ -306,13 +317,13 @@ export function HeroShowcase() {
 
           <div
             data-lower
-            className="absolute top-[47%] left-[6%] max-w-[88%] md:top-auto md:bottom-[13%] md:left-[8.5%] md:max-w-[400px]"
+            className="absolute top-[44%] left-[6%] max-w-[88%] md:top-auto md:bottom-[13%] md:left-[8.5%] md:max-w-[400px]"
           >
-            <p data-in className="text-[14px] leading-[1.55] text-white/85 md:text-[15px]">
+            <p data-in className="text-[14px] leading-[1.55] text-white/85 max-[380px]:text-[13px] md:text-[15px]">
               You bring the wild idea. We turn it into a real product — designed, engineered and shipped across
               web, mobile, cloud and AI. <span className="text-white">No fluff. No hand-offs. No giving up.</span>
             </p>
-            <div data-in className="mt-6 flex flex-wrap gap-2.5">
+            <div data-in className="mt-6 flex flex-wrap gap-2.5 max-[380px]:mt-4 max-[380px]:gap-2 max-[380px]:[&_a]:px-3 max-[380px]:[&_a]:py-2.5 max-[380px]:[&_a]:text-[13px]">
               <a
                 href="#our-work"
                 className="rounded-xl border border-white/15 bg-[rgb(60_24_130/0.65)] px-4 py-3 text-sm font-medium backdrop-blur-md transition-colors hover:bg-[rgb(80_36_160/0.8)]"

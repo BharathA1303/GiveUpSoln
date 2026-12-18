@@ -118,7 +118,9 @@ export function HeroBackground({ active = true }: { active?: boolean }) {
   return (
     <Canvas
       className="!absolute inset-0"
-      dpr={[1, 1.5]}
+      dpr={
+        typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches ? [0.5, 0.75] : [1, 1.5]
+      }
       gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
       camera={{ position: [0, 0, 6], fov: 45 }}
       frameloop={active ? 'always' : 'never'}

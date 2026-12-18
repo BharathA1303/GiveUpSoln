@@ -548,3 +548,20 @@ body {
     animation: none;
   }
 }
+
+/* ---------- Phones: same motion, lighter GPU work ----------
+   Live backdrop blur re-samples everything behind it on every frame —
+   the biggest cost on low-end phones. Swap it for a slightly more opaque
+   fill; every animation stays exactly as on desktop. */
+@media (max-width: 767px) {
+  [class*="backdrop-blur"],
+  .glass-chip,
+  .glass-card,
+  .nav-pill {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .nav-pill { background: rgb(22 8 52 / 0.9); }
+  [data-nav="light"] .nav-pill { background: rgb(255 255 255 / 0.94); }
+  .glass-chip { background: rgb(10 0 30 / 0.55); }
+}

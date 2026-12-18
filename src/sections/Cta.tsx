@@ -143,7 +143,7 @@ export function Cta() {
           </div>
         )}
 
-        <div className="relative grid items-center gap-10 px-[6%] pt-20 pb-8 md:grid-cols-[1.25fr_1fr] md:gap-12 md:pt-24 md:pb-10">
+        <div className="relative grid items-center gap-10 px-5 pt-20 pb-8 md:px-[6%] md:grid-cols-[1.25fr_1fr] md:gap-12 md:pt-24 md:pb-10">
           {/* ---------------- left ---------------- */}
           <div>
             <h2 id="cta-title" className="display text-[clamp(2.4rem,5vw,5rem)]">
@@ -168,21 +168,21 @@ export function Cta() {
                       type="button"
                       aria-pressed={on}
                       onClick={() => toggle(m.id)}
-                      className={`group flex w-full items-center gap-2.5 rounded-xl border px-2.5 py-2 text-left transition-[background-color,border-color,color] duration-200 ${
+                      className={`group flex w-full items-center gap-2 rounded-xl border px-2 py-2 md:gap-2.5 md:px-2.5 text-left transition-[background-color,border-color,color] duration-200 ${
                         on ? 'border-transparent bg-white text-ink' : 'border-white/10 bg-white/[0.03] text-white/85 hover:border-white/25'
                       }`}
                     >
                       <span
                         data-on={on}
-                        className="dish-badge relative grid size-8 shrink-0 place-items-center rounded-[10px] [&_svg]:relative [&_svg]:size-[16px]"
+                        className="dish-badge relative grid size-7 shrink-0 md:size-8 place-items-center rounded-[10px] [&_svg]:relative [&_svg]:size-[16px]"
                         style={{ ['--h1' as string]: HUE[m.id][0], ['--h2' as string]: HUE[m.id][1] }}
                       >
                         {m.icon}
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">{m.name}</span>
+                      <span className="min-w-0 flex-1 text-[12.5px] leading-tight font-medium md:truncate md:text-[13px]">{m.name}</span>
                       <span
                         data-on={on}
-                        className="dish-check grid size-[18px] shrink-0 place-items-center rounded-full"
+                        className="dish-check grid size-4 shrink-0 md:size-[18px] place-items-center rounded-full"
                         style={{ ['--h2' as string]: HUE[m.id][1] }}
                       >
                         <svg viewBox="0 0 24 24" className="size-2.5" {...stroke} strokeWidth={3.5}>

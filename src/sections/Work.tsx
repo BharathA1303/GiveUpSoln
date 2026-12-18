@@ -175,7 +175,7 @@ export function Work() {
             key={p.name}
             data-panel
             aria-labelledby={`proj-${i}`}
-            className="relative flex h-full w-screen shrink-0 items-center overflow-hidden px-[6vw] pt-[18svh] pb-[12svh] md:px-[6vw] md:pt-[14svh] md:pb-[10svh]"
+            className="relative flex h-full w-screen shrink-0 items-center overflow-hidden px-[6vw] pt-[15svh] pb-[9svh] md:px-[6vw] md:pt-[14svh] md:pb-[10svh]"
           >
             {/* glow + watermark */}
             <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(50% 55% at 28% 55%, ${p.color}2e, transparent 70%)` }} />
@@ -194,7 +194,7 @@ export function Work() {
               </span>
             </div>
 
-            <div className="relative grid w-full gap-8 md:grid-cols-[1.1fr_1fr] md:gap-16">
+            <div className="relative grid w-full gap-5 md:grid-cols-[1.1fr_1fr] md:gap-16">
               {/* left: identity */}
               <div className="flex flex-col justify-center">
                 <div data-fade className="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] uppercase">
@@ -231,13 +231,13 @@ export function Work() {
 
               {/* right: story */}
               <div className="flex flex-col justify-center">
-                <p data-fade className="max-w-[48ch] text-[14px] leading-[1.7] text-white/70 md:text-[16px]">
+                <p data-fade className="max-w-[48ch] text-[13px] leading-[1.6] text-white/70 md:text-[16px] md:leading-[1.7]">
                   {p.desc}
                 </p>
 
-                <ul className="mt-7 border-t border-white/10">
+                <ul className="mt-4 border-t border-white/10 md:mt-7">
                   {p.wins.map((w, k) => (
-                    <li key={w} data-win className="flex items-center gap-4 border-b border-white/10 py-3.5">
+                    <li key={w} data-win className="flex items-center gap-4 border-b border-white/10 py-2.5 md:py-3.5">
                       <span className="font-mono text-[11px] text-white/35">{pad(k + 1)}</span>
                       <span className="text-[clamp(1rem,1.5vw,1.35rem)] font-medium tracking-[-0.01em]">{w}</span>
                       <span className="ml-auto size-1.5 rounded-full" style={{ background: p.color }} />
@@ -245,7 +245,7 @@ export function Work() {
                   ))}
                 </ul>
 
-                <div data-fade className="mt-7 flex flex-wrap items-center justify-between gap-4">
+                <div data-fade className="mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-7 md:gap-4">
                   <p className="font-mono text-[11px] tracking-wider text-white/45">{p.stack}</p>
                   {p.link && (
                     <a

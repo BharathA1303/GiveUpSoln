@@ -285,7 +285,7 @@ export function Beyond() {
       <div className="pointer-events-none absolute inset-0 grid place-items-center">
         <div data-flare className="absolute top-1/2 left-1/2 h-px w-[80vw] -translate-x-1/2 bg-[linear-gradient(90deg,transparent,rgb(216_180_254/0.5),transparent)]" />
 
-        <div data-orbits className="absolute top-1/2 left-1/2 w-[clamp(330px,80vw,460px)] -translate-x-1/2 -translate-y-1/2 md:w-[clamp(360px,36vw,720px)]">
+        <div data-orbits className="absolute top-1/2 left-1/2 w-[min(80vw,460px)] -translate-x-1/2 -translate-y-1/2 md:w-[clamp(360px,36vw,720px)]">
           <div data-orbits-in>
             <svg viewBox="-100 -100 200 200" className="block h-auto w-full overflow-visible" aria-hidden="true">
               <g transform="rotate(-16)">
@@ -345,7 +345,7 @@ export function Beyond() {
       {/* stats */}
       <dl
         data-stats
-        className="absolute top-[30%] right-[5%] flex flex-col items-end gap-5 text-right md:top-[32%] md:right-[3%] md:gap-7"
+        className="absolute top-[25%] right-[5%] left-[5%] grid grid-cols-3 gap-3 text-left md:top-[32%] md:right-[3%] md:left-auto md:flex md:flex-col md:items-end md:gap-7 md:text-right"
       >
         <div data-stat>
           <dt className="sr-only">Ideas we&apos;ve ghosted</dt>
@@ -364,7 +364,7 @@ export function Beyond() {
         <div data-stat>
           <dt className="sr-only">Crew, every layer</dt>
           <dd className="text-[clamp(1.1rem,1.6vw,1.6rem)] font-medium tracking-[-0.02em]">1</dd>
-          <dd className="mt-1 font-mono text-[9px] tracking-[0.2em] text-white/40 uppercase md:text-[10px]">Crew · every layer · no middlemen</dd>
+          <dd className="mt-1 font-mono text-[9px] tracking-[0.2em] text-white/40 uppercase md:text-[10px]">Crew<span className="hidden md:inline"> · every layer · no middlemen</span></dd>
         </div>
       </dl>
     </section>
