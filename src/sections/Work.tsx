@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 import { Sparkle } from '../components/Sparkle'
@@ -305,24 +305,130 @@ export function Work() {
           )
         })}
 
-        {/* ---------- outro ---------- */}
-        <div data-card className="wk-card absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px]" style={{ background: 'linear-gradient(130deg,#ff5a36,#db2777 50%,#6d28d9)' }}>
-          <div className="flex h-full flex-col items-start justify-center p-6 md:p-12">
-            <p className="font-mono text-[11px] tracking-[0.25em] text-white/75 uppercase">Drop {pad(N + 1)} · loading…</p>
-            <p className="display mt-4 text-[clamp(3rem,10vw,10rem)] text-white">
-              Your idea
-              <br />
-              goes here.
-            </p>
-            <a href="#lets-cook" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white py-2 pr-2 pl-5 text-[15px] font-semibold text-ink">
-              Let&apos;s cook
-              <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-1">→</span>
-            </a>
-          </div>
+        {/* ---------- outro: your slot ---------- */}
+        <div
+          data-card
+          className={`wk-card wk-outro absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px] ${active === N + 1 ? 'is-top' : ''}`}
+          style={{ background: 'linear-gradient(130deg,#ff5a36,#db2777 50%,#6d28d9)' }}
+        >
+          <OutroSlot live={active === N + 1} />
           <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
         </div>
       </div>
 
     </section>
+  )
+}
+
+/* ------------------------------------------------------------------ */
+/* Outro — "Drop 06 is yours"                                          */
+/* ------------------------------------------------------------------ */
+
+const IDEAS = ['a SaaS for gyms', 'an AI tutor that never sleeps', 'a 3D sneaker store', 'a fintech app for Gen Z', 'your wildest side quest']
+
+function Tape({ text, className, reverse = false }: { text: string; className: string; reverse?: boolean }) {
+  return (
+    <div className={`pointer-events-none absolute left-[-10%] w-[120%] overflow-hidden py-2 md:py-2.5 ${className}`}>
+      <div
+        className="wk-tape flex w-max gap-6 font-mono text-[11px] font-bold tracking-[0.3em] whitespace-nowrap uppercase md:text-[13px]"
+        style={{ animationDirection: reverse ? 'reverse' : 'normal' }}
+      >
+        {Array.from({ length: 12 }).map((_, k) => (
+          <span key={k} className="flex items-center gap-6">
+            {text}
+            <Sparkle className="size-3" />
+          </span>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+/** Typewriter that only runs while the card is on top of the deck. */
+function useTypedIdeas(live: boolean) {
+  const [st, setSt] = useState({ idx: 0, len: 0, del: false })
+  useEffect(() => {
+    if (!live) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setSt({ idx: 0, len: IDEAS[0].length, del: false })
+      return
+    }
+    const word = IDEAS[st.idx]
+    const full = !st.del && st.len === word.length
+    const id = window.setTimeout(
+      () =>
+        setSt((s) => {
+          if (!s.del && s.len < IDEAS[s.idx].length) return { ...s, len: s.len + 1 }
+          if (!s.del) return { ...s, del: true }
+          if (s.len > 0) return { ...s, len: s.len - 1 }
+          return { idx: (s.idx + 1) % IDEAS.length, len: 0, del: false }
+        }),
+      full ? 1600 : st.del ? 28 : 55,
+    )
+    return () => window.clearTimeout(id)
+  }, [live, st])
+  return IDEAS[st.idx].slice(0, st.len)
+}
+
+function OutroSlot({ live }: { live: boolean }) {
+  const typed = useTypedIdeas(live)
+  return (
+    <div className="relative h-full">
+      {/* crossing caution tapes */}
+      <Tape text="Your idea ✦ goes here" className="top-[2.5%] -rotate-[3deg] bg-[#0b0b10] text-[#c4ff5a]" />
+      <Tape text="Drop 06 ✦ now casting" reverse className="bottom-[2.5%] rotate-[2.5deg] bg-white text-[#0b0b10]" />
+
+      <div className="relative grid h-full content-center gap-6 px-6 py-16 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-10 md:px-12 md:py-20">
+        {/* left: the pitch */}
+        <div className="relative z-10">
+          <p className="font-mono text-[11px] tracking-[0.25em] text-white/80 uppercase">Drop 06 · loading…</p>
+          <p className="display mt-3 text-[clamp(2.6rem,7.5vw,7.5rem)] text-white max-md:[@media(max-height:760px)]:text-[2.3rem]">
+            Your idea
+            <br />
+            goes here.
+          </p>
+          <svg viewBox="0 0 160 60" className="wk-arrow absolute top-[30%] right-[-8%] hidden h-14 w-40 overflow-visible text-white lg:block" fill="none" aria-hidden="true">
+            <path d="M4 40C40 6 96 4 140 26" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+            <path d="M126 14l16 12-18 6" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <p className="mt-4 max-w-[34ch] text-[14px] leading-[1.55] text-white/85 md:text-[16px] max-md:[@media(max-height:760px)]:hidden">
+            Five drops shipped. The sixth one has your name on it — bring the idea, we&apos;ll cook the rest.
+          </p>
+          <a href="#lets-cook" className="group mt-6 inline-flex items-center gap-3 rounded-full bg-white py-2 pr-2 pl-5 text-[15px] font-semibold text-ink max-md:[@media(max-height:760px)]:mt-4">
+            Claim drop 06
+            <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-1">→</span>
+          </a>
+        </div>
+
+        {/* right: the empty slot, filling itself */}
+        <div className="relative z-10 w-full max-w-[440px] md:justify-self-end">
+          <div className="wk-slot relative rounded-[22px] border-2 border-dashed border-white/70 bg-white/10 p-5 md:p-7 max-md:[@media(max-height:760px)]:p-4">
+            <div className="flex items-center justify-between">
+              <span className="rounded-full border border-white/50 px-3 py-1 font-mono text-[10px] tracking-[0.18em] text-white uppercase">Drop 06 · your startup</span>
+              <span className="wk-plus grid size-9 place-items-center rounded-full bg-white text-[20px] leading-none font-bold text-[#db2777]">+</span>
+            </div>
+            <p className="mt-5 font-mono text-[10px] tracking-[0.2em] text-white/70 uppercase md:mt-6 max-md:[@media(max-height:760px)]:mt-3">We could build…</p>
+            <p
+              className="mt-2 min-h-[2.4em] text-[clamp(1.25rem,2.3vw,2.1rem)] leading-[1.15] text-white"
+              style={{ fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 650, letterSpacing: '-0.035em' }}
+            >
+              {typed}
+              <span className="idea-caret" />
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2 md:mt-6 max-md:[@media(max-height:760px)]:mt-3">
+              {['Shipped in weeks', '0 hand-offs', 'Built to scale'].map((t, k) => (
+                <span
+                  key={t}
+                  className="wk-pop rounded-xl px-3 py-1.5 text-[12px] font-semibold shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)] md:text-[13px]"
+                  style={{ background: ['#c4ff5a', '#0b0b10', '#ffffff'][k], color: ['#0b0b10', '#ffffff', '#db2777'][k], rotate: `${TILT[k]}deg`, animationDelay: `${k * 0.6}s` }}
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   )
 }

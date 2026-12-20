@@ -656,3 +656,21 @@ body {
 
 /* Drop Deck: only the top card's strip ticks */
 .wk-card:not(.is-top) .wk-strip { animation-play-state: paused; }
+
+/* Drop Deck outro — "your slot" (rests unless it is the top card) */
+@keyframes wk-tape { to { transform: translateX(-50%); } }
+.wk-tape { animation: wk-tape 22s linear infinite; }
+@keyframes idea-caret { 50% { opacity: 0; } }
+.idea-caret { display: inline-block; width: 0.08em; height: 0.95em; margin-left: 0.06em; vertical-align: -0.1em; background: #c4ff5a; animation: idea-caret 0.9s steps(1) infinite; }
+@keyframes wk-plus { 0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(255 255 255 / 0.6); } 50% { transform: scale(1.08); box-shadow: 0 0 0 10px rgb(255 255 255 / 0); } }
+.wk-plus { animation: wk-plus 1.8s ease-in-out infinite; }
+@keyframes wk-slot { 0%, 100% { transform: rotate(3deg) translateY(0); } 50% { transform: rotate(1.5deg) translateY(-6px); } }
+.wk-slot { transform: rotate(3deg); animation: wk-slot 5s ease-in-out infinite; }
+@keyframes wk-pop { 0%, 70%, 100% { transform: scale(1); } 78% { transform: scale(1.12); } 86% { transform: scale(0.97); } }
+.wk-pop { animation: wk-pop 3.6s cubic-bezier(0.34, 1.56, 0.64, 1) infinite; }
+@keyframes wk-arrow { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+.wk-arrow { animation: wk-arrow 1.6s ease-in-out infinite; }
+.wk-outro:not(.is-top) * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  .wk-tape, .idea-caret, .wk-plus, .wk-slot, .wk-pop, .wk-arrow { animation: none; }
+}
