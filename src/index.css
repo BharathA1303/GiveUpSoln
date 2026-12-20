@@ -653,3 +653,6 @@ body {
   .studio .studio-phase:first-child, .studio .studio-tag { opacity: 1; }
   .studio .studio-seg { transform: scaleX(1); }
 }
+
+/* Drop Deck: only the top card's strip ticks */
+.wk-card:not(.is-top) .wk-strip { animation-play-state: paused; }

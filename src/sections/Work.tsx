@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 import { Sparkle } from '../components/Sparkle'
@@ -69,253 +69,260 @@ const projects: Project[] = [
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+/** Each drop gets its own loud colourway: card / text / accent / highlight text */
+const SKIN: Record<string, { bg: string; fg: string; accent: string; onAccent: string }> = {
+  'Notes Dock': { bg: '#fbbf24', fg: '#1a1204', accent: '#1d4ed8', onAccent: '#ffffff' },
+  Hive: { bg: '#6d28d9', fg: '#ffffff', accent: '#c4ff5a', onAccent: '#0b0b10' },
+  'Rani Thirumana Sevai Maiyam': { bg: '#5a0715', fg: '#fff3d6', accent: '#ffd56b', onAccent: '#3b0a12' },
+  LockBox: { bg: '#1d4ed8', fg: '#ffffff', accent: '#22c55e', onAccent: '#04210f' },
+  'DV Dream Homes': { bg: '#f5c400', fg: '#0b0b10', accent: '#c8102e', onAccent: '#ffffff' },
+}
+const TILT = [-6, 4, -3]
+
 /**
- * Selected Work — pinned horizontal editorial reel. Each project slides in
- * with its own type reveal (name rises, hook wipes in, wins stagger), a
- * giant watermark drifts behind it, and the HUD tracks where you are.
+ * Selected Work — "Drop Deck". A pinned deck: each project card slams up over
+ * the previous one (which shrinks back and dims), its wins pop on as
+ * stickers, and a strip ticks along its top. Transform/opacity only; covered
+ * cards stop rendering and only the top card's strip animates.
  */
 export function Work() {
   const root = useRef<HTMLElement>(null)
-  const [active, setActive] = useState(-1)
-  const activeRef = useRef(-1)
+  const [active, setActive] = useState(0) // deck index: 0 = intro, 1..N = projects, N+1 = outro
+  const activeRef = useRef(0)
+  const N = projects.length
 
   useGSAP(
     () => {
       const q = gsap.utils.selector(root)
       const el = root.current!
-      const track = q('[data-track]')[0] as HTMLElement
-      const panels = q('[data-panel]') as HTMLElement[]
-      const bar = q('[data-bar]')[0] as HTMLElement
+      const cards = q('[data-card]') as HTMLElement[]
+      const shades = q('[data-shade]') as HTMLElement[]
       bindNavTheme(el, 'dark', 'dark')
 
-      const distance = () => Math.max(0, track.scrollWidth - window.innerWidth)
-
-      const syncActive = () => {
-        const mid = window.innerWidth / 2 - Number(gsap.getProperty(track, 'x'))
-        let i = -1
-        panels.forEach((pn, k) => {
-          if (mid >= pn.offsetLeft && mid < pn.offsetLeft + pn.offsetWidth) i = k - 1
-        })
-        const idx = i >= 0 && i < projects.length ? i : -1
-        if (idx !== activeRef.current) {
-          activeRef.current = idx
-          setActive(idx)
-        }
-      }
-
-      const reel = gsap.to(track, {
-        x: () => -distance(),
-        ease: 'none',
-        onUpdate: syncActive,
+      const M = cards.length
+      const tl = gsap.timeline({
+        defaults: { ease: 'none' },
         scrollTrigger: {
           trigger: el,
           start: 'top top',
-          end: () => `+=${distance()}`,
+          end: () => `+=${window.innerHeight * (M - 1) * 0.95}`,
           pin: true,
-          scrub: 1,
+          scrub: 0.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: (self) => gsap.set(bar, { scaleX: self.progress }),
+          onUpdate: (self) => {
+            const i = Math.min(M - 1, Math.round(self.progress * (M - 1) - 0.15))
+            if (i !== activeRef.current) {
+              activeRef.current = i
+              setActive(i)
+            }
+          },
         },
       })
 
-      // per-panel entrances, driven by the horizontal reel
-      panels.forEach((p) => {
-        const st = { trigger: p, containerAnimation: reel, start: 'left 72%', toggleActions: 'play none none reverse' }
-        // intro/outro panels don't have every part — only animate what exists
-        const all = (sel: string) => {
-          const n = p.querySelectorAll(sel)
-          return n.length ? n : null
-        }
-        const tl = gsap.timeline({ scrollTrigger: st, defaults: { ease: 'expo.out' } })
-        const rise = all('[data-rise]'), wipe = all('[data-wipe]'), fade = all('[data-fade]'), win = all('[data-win]')
-        if (rise) tl.from(rise, { yPercent: 110, duration: 1.1, stagger: 0.08 }, 0)
-        if (wipe) tl.fromTo(wipe, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 1.1, ease: 'power3.inOut' }, 0.2)
-        if (fade) tl.from(fade, { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.07 }, 0.35)
-        if (win) tl.from(win, { x: 40, autoAlpha: 0, duration: 0.8, stagger: 0.08 }, 0.5)
+      // start clean (dev StrictMode runs this twice — never inherit a stale px offset)
+      gsap.set(cards, { clearProps: 'transform,opacity,visibility' })
+      gsap.set(shades, { opacity: 0 })
+      gsap.set(cards.slice(1), { y: 0, yPercent: 135 }) // fully below, even with the tilt
+      for (let i = 1; i < M; i++) {
+        const t = i - 1
+        const card = cards[i]
+        const dir = i % 2 ? 1 : -1
+        tl.fromTo(card, { y: 0, yPercent: 135, rotation: 6 * dir }, { y: 0, yPercent: 0, rotation: 0, duration: 1, ease: 'power2.out' }, t)
+          .to(cards[i - 1], { scale: 0.9, y: 0, yPercent: -3, rotation: -2.5 * dir, duration: 1, ease: 'power1.inOut' }, t)
+          .to(shades[i - 1], { opacity: 0.6, duration: 1 }, t)
+        // cards two layers down are fully covered — stop rendering them
+        if (i >= 2) tl.set(cards[i - 2], { autoAlpha: 0 }, t + 1)
 
-        // watermark drifts against the reel
-        const mark = p.querySelector('[data-mark]')
-        if (mark)
-          gsap.fromTo(mark, { xPercent: 12 }, { xPercent: -12, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: reel, start: 'left right', end: 'right left', scrub: true } })
-        // divider sparkle spins as it passes
-        const spark = p.querySelector('[data-spark]')
-        if (spark)
-          gsap.fromTo(spark, { rotation: -180 }, { rotation: 180, ease: 'none', scrollTrigger: { trigger: p, containerAnimation: reel, start: 'left right', end: 'right left', scrub: true } })
-      })
+        const name = card.querySelectorAll('[data-name]')
+        if (name.length) tl.from(name, { yPercent: 105, duration: 0.45, ease: 'power3.out', stagger: 0.06 }, t + 0.4)
+        const stickers = card.querySelectorAll<HTMLElement>('[data-sticker]')
+        if (stickers.length)
+          tl.fromTo(
+            stickers,
+            { scale: 0, rotation: (k: number) => TILT[k % 3] - 25 },
+            { scale: 1, rotation: (k: number) => TILT[k % 3], duration: 0.4, ease: 'back.out(2.6)', stagger: 0.07 },
+            t + 0.55,
+          )
+      }
+      tl.to({}, { duration: 0.35 })
     },
     { scope: root },
   )
 
   return (
     <section ref={root} id="our-work" aria-labelledby="work-title" className="relative -mt-[100svh] h-svh overflow-hidden bg-[#08070c] text-white">
-      <div data-track className="flex h-full w-max will-change-transform">
+      {/* deck */}
+      <div className="absolute inset-x-3 top-[11svh] bottom-[9svh] md:inset-x-[3vw] md:top-[13svh] md:bottom-[9svh]">
         {/* ---------- intro ---------- */}
-        <div data-panel className="relative flex h-full w-screen shrink-0 items-center px-[6vw] md:w-[70vw] md:px-[5vw]">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_50%_at_30%_55%,rgb(124_58_237/0.28),transparent_70%)]" />
-          <div className="relative">
-            <p data-fade className="font-mono text-[11px] tracking-[0.25em] text-white/45 uppercase">
-              Selected work · {pad(projects.length)} drops
+        <div data-card className="wk-card absolute inset-0 overflow-hidden rounded-[22px] bg-[#100c1a] will-change-transform md:rounded-[30px]">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_20%_80%,rgb(124_58_237/0.35),transparent_70%),radial-gradient(40%_50%_at_90%_10%,rgb(255_90_54/0.25),transparent_70%)]" />
+          <div className="relative flex h-full flex-col justify-between p-6 md:p-12">
+            <p className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase md:text-[11px]">
+              Selected work · {pad(N)} drops
             </p>
-            <h2 id="work-title" className="display mt-5 text-[clamp(3.2rem,9vw,9.5rem)]">
-              <span className="block overflow-hidden pb-[0.06em]">
-                <span data-rise className="block">Shipped,</span>
-              </span>
-              <span className="block overflow-hidden pb-[0.1em]">
-                <span data-rise className="txt-grad block w-fit">not shelved.</span>
-              </span>
-            </h2>
-            <p data-fade className="mt-6 max-w-[38ch] text-[15px] leading-[1.6] text-white/60">
-              Real products, real users, zero dusty side projects. Scroll — each one has a story.
-            </p>
-            <p data-fade className="mt-8 flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-white/40 uppercase">
-              keep scrolling <span className="inline-block h-px w-16 bg-white/30" /> →
-            </p>
+            <div>
+              <h2 id="work-title" className="display text-[clamp(3rem,10vw,10rem)]">
+                Shipped,
+                <br />
+                <span className="txt-grad">not shelved.</span>
+              </h2>
+              <p className="mt-5 max-w-[40ch] text-[14px] leading-[1.6] text-white/60 md:text-[16px]">
+                Real products, real users, zero dusty side projects. Keep scrolling — the deck deals itself.
+              </p>
+            </div>
+            {/* the deck preview */}
+            <div className="flex flex-wrap gap-2">
+              {projects.map((p, i) => (
+                <span
+                  key={p.name}
+                  className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold md:text-[12px]"
+                  style={{ background: SKIN[p.name].bg, color: SKIN[p.name].fg, rotate: `${TILT[i % 3] / 2}deg` }}
+                >
+                  <span className="font-mono opacity-60">{pad(i + 1)}</span>
+                  {p.name.split(' ').slice(0, 2).join(' ')}
+                </span>
+              ))}
+            </div>
           </div>
+          <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
         </div>
 
-        {/* ---------- projects ---------- */}
-        {projects.map((p, i) => (
-          <article
-            key={p.name}
-            data-panel
-            aria-labelledby={`proj-${i}`}
-            className="relative flex h-full w-screen shrink-0 items-center overflow-hidden px-[6vw] pt-[15svh] pb-[9svh] md:px-[6vw] md:pt-[14svh] md:pb-[10svh]"
-          >
-            {/* glow + watermark */}
-            <div className="pointer-events-none absolute inset-0" style={{ background: `radial-gradient(50% 55% at 28% 55%, ${p.color}2e, transparent 70%)` }} />
-            <span
-              data-mark
-              aria-hidden="true"
-              className="display pointer-events-none absolute top-1/2 left-0 -translate-y-1/2 text-[24vw] leading-none whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(255_255_255/0.06)]"
+        {/* ---------- project cards ---------- */}
+        {projects.map((p, i) => {
+          const sk = SKIN[p.name]
+          const long = p.name.split(' ').length > 2
+          const isTop = active === i + 1
+          return (
+            <article
+              key={p.name}
+              data-card
+              aria-labelledby={`proj-${i}`}
+              className={`wk-card absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px] ${isTop ? 'is-top' : ''}`}
+              style={{ background: sk.bg, color: sk.fg, boxShadow: '0 -30px 60px -40px rgb(0 0 0 / 0.8)' } as CSSProperties}
             >
-              {p.name.split(' ')[0]}
-            </span>
-
-            {/* divider into this panel */}
-            <div className="pointer-events-none absolute inset-y-[12%] left-0 hidden w-px bg-gradient-to-b from-transparent via-white/15 to-transparent md:block">
-              <span data-spark className="absolute top-1/2 left-1/2 -translate-1/2" style={{ color: p.color }}>
-                <Sparkle className="size-5" />
-              </span>
-            </div>
-
-            <div className="relative grid w-full gap-5 md:grid-cols-[1.1fr_1fr] md:gap-16">
-              {/* left: identity */}
-              <div className="flex flex-col justify-center">
-                <div data-fade className="flex items-center gap-3 font-mono text-[11px] tracking-[0.2em] uppercase">
-                  <span style={{ color: p.color }}>{pad(i + 1)}</span>
-                  <span className="h-px w-10 bg-white/25" />
-                  <span className="text-white/50">{p.kind}</span>
+              {/* top strip */}
+              <div className="border-b py-2 md:py-2.5" style={{ borderColor: `${sk.fg}26` }}>
+                <div className="mask-fade-x overflow-hidden">
+                  <div className="animate-ticker wk-strip flex w-max gap-6 font-mono text-[10px] font-semibold tracking-[0.22em] whitespace-nowrap uppercase opacity-70 [animation-duration:28s] md:text-[11px]">
+                    {Array.from({ length: 4 }).flatMap((_, r) =>
+                      [p.kind, ...p.stack.split(' · ')].map((w, k) => (
+                        <span key={`${r}-${k}`} className="flex items-center gap-6">
+                          {w}
+                          <Sparkle className="size-2.5" />
+                        </span>
+                      )),
+                    )}
+                  </div>
                 </div>
-                <h3 id={`proj-${i}`} className="display mt-4 text-[clamp(2.8rem,7vw,7.5rem)] leading-[0.92]">
-                  {p.name.split(' ').length > 2 ? (
-                    <>
-                      <span className="block overflow-hidden pb-[0.06em]">
-                        <span data-rise className="block">{p.name.split(' ')[0]}</span>
-                      </span>
+              </div>
+
+              {/* giant outlined drop number */}
+              <span
+                aria-hidden="true"
+                className="display pointer-events-none absolute -right-[2%] -bottom-[6%] text-[clamp(9rem,30vw,26rem)] leading-none text-transparent"
+                style={{ WebkitTextStroke: `2px ${sk.fg}33` }}
+              >
+                {pad(i + 1)}
+              </span>
+              <span className="pointer-events-none absolute top-[14%] right-[5%]" style={{ color: sk.accent }}>
+                <Sparkle className="spin-slow size-8 md:size-12" />
+              </span>
+
+              <div className="relative grid h-[calc(100%-2.5rem)] content-center gap-5 p-5 md:grid-cols-[1.15fr_1fr] md:gap-12 md:p-12">
+                {/* left: identity */}
+                <div className="min-w-0">
+                  <span className="inline-flex items-center gap-2 rounded-full border px-3 py-1 font-mono text-[10px] tracking-[0.18em] uppercase md:text-[11px]" style={{ borderColor: `${sk.fg}40` }}>
+                    Drop {pad(i + 1)} · {p.kind}
+                  </span>
+                  <h3 id={`proj-${i}`} className="display mt-3 text-[clamp(2.6rem,9vw,8.5rem)] leading-[0.9] md:mt-5">
+                    <span className="block overflow-hidden pb-[0.06em]">
+                      <span data-name className="block">{p.name.split(' ')[0]}</span>
+                    </span>
+                    {(long || p.name.split(' ').length === 2) && (
                       <span className="block overflow-hidden pb-[0.08em]">
-                        <span data-rise className="block text-[0.42em] leading-tight tracking-[-0.02em] text-white/75">
+                        <span data-name className={`block ${long ? 'text-[0.36em] leading-tight tracking-[-0.015em]' : ''}`}>
                           {p.name.split(' ').slice(1).join(' ')}
                         </span>
                       </span>
-                    </>
-                  ) : (
-                    <span className="block overflow-hidden pb-[0.08em]">
-                      <span data-rise className="block">{p.name}</span>
+                    )}
+                  </h3>
+                  <p className="mt-4 text-[clamp(1rem,1.9vw,1.85rem)] leading-[1.25]" style={{ fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 650, letterSpacing: '-0.035em' }}>
+                    <span className="box-decoration-clone rounded-[0.2em] px-[0.35em] py-[0.05em]" style={{ background: sk.accent, color: sk.onAccent }}>
+                      {p.hook}
                     </span>
-                  )}
-                </h3>
-                <p
-                  data-wipe
-                  className="mt-5 max-w-[18ch] text-[clamp(1.6rem,2.8vw,2.9rem)] leading-[1.05] tracking-[-0.01em]"
-                  style={{ color: p.color, fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic' }}
-                >
-                  “{p.hook}”
-                </p>
-              </div>
+                  </p>
+                </div>
 
-              {/* right: story */}
-              <div className="flex flex-col justify-center">
-                <p data-fade className="max-w-[48ch] text-[13px] leading-[1.6] text-white/70 md:text-[16px] md:leading-[1.7]">
-                  {p.desc}
-                </p>
+                {/* right: story + stickers */}
+                <div className="flex min-w-0 flex-col justify-center">
+                  <p className="max-w-[46ch] text-[13px] leading-[1.6] opacity-85 md:text-[16px]">{p.desc}</p>
 
-                <ul className="mt-4 border-t border-white/10 md:mt-7">
-                  {p.wins.map((w, k) => (
-                    <li key={w} data-win className="flex items-center gap-4 border-b border-white/10 py-2.5 md:py-3.5">
-                      <span className="font-mono text-[11px] text-white/35">{pad(k + 1)}</span>
-                      <span className="text-[clamp(1rem,1.5vw,1.35rem)] font-medium tracking-[-0.01em]">{w}</span>
-                      <span className="ml-auto size-1.5 rounded-full" style={{ background: p.color }} />
-                    </li>
-                  ))}
-                </ul>
-
-                <div data-fade className="mt-4 flex flex-wrap items-center justify-between gap-3 md:mt-7 md:gap-4">
-                  <p className="font-mono text-[11px] tracking-wider text-white/45">{p.stack}</p>
-                  {p.link && (
-                    <a
-                      href={p.link}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="group flex items-center gap-2.5 rounded-full bg-white py-2 pr-2 pl-5 text-[13px] font-semibold text-ink transition-transform hover:-translate-y-0.5"
-                    >
-                      See it live
-                      <span className="grid size-7 place-items-center rounded-full text-ink transition-transform duration-300 group-hover:rotate-45" style={{ background: p.color }}>
-                        ↗
+                  <div className="mt-5 flex flex-wrap gap-2.5 md:mt-7 md:gap-3">
+                    {p.wins.map((w, k) => (
+                      <span
+                        key={w}
+                        data-sticker
+                        className="rounded-xl px-3.5 py-2 text-[13px] font-semibold shadow-[0_8px_18px_-10px_rgb(0_0_0/0.6)] md:text-[15px]"
+                        style={
+                          k === 0
+                            ? { background: sk.accent, color: sk.onAccent }
+                            : k === 1
+                              ? { background: sk.fg, color: sk.bg }
+                              : { border: `2px solid ${sk.fg}`, color: sk.fg }
+                        }
+                      >
+                        {w}
                       </span>
-                    </a>
-                  )}
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap items-center gap-3 md:mt-9">
+                    {p.link ? (
+                      <a
+                        href={p.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group flex items-center gap-3 rounded-full py-2 pr-2 pl-5 text-[14px] font-semibold transition-transform hover:-translate-y-0.5"
+                        style={{ background: sk.fg, color: sk.bg }}
+                      >
+                        See it live
+                        <span className="grid size-8 place-items-center rounded-full transition-transform duration-300 group-hover:rotate-45" style={{ background: sk.accent, color: sk.onAccent }}>
+                          ↗
+                        </span>
+                      </a>
+                    ) : (
+                      <span className="rounded-full border-2 px-4 py-2 text-[13px] font-semibold" style={{ borderColor: sk.fg }}>
+                        Runs 100% offline
+                      </span>
+                    )}
+                    <span className="font-mono text-[10px] tracking-wider opacity-60 md:text-[11px]">{p.stack}</span>
+                  </div>
                 </div>
               </div>
-            </div>
-          </article>
-        ))}
+              <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
+            </article>
+          )
+        })}
 
         {/* ---------- outro ---------- */}
-        <div data-panel className="relative flex h-full w-screen shrink-0 items-center px-[6vw] md:w-[70vw]">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(45%_50%_at_40%_55%,rgb(255_90_54/0.22),transparent_70%)]" />
-          <div className="relative">
-            <p data-fade className="font-mono text-[11px] tracking-[0.25em] text-white/45 uppercase">
-              {pad(projects.length + 1)} · loading…
+        <div data-card className="wk-card absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px]" style={{ background: 'linear-gradient(130deg,#ff5a36,#db2777 50%,#6d28d9)' }}>
+          <div className="flex h-full flex-col items-start justify-center p-6 md:p-12">
+            <p className="font-mono text-[11px] tracking-[0.25em] text-white/75 uppercase">Drop {pad(N + 1)} · loading…</p>
+            <p className="display mt-4 text-[clamp(3rem,10vw,10rem)] text-white">
+              Your idea
+              <br />
+              goes here.
             </p>
-            <p className="display mt-5 text-[clamp(3rem,8vw,8.5rem)]">
-              <span className="block overflow-hidden pb-[0.06em]">
-                <span data-rise className="block">Your idea</span>
-              </span>
-              <span className="block overflow-hidden pb-[0.1em]">
-                <span data-rise className="txt-grad block w-fit">goes here.</span>
-              </span>
-            </p>
-            <a
-              data-fade
-              href="#lets-cook"
-              className="group mt-8 inline-flex items-center gap-2.5 rounded-full bg-white py-2 pr-2 pl-5 text-[14px] font-semibold text-ink"
-            >
+            <a href="#lets-cook" className="group mt-8 inline-flex items-center gap-3 rounded-full bg-white py-2 pr-2 pl-5 text-[15px] font-semibold text-ink">
               Let&apos;s cook
-              <span className="grid size-8 place-items-center rounded-full bg-[#ff5a36] text-white transition-transform group-hover:translate-x-1">→</span>
+              <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform group-hover:translate-x-1">→</span>
             </a>
           </div>
+          <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
         </div>
       </div>
 
-      {/* ---------- HUD ---------- */}
-      <div className="pointer-events-none absolute inset-x-[5%] bottom-[4%] z-10 md:inset-x-[3.5%]">
-        <div className="hidden justify-between gap-4 md:flex">
-          {projects.map((p, i) => (
-            <span
-              key={p.name}
-              className="flex items-center gap-2 font-mono text-[11px] tracking-wider whitespace-nowrap transition-colors duration-500"
-              style={{ color: i === active ? '#fff' : 'rgb(255 255 255 / 0.28)' }}
-            >
-              <span className="size-1.5 rounded-full transition-colors duration-500" style={{ background: i === active ? p.color : 'transparent' }} />
-              {pad(i + 1)} {p.name.split(' ')[0]}
-            </span>
-          ))}
-        </div>
-        <div className="mt-2.5 h-px overflow-hidden bg-white/10">
-          <div data-bar className="h-full origin-left scale-x-0 bg-[linear-gradient(90deg,#a78bfa,#f472b6,#fbbf24)]" />
-        </div>
-      </div>
     </section>
   )
 }
