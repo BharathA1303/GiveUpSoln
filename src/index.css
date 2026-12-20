@@ -674,3 +674,66 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .wk-tape, .idea-caret, .wk-plus, .wk-slot, .wk-pop, .wk-arrow { animation: none; }
 }
+
+
+/* Drop Deck intro — shuffling mini-deck (transform + z-index only) */
+@keyframes shuffle {
+  0% { transform: none; z-index: 50; }
+  7% { transform: translate(78%, -8%) rotate(16deg); z-index: 50; }
+  11% { transform: translate(70%, -10%) rotate(12deg); z-index: 0; }
+  20% { transform: translate(-22%, -16%) rotate(-10deg) scale(0.84); z-index: 10; }
+  40% { transform: translate(-16%, -12%) rotate(-7deg) scale(0.88); z-index: 20; }
+  60% { transform: translate(-10%, -8%) rotate(-4deg) scale(0.92); z-index: 30; }
+  80% { transform: translate(-5%, -4%) rotate(-2deg) scale(0.96); z-index: 40; }
+  100% { transform: none; z-index: 50; }
+}
+.shuffle-card { animation: shuffle 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; will-change: transform; }
+@keyframes dots-loop { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+.dots-loop::after { content: ""; animation: dots-loop 1.4s steps(1) infinite; }
+.wk-intro:not(.is-top) * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .shuffle-card, .dots-loop::after { animation: none; } }
+
+
+/* ---------- Let's Cook — "Press what you need" keyboard (no loops) ---------- */
+.kc {
+  position: relative; border-radius: 14px; color: #f4f1ea;
+  background: #221e2b;
+  box-shadow: 0 5px 0 #0a080e, inset 0 1px 0 rgb(255 255 255 / 0.09), inset 0 -2px 0 rgb(0 0 0 / 0.25);
+  transition: transform 0.12s cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 0.12s, background-color 0.18s, color 0.18s;
+  -webkit-tap-highlight-color: transparent;
+}
+.kc-sm { border-radius: 11px; box-shadow: 0 4px 0 #0a080e, inset 0 1px 0 rgb(255 255 255 / 0.09); }
+@media (hover: hover) { .kc:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 7px 0 #0a080e, inset 0 1px 0 rgb(255 255 255 / 0.12); } }
+.kc:not(:disabled):active { transform: translateY(4px); box-shadow: 0 1px 0 #0a080e, inset 0 1px 0 rgb(255 255 255 / 0.05); }
+.kc[aria-pressed="true"], .kc[aria-checked="true"] {
+  background: var(--c); color: #0b0910; transform: translateY(3px);
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--c) 45%, #000), inset 0 1px 0 rgb(255 255 255 / 0.5);
+}
+.kc:focus-visible { outline: 2px solid var(--c, #c4ff5a); outline-offset: 3px; }
+.kc:disabled { cursor: default; }
+.kc-legend { opacity: 0.45; }
+.kc-sub { opacity: 0.45; }
+.kc[aria-pressed="true"] .kc-legend, .kc[aria-pressed="true"] .kc-sub { opacity: 0.65; }
+.kc-led { width: 7px; height: 7px; border-radius: 9px; background: rgb(255 255 255 / 0.14); transition: background-color 0.18s, box-shadow 0.18s; }
+.kc[aria-pressed="true"] .kc-led { background: #0b0910; box-shadow: 0 0 0 3px rgb(11 9 16 / 0.15); }
+.kc-enter { --c: #c4ff5a; background: #c4ff5a; color: #0b0910; border-radius: 16px; box-shadow: 0 6px 0 #5f8a1f, inset 0 1px 0 rgb(255 255 255 / 0.6); }
+@media (hover: hover) { .kc-enter:not(:disabled):hover { box-shadow: 0 8px 0 #5f8a1f, inset 0 1px 0 rgb(255 255 255 / 0.6); } }
+.kc-enter:not(:disabled):active { box-shadow: 0 1px 0 #5f8a1f; }
+.k-meter { transition: transform 0.5s cubic-bezier(0.34, 1.3, 0.64, 1); }
+@keyframes k-chip { from { transform: translateY(8px) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.k-chip { animation: k-chip 0.32s cubic-bezier(0.34, 1.5, 0.64, 1) both; }
+@keyframes k-done { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.k-done { animation: k-done 0.5s cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+.k-input {
+  display: block; width: 100%; margin-top: 2px; padding: 2px 0 4px; background: transparent; outline: none;
+  font-size: clamp(17px, 1.6vw, 21px); font-weight: 600; letter-spacing: -0.01em; color: #0b0910;
+}
+.k-input::placeholder { color: rgb(11 9 16 / 0.25); }
+.k-field:focus-within { border-color: #0b0910; }
+/* kill the browser's light-blue autofill box */
+.k-input:-webkit-autofill, .k-input:-webkit-autofill:hover, .k-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #0b0910; caret-color: #0b0910;
+  -webkit-box-shadow: 0 0 0 1000px #f4f1ea inset; box-shadow: 0 0 0 1000px #f4f1ea inset;
+  transition: background-color 9999s;
+}
+@media (prefers-reduced-motion: reduce) { .k-chip, .k-done { animation: none; } .kc, .k-meter { transition: none; } }

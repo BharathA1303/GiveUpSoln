@@ -100,32 +100,35 @@ export function Work() {
       bindNavTheme(el, 'dark', 'dark')
 
       const M = cards.length
+      const HOLD = 0.8 // the intro stays put for a beat before the first deal
       const tl = gsap.timeline({
         defaults: { ease: 'none' },
+        // which card is "up" — read from the (scrub-smoothed) timeline itself
+        onUpdate: () => {
+          const i = gsap.utils.clamp(0, M - 1, Math.round(tl.time() - HOLD))
+          if (i !== activeRef.current) {
+            activeRef.current = i
+            setActive(i)
+          }
+        },
         scrollTrigger: {
           trigger: el,
           start: 'top top',
-          end: () => `+=${window.innerHeight * (M - 1) * 0.95}`,
+          end: () => `+=${window.innerHeight * (M - 1 + HOLD) * 0.95}`,
           pin: true,
           scrub: 0.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onUpdate: (self) => {
-            const i = Math.min(M - 1, Math.round(self.progress * (M - 1) - 0.15))
-            if (i !== activeRef.current) {
-              activeRef.current = i
-              setActive(i)
-            }
-          },
         },
       })
+      tl.to({}, { duration: HOLD }, 0)
 
       // start clean (dev StrictMode runs this twice — never inherit a stale px offset)
       gsap.set(cards, { clearProps: 'transform,opacity,visibility' })
       gsap.set(shades, { opacity: 0 })
       gsap.set(cards.slice(1), { y: 0, yPercent: 135 }) // fully below, even with the tilt
       for (let i = 1; i < M; i++) {
-        const t = i - 1
+        const t = HOLD + i - 1
         const card = cards[i]
         const dir = i % 2 ? 1 : -1
         tl.fromTo(card, { y: 0, yPercent: 135, rotation: 6 * dir }, { y: 0, yPercent: 0, rotation: 0, duration: 1, ease: 'power2.out' }, t)
@@ -155,8 +158,36 @@ export function Work() {
       {/* deck */}
       <div className="absolute inset-x-3 top-[11svh] bottom-[9svh] md:inset-x-[3vw] md:top-[13svh] md:bottom-[9svh]">
         {/* ---------- intro ---------- */}
-        <div data-card className="wk-card absolute inset-0 overflow-hidden rounded-[22px] bg-[#100c1a] will-change-transform md:rounded-[30px]">
+        <div data-card className={`wk-card wk-intro absolute inset-0 overflow-hidden rounded-[22px] bg-[#100c1a] will-change-transform md:rounded-[30px] ${active <= 1 ? 'is-top' : ''}`}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_20%_80%,rgb(124_58_237/0.35),transparent_70%),radial-gradient(40%_50%_at_90%_10%,rgb(255_90_54/0.25),transparent_70%)]" />
+          {/* live shuffling mini-deck */}
+          <div aria-hidden="true" className="pointer-events-none absolute top-[9%] right-[6%] aspect-[3/4] w-[34%] max-w-[150px] md:top-1/2 md:right-[9%] md:w-[22%] md:max-w-[300px] md:-translate-y-1/2">
+            {projects.map((p, k) => {
+              const sk = SKIN[p.name]
+              return (
+                <div
+                  key={p.name}
+                  className="shuffle-card absolute inset-0 flex flex-col justify-between rounded-[14%_14%_14%_14%/10%_10%_10%_10%] p-[9%] shadow-[0_18px_40px_-18px_rgb(0_0_0/0.9)]"
+                  style={{ background: sk.bg, color: sk.fg, animationDelay: `${-k * 2}s` }}
+                >
+                  <div className="flex items-center justify-between font-mono text-[clamp(7px,0.75vw,11px)] font-bold tracking-[0.12em] opacity-75">
+                    <span>DROP {pad(k + 1)}</span>
+                    <Sparkle className="size-[1.2em]" />
+                  </div>
+                  <div>
+                    <p className="display text-[clamp(1rem,2.3vw,2.3rem)] leading-[0.9]">{p.name.split(' ')[0]}</p>
+                    <p className="mt-[6%] rounded-[0.3em] px-[0.35em] py-[0.15em] text-[clamp(7px,0.8vw,12px)] leading-tight font-semibold" style={{ background: sk.accent, color: sk.onAccent }}>
+                      {p.hook}
+                    </p>
+                  </div>
+                </div>
+              )
+            })}
+            <span className="absolute -bottom-[14%] left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.25em] whitespace-nowrap text-white/45 uppercase md:text-[10px]">
+              shuffling<span className="dots-loop" />
+            </span>
+          </div>
+
           <div className="relative flex h-full flex-col justify-between p-6 md:p-12">
             <p className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase md:text-[11px]">
               Selected work · {pad(N)} drops
@@ -192,7 +223,7 @@ export function Work() {
         {projects.map((p, i) => {
           const sk = SKIN[p.name]
           const long = p.name.split(' ').length > 2
-          const isTop = active === i + 1
+          const isTop = active >= i && active <= i + 1 // incoming or on top
           return (
             <article
               key={p.name}
@@ -308,10 +339,10 @@ export function Work() {
         {/* ---------- outro: your slot ---------- */}
         <div
           data-card
-          className={`wk-card wk-outro absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px] ${active === N + 1 ? 'is-top' : ''}`}
+          className={`wk-card wk-outro absolute inset-0 overflow-hidden rounded-[22px] will-change-transform md:rounded-[30px] ${active >= N ? 'is-top' : ''}`}
           style={{ background: 'linear-gradient(130deg,#ff5a36,#db2777 50%,#6d28d9)' }}
         >
-          <OutroSlot live={active === N + 1} />
+          <OutroSlot live={active >= N} />
           <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
         </div>
       </div>
