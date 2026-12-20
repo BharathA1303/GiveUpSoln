@@ -104,10 +104,10 @@ export function Footer() {
             </p>
             <a
               data-foot-in
-              href="mailto:hello@giveup.solutions"
+              href="mailto:devbharath2513@gmail.com"
               className="group mt-8 inline-flex items-center gap-3 rounded-full border border-ink/10 bg-white/70 py-2 pr-2 pl-5 text-[15px] font-medium shadow-[0_10px_30px_-18px_rgba(0,0,0,0.4)] transition-colors hover:bg-white"
             >
-              hello@giveup.solutions
+              devbharath2513@gmail.com
               <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform duration-300 group-hover:rotate-45">
                 <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.8">
                   <path d="M4 12 12 4M6 4h6v6" strokeLinecap="round" strokeLinejoin="round" />
