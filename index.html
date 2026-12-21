@@ -2,12 +2,142 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>GiveUp Solutions — We build &amp; ship IT</title>
+
+    <!-- ===== Primary SEO ===== -->
+    <title>GiveUp Solutions — Web, Mobile, AI & Cloud Development Studio</title>
+    <meta
+      name="description"
+      content="GiveUp Solutions designs, builds and ships web apps, mobile apps, AI agents, UI/UX, cloud & DevOps and automation. One senior crew, every layer, no middlemen. Send a brief in a minute."
+    />
+    <link rel="canonical" href="https://giveupsoln.netlify.app/" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="GiveUp Solutions" />
+    <meta name="theme-color" content="#08070c" />
+
+    <!-- ===== Icons ===== -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- ===== Open Graph (WhatsApp, LinkedIn, Facebook, Instagram DMs) ===== -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GiveUp Solutions" />
+    <meta property="og:url" content="https://giveupsoln.netlify.app/" />
+    <meta property="og:title" content="GiveUp Solutions — We build & ship IT" />
+    <meta property="og:description" content="Web apps, mobile apps, AI agents, UI/UX, cloud & automation — designed, built and shipped by one senior crew." />
+    <meta property="og:image" content="https://giveupsoln.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="GiveUp Solutions — Never give up." />
+    <meta property="og:locale" content="en_IN" />
+
+    <!-- ===== Twitter / X ===== -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="GiveUp Solutions — We build & ship IT" />
+    <meta name="twitter:description" content="Web apps, mobile apps, AI agents, UI/UX, cloud & automation — designed, built and shipped by one senior crew." />
+    <meta name="twitter:image" content="https://giveupsoln.netlify.app/og-image.png" />
+
+    <!-- ===== Structured data (Google rich results + AI answer engines) ===== -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": ["Organization", "ProfessionalService"],
+            "@id": "https://giveupsoln.netlify.app/#org",
+            "name": "GiveUp Solutions",
+            "alternateName": "GiveUp Soln",
+            "url": "https://giveupsoln.netlify.app/",
+            "logo": "https://giveupsoln.netlify.app/brand/logo-full.png",
+            "image": "https://giveupsoln.netlify.app/og-image.png",
+            "email": "devbharath2513@gmail.com",
+            "slogan": "Never give up.",
+            "description": "IT studio that designs, builds and ships web apps, mobile apps, AI agents, UI/UX, cloud & DevOps, branding, growth ads and workflow automation. One senior crew handles every layer, with no middlemen.",
+            "knowsAbout": ["Web application development", "Mobile app development", "AI agents", "LLM applications", "UI/UX design", "Cloud computing", "AWS", "DevOps", "Brand identity", "Google Ads", "Meta Ads", "Workflow automation", "n8n", "React", "Three.js"],
+            "founder": { "@id": "https://giveupsoln.netlify.app/#bharath" },
+            "employee": [{ "@id": "https://giveupsoln.netlify.app/#bharath" }, { "@id": "https://giveupsoln.netlify.app/#sharathi" }, { "@id": "https://giveupsoln.netlify.app/#shyam" }],
+            "contactPoint": { "@type": "ContactPoint", "contactType": "sales", "email": "devbharath2513@gmail.com", "availableLanguage": ["English"] },
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Services",
+              "itemListElement": [
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Web app development", "description": "Websites, SaaS products and dashboards." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mobile app development", "description": "iOS and Android apps." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "AI agents", "description": "Chatbots, copilots and RAG / LLM apps." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "UI / UX design", "description": "User flows, interfaces and prototypes." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Cloud & DevOps", "description": "AWS setup, CI/CD, deploys and scaling." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Brand & posters", "description": "Brand identity and creatives." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Growth & ads", "description": "Google and Meta ad campaigns." } },
+                { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Automation", "description": "n8n and custom workflow automation." } }
+              ]
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://giveupsoln.netlify.app/#website",
+            "url": "https://giveupsoln.netlify.app/",
+            "name": "GiveUp Solutions",
+            "publisher": { "@id": "https://giveupsoln.netlify.app/#org" },
+            "inLanguage": "en"
+          },
+          { "@type": "Person", "@id": "https://giveupsoln.netlify.app/#bharath", "name": "Bharath A", "jobTitle": "Founder", "worksFor": { "@id": "https://giveupsoln.netlify.app/#org" }, "knowsAbout": ["Full-stack development", "Product architecture", "React", "Node.js", "Three.js"] },
+          { "@type": "Person", "@id": "https://giveupsoln.netlify.app/#sharathi", "name": "Sharathi M", "jobTitle": "Design Lead", "worksFor": { "@id": "https://giveupsoln.netlify.app/#org" }, "knowsAbout": ["UI/UX design", "Brand identity", "Design systems", "Motion design"] },
+          { "@type": "Person", "@id": "https://giveupsoln.netlify.app/#shyam", "name": "Shyam V", "jobTitle": "Cloud & AI Engineer", "worksFor": { "@id": "https://giveupsoln.netlify.app/#org" }, "knowsAbout": ["AWS", "DevOps", "CI/CD", "AI agents", "LLM applications"] }
+        ]
+      }
+    </script>
+
+    <!-- The crawlable summary below is replaced by the app as soon as JS runs.
+         It only becomes visible if JS never loads (old browsers, failed script). -->
+    <style>
+      .seo-static { opacity: 0; animation: seo-show 0s 6s forwards; max-width: 760px; margin: 0 auto; padding: 48px 24px; font-family: system-ui, sans-serif; color: #e9e6f2; background: #08070c; line-height: 1.6; }
+      .seo-static a { color: #c4ff5a; }
+      @keyframes seo-show { to { opacity: 1; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <main class="seo-static">
+        <h1>GiveUp Solutions — we design, build and ship digital products</h1>
+        <p>GiveUp Solutions is an IT studio. One senior crew handles every layer of your product — design, engineering, cloud and launch — with no middlemen. The name is a promise: your idea never gets shelved.</p>
+
+        <h2>What we do</h2>
+        <ul>
+          <li><strong>Web apps</strong> — websites, SaaS products and dashboards.</li>
+          <li><strong>Mobile apps</strong> — iOS and Android.</li>
+          <li><strong>AI agents</strong> — chatbots, copilots and RAG / LLM apps.</li>
+          <li><strong>UI / UX design</strong> — flows, interfaces and prototypes.</li>
+          <li><strong>Cloud &amp; DevOps</strong> — AWS, CI/CD, deploys and scaling.</li>
+          <li><strong>Brand &amp; posters</strong> — identity and creatives.</li>
+          <li><strong>Growth &amp; ads</strong> — Google and Meta ad campaigns.</li>
+          <li><strong>Automation</strong> — n8n and custom workflows.</li>
+        </ul>
+
+        <h2>Our work</h2>
+        <ul>
+          <li><strong>Notes Dock</strong> — student notes platform that turns any PDF, slide deck or scanned page into a practice quiz.</li>
+          <li><strong>Hive</strong> — one real-time portal for an academic department's HODs, faculty and students, with an AI resume coach.</li>
+          <li><strong>Rani Thirumana Sevai Maiyam</strong> — Tamil matrimony platform with horoscope-first matching and human-reviewed profiles.</li>
+          <li><strong>LockBox</strong> — offline-first encrypted password manager for Windows (AES-256 + Argon2id).</li>
+          <li><strong>DV Dream Homes</strong> — story-led website for a Chennai home builder with visit booking and a chat assistant.</li>
+        </ul>
+
+        <h2>Who's behind it</h2>
+        <ul>
+          <li><strong>Bharath A</strong> — Founder. Architecture, full-stack development and launches.</li>
+          <li><strong>Sharathi M</strong> — Design lead. UI/UX, brand identity and design systems.</li>
+          <li><strong>Shyam V</strong> — Cloud &amp; AI. AWS, DevOps, AI agents and LLM apps.</li>
+        </ul>
+
+        <h2>Start a project</h2>
+        <p>Pick the services you need, your budget and timeline, and send a brief. Email: <a href="mailto:devbharath2513@gmail.com">devbharath2513@gmail.com</a></p>
+      </main>
+    </div>
+
     <!-- Netlify Forms: registers the "order" form at deploy time (the visible
          form is rendered by React in the Let's Cook section). -->
     <form name="order" data-netlify="true" netlify-honeypot="bot-field" hidden>

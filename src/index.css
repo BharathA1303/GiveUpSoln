@@ -329,6 +329,13 @@ body {
 @keyframes star-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
 .star-breathe { transform-origin: 50% 50%; animation: star-breathe 3.6s ease-in-out infinite; }
 
+/* ---------- Manifesto zipper ---------- */
+.zp-swing { animation: zp-swing 2.8s ease-in-out infinite; }
+@keyframes zp-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+.zp-nudge { animation: zp-nudge 1.3s ease-in-out infinite; }
+@keyframes zp-nudge { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+@media (prefers-reduced-motion: reduce) { .zp-swing, .zp-nudge { animation: none; } }
+
 /* ---------- Manifesto (Beyond) ambience ---------- */
 @keyframes spark-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.6) rotate(0deg); } 50% { opacity: 0.95; transform: scale(1) rotate(45deg); } }
 .spark-twinkle { transform-origin: 50% 50%; animation: spark-twinkle 3.2s ease-in-out infinite; filter: drop-shadow(0 0 4px rgb(196 181 253 / 0.8)); }
@@ -342,66 +349,73 @@ body {
 @keyframes cl-up { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
 .cl-arrow { animation: cl-up 1.6s ease-in-out infinite; }
 
-/* ---------- Team — "The crew, in 3 stories" (transform/opacity only) ---------- */
-.st-grad { background: linear-gradient(90deg, #a78bfa, #ff5c97 50%, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.st-card {
-  container-type: inline-size;
-  height: 100%; width: auto; max-width: 100%; aspect-ratio: 9 / 16;
-  transform: translateX(calc(-50% + var(--off) * 112%));
-  transition: transform 0.7s cubic-bezier(0.65, 0, 0.2, 1), opacity 0.5s;
-  box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.7);
-  -webkit-tap-highlight-color: transparent;
-}
-.st-card:not([data-on]) { opacity: 0; pointer-events: none; }
-.st-peek { opacity: 0; transition: opacity 0.4s; }
+/* ---------- Team — "Meet the crew" holographic cards (transform/opacity only) ---------- */
+.cc-grad { background: linear-gradient(90deg, #a78bfa, #ff5c97 50%, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.04em; }
+.cc-hand { scrollbar-width: none; overscroll-behavior-x: contain; }
+.cc-hand::-webkit-scrollbar { display: none; }
 @media (min-width: 768px) {
-  .st-card { transform: translateX(calc(-50% + var(--off) * 78%)) scale(var(--s)); }
-  .st-card:not([data-on]) { opacity: 0.75; pointer-events: auto; cursor: pointer; }
-  .st-card:not([data-on]) .st-peek { opacity: 1; }
-  .st-card:not([data-on]) .st-inner { opacity: 0.18; }
-  .st-inner { transition: opacity 0.4s; }
-  .st-card:not([data-on]):hover { opacity: 0.95; }
-  .st-card[data-on] { z-index: 2; }
+  .cc-hit { margin-inline: 0.9vw; }
+  .cc-slot { transform: translate(var(--tx), var(--ty)) rotate(var(--rot)); transform-origin: 50% 110%; transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.25, 1.15); }
 }
-.st-card[data-on] { cursor: pointer; }
-/* story scenes — every loop has .st-a and only runs on the visible story */
-.st-streak { background: linear-gradient(to bottom, transparent 0%, #fff 6%, transparent 14%); animation: st-warp linear infinite; }
-@keyframes st-warp { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
-.st-count { animation: st-count 4s steps(1) infinite; }
-@keyframes st-count { 0% { transform: translateY(0); } 25% { transform: translateY(-25%); } 50% { transform: translateY(-50%); } 75% { transform: translateY(-75%); } }
-.st-type { width: 14ch; animation: st-type 4s steps(14) infinite; }
-@keyframes st-type { 0% { width: 0; } 45%, 100% { width: 14ch; } }
-.st-ok { animation: st-ok 4s steps(1) infinite; }
-@keyframes st-ok { 0%, 55% { opacity: 0; } 56%, 100% { opacity: 1; } }
-.st-rumble { animation: st-rumble 0.12s linear infinite; }
-@keyframes st-rumble { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0.6px, -0.4px); } 50% { transform: translate(-0.5px, 0.5px); } 75% { transform: translate(0.4px, 0.3px); } }
-.st-dots { background-image: radial-gradient(circle, #fff 1.2px, transparent 1.4px); background-size: 18px 18px; }
-.st-scan { background-image: repeating-linear-gradient(0deg, #032421 0 1px, transparent 1px 6px); }
-.st-draw { stroke-dasharray: 100; animation: st-draw 4.5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-@keyframes st-draw { 0% { stroke-dashoffset: 100; } 45%, 75% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -100; } }
-.st-swatch { animation: st-swatch 2.4s ease-in-out infinite; }
-@keyframes st-swatch { 0%, 70%, 100% { transform: scale(1); } 80% { transform: scale(1.35); } }
-.st-cursor { animation: st-cursor 7s ease-in-out infinite; }
-@keyframes st-cursor { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(18cqw, -14cqw); } 50% { transform: translate(28cqw, 10cqw); } 75% { transform: translate(-12cqw, 16cqw); } }
-.st-ping::after { content: ""; position: absolute; inset: 0; border-radius: 9px; background: #4ade80; animation: st-ping 1.6s ease-out infinite; }
-@keyframes st-ping { from { transform: scale(1); opacity: 0.7; } to { transform: scale(2.6); opacity: 0; } }
-.st-toast { animation: st-toast 6s cubic-bezier(0.2, 0.9, 0.3, 1.1) infinite; }
-@keyframes st-toast { 0%, 18% { transform: translateX(115%); opacity: 0; } 28%, 80% { transform: translateX(0); opacity: 1; } 90%, 100% { transform: translateX(115%); opacity: 0; } }
-.st-range { -webkit-appearance: none; appearance: none; height: 2.4cqw; border-radius: 99px; background: linear-gradient(90deg, #5eead4, #fbbf24 55%, #ef4444); outline: none; }
-.st-range::-webkit-slider-thumb { -webkit-appearance: none; width: 7cqw; height: 7cqw; border-radius: 50%; background: #032421; border: 3px solid #fff; box-shadow: 0 4px 10px rgb(0 0 0 / 0.3); cursor: grab; }
-.st-range::-moz-range-thumb { width: 7cqw; height: 7cqw; border-radius: 50%; background: #032421; border: 3px solid #fff; cursor: grab; }
-.st-card:not([data-on]) .st-a, .st-card:not([data-on]) .st-a::after, .st:not(.is-live) .st-a, .st:not(.is-live) .st-a::after { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .st-a, .st-a::after { animation: none !important; } }
-@keyframes st-prog { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.st-prog { animation: st-prog linear both; }
-.st-prog.is-paused { animation-play-state: paused; }
-@keyframes st-float { 0%, 100% { transform: translateY(-5px) rotate(-4deg); } 50% { transform: translateY(6px) rotate(4deg); } }
-.st-float { animation: st-float 3.4s ease-in-out infinite; }
-.st-ring[data-on] { animation: spin-z 5s linear infinite; }
-.st-ring[data-on] > span { animation: spin-z 5s linear infinite reverse; }
-.st-card:not([data-on]) .st-float, .st-card:not([data-on]) .rk-flame, .st-card:not([data-on]) .cl-arrow,
-.st:not(.is-live) .st-float, .st:not(.is-live) .st-ring, .st:not(.is-live) .st-ring > span, .st:not(.is-live) .rk-flame, .st:not(.is-live) .cl-arrow { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .st-float, .st-ring[data-on], .st-ring[data-on] > span { animation: none; } .st-card { transition: none; } }
+.cc-tilt {
+  --px: 0; --py: 0;
+  container-type: inline-size;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--py) * -16deg)) rotateY(calc(var(--px) * 20deg));
+  transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.cc-tilt[data-tilting] { transition: transform 0.12s linear; }
+.cc-flip { transform-style: preserve-3d; transition: transform 0.85s cubic-bezier(0.3, 1.4, 0.4, 1); cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 26px; }
+.cc-flip[data-flipped] { transform: rotateY(180deg); }
+.cc-flip:focus-visible { outline: 2px solid #fff; outline-offset: 6px; }
+.cc-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; color: #fff; box-shadow: 0 40px 70px -35px rgb(0 0 0 / 0.8), inset 0 1px 0 rgb(255 255 255 / 0.2); }
+.cc-back { transform: rotateY(180deg); }
+/* holographic foil — follows the pointer */
+.cc-holo {
+  position: absolute; inset: -40%; pointer-events: none; opacity: 0.55;
+  background: linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.22) 45%, rgb(196 255 90 / 0.16) 50%, rgb(125 211 252 / 0.18) 55%, transparent 62%);
+  transform: translate(calc(var(--px) * 34%), calc(var(--py) * 26%));
+  transition: transform 0.12s linear;
+}
+/* idle shine sweep every few seconds */
+.cc-sweep { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgb(255 255 255 / 0.28) 50%, transparent 60%); transform: translateX(-120%); animation: cc-sweep 5.5s ease-in-out infinite; }
+@keyframes cc-sweep { 0%, 62% { transform: translateX(-120%); } 82%, 100% { transform: translateX(120%); } }
+.cc-par { transform: translate3d(calc(var(--px) * 22px), calc(var(--py) * 18px), 0); transition: transform 0.2s linear; }
+.cc-float { animation: cc-float 4.2s ease-in-out infinite; }
+@keyframes cc-float { 0%, 100% { transform: translateY(-6px) rotate(-3deg); } 50% { transform: translateY(7px) rotate(3deg); } }
+.cc-spin { animation: cc-spin 3.5s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+@keyframes cc-spin { 0%, 70% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+.cc-item { opacity: 0; transform: translateX(14px); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.cc-flip[data-flipped] .cc-item { opacity: 1; transform: none; }
+/* front-face life: terminal typing, orbit ring, stickers, drawing, data bits, ticker */
+.cc-blk { opacity: 0; animation: cc-blk 6.4s infinite both; animation-delay: var(--d); }
+@keyframes cc-blk {
+  0% { opacity: 0; transform: translateY(-110px); animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.5); }
+  7% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1); }
+  10% { transform: translateY(-9px); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.6); }
+  13%, 78% { opacity: 1; transform: translateY(0); }
+  86%, 100% { opacity: 0; transform: translateY(0); }
+}
+.cc-flag { transform-box: fill-box; transform-origin: 0 50%; animation: cc-flag 0.9s ease-in-out infinite alternate; }
+@keyframes cc-flag { from { transform: scaleX(1) skewY(0deg); } to { transform: scaleX(0.82) skewY(6deg); } }
+.cc-ring { animation: cc-rot 16s linear infinite; }
+@keyframes cc-rot { to { transform: rotate(360deg); } }
+.cc-stk { transform: rotate(var(--r)); animation: cc-bob 3.8s ease-in-out infinite; animation-delay: var(--d); }
+@keyframes cc-bob { 0%, 100% { transform: translateY(0) rotate(var(--r)); } 50% { transform: translateY(-2.2cqw) rotate(calc(var(--r) * -1)); } }
+.cc-draw { stroke-dasharray: 300; stroke-dashoffset: 300; animation: cc-draw 4.4s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+@keyframes cc-draw { 0% { stroke-dashoffset: 300; } 45%, 72% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -300; } }
+.cc-pop { transform-box: fill-box; transform-origin: center; animation: cc-pop 4.4s cubic-bezier(0.3, 1.6, 0.5, 1) infinite both; animation-delay: var(--d); }
+@keyframes cc-pop { 0%, 10% { transform: scale(0) rotate(-40deg); } 22%, 70% { transform: scale(1) rotate(0deg); } 80%, 100% { transform: scale(0) rotate(40deg); } }
+.cc-bit { opacity: 0; animation: cc-bit 2.4s linear infinite; animation-delay: var(--d); }
+@keyframes cc-bit { 0% { opacity: 0; transform: translateY(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34cqw); } }
+.cc-mask { -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 10%, #000 88%, transparent); }
+.cc-tick { animation: cc-tick 14s linear infinite; }
+@keyframes cc-tick { to { transform: translateX(-50%); } }
+.cc:not(.is-live) .cc-sweep, .cc:not(.is-live) .cc-float, .cc:not(.is-live) .cc-spin, .cc:not(.is-live) .rk-flame, .cc:not(.is-live) .cl-arrow,
+.cc:not(.is-live) .cc-blk, .cc:not(.is-live) .cc-flag, .cc:not(.is-live) .cc-ring, .cc:not(.is-live) .cc-stk, .cc:not(.is-live) .cc-draw,
+.cc:not(.is-live) .cc-pop, .cc:not(.is-live) .cc-bit, .cc:not(.is-live) .cc-tick { animation-play-state: paused; }
+@media (hover: none) { .cc-holo, .cc-par { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-sweep, .cc-float, .cc-spin, .cc-blk, .cc-flag, .cc-ring, .cc-stk, .cc-draw, .cc-pop, .cc-bit, .cc-tick { animation: none; } .cc-draw { stroke-dashoffset: 0; } .cc-blk { opacity: 1; } .cc-slot, .cc-tilt, .cc-flip { transition: none; } }
 
 /* ---------- Kitchen ticket (CTA) ---------- */
 .ticket {

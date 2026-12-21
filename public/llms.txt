@@ -1,0 +1,35 @@
+# GiveUp Solutions
+
+> GiveUp Solutions is an IT studio that designs, builds and ships digital products end to end: web apps, mobile apps, AI agents, UI/UX, cloud & DevOps, branding, growth ads and workflow automation. One small senior crew handles every layer, with no middlemen.
+
+Website: https://giveupsoln.netlify.app/
+Contact: devbharath2513@gmail.com (or the "Let's Cook" brief form on the website)
+
+## Services
+
+- Web apps: websites, SaaS products, dashboards (React, Node, TypeScript, Three.js)
+- Mobile apps: iOS and Android
+- AI agents: chatbots, copilots, RAG / LLM apps
+- UI / UX design: user flows, interfaces, prototypes, design systems
+- Cloud & DevOps: AWS setup, CI/CD, Docker, deploys, scaling and monitoring
+- Brand & posters: identity and creatives
+- Growth & ads: Google and Meta ad campaigns
+- Automation: n8n and custom workflows
+
+## Selected work
+
+- Notes Dock — student notes platform that turns PDFs, slides and scanned pages into practice quizzes (Flask, Python, AWS S3, OCR, PWA). https://notesdock.ddns.net
+- Hive — academic department portal for HODs, faculty and students with real-time updates and an AI resume coach (React, Flask, PostgreSQL, Redis, Socket.IO, Docker). https://hive.ddns.net
+- Rani Thirumana Sevai Maiyam — Tamil matrimony platform with horoscope-based matching and human-reviewed profiles (React, Firebase, Cloudinary, PWA). https://raanimatrimony.netlify.app/
+- LockBox — offline-first encrypted password manager for Windows, AES-256 + Argon2id, no cloud (Python, CustomTkinter).
+- DV Dream Homes — website for a Chennai home builder with project showcases, visit booking and a chat assistant. https://dvdreamshomes.netlify.app/
+
+## Team
+
+- Bharath A — Founder, "The Builder": product architecture, full-stack development, launches.
+- Sharathi M — Design lead: UI/UX for apps and SaaS, brand identity, design systems, motion.
+- Shyam V — Cloud & AI: AWS, CI/CD and DevOps, AI agents and LLM apps, scaling and monitoring.
+
+## How to start a project
+
+Open the website, go to "Let's Cook", pick the services you need, budget and timeline, describe the idea and send the brief. Every brief gets a unique ID (GU-YYMMDD-XXXXX) and the crew replies by email.

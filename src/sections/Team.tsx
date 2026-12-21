@@ -1,7 +1,7 @@
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
 import '@fontsource-variable/unbounded/index.css'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 
@@ -9,41 +9,56 @@ import { bindNavTheme } from '../lib/navTheme'
 /* Hanging objects — each is drawn with its hang point at top-centre   */
 /* ================================================================== */
 
-/** Founder — a rocket, hung by its nose, engine flickering */
-const ROCKET = (
-  <svg viewBox="0 0 84 168" className="h-[clamp(120px,13vw,170px)] w-auto overflow-visible" aria-hidden="true">
-    <defs>
-      <linearGradient id="rk-body" x1="0" x2="1">
-        <stop offset="0" stopColor="#d4d4de" />
-        <stop offset="0.45" stopColor="#ffffff" />
-        <stop offset="1" stopColor="#a3a3b5" />
-      </linearGradient>
-      <linearGradient id="rk-fire" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#fde68a" />
-        <stop offset="0.5" stopColor="#fb923c" />
-        <stop offset="1" stopColor="#f43f5e" stopOpacity="0" />
-      </linearGradient>
-    </defs>
-    <circle cx="42" cy="5" r="4" fill="none" stroke="#c4b5fd" strokeWidth="2.5" />
-    {/* body */}
-    <path d="M42 9c16 14 22 36 22 62v38H20V71c0-26 6-48 22-62Z" fill="url(#rk-body)" />
-    <path d="M42 9c8 7 13 16 16 26H26c3-10 8-19 16-26Z" fill="#7c3aed" />
-    {/* window */}
-    <circle cx="42" cy="62" r="11" fill="#2e1065" stroke="#c4b5fd" strokeWidth="3" />
-    <circle cx="38.5" cy="58.5" r="3" fill="#fff" opacity="0.7" />
-    {/* fins */}
-    <path d="M20 84 4 108v14l16-9Z" fill="#7c3aed" />
-    <path d="M64 84l16 24v14l-16-9Z" fill="#7c3aed" />
-    <path d="M37 96h10v26H37Z" fill="#6d28d9" />
-    {/* nozzle + flame */}
-    <path d="M28 109h28l-4 9H32Z" fill="#52525b" />
-    <path className="rk-flame" d="M32 118h20c0 14-4 30-10 44-6-14-10-30-10-44Z" fill="url(#rk-fire)" />
+/** Founder — isometric blocks that drop in and stack into a tower, flag on top (loops) */
+type Cube = [number, number, [string, string, string]]
+const LIME: [string, string, string] = ['#e4ff9e', '#c4ff5a', '#7fae2a']
+const VIOL: [string, string, string] = ['#ddd6fe', '#a78bfa', '#5b21b6']
+const WHITE: [string, string, string] = ['#ffffff', '#dcdcea', '#9d9db8']
+const PINK: [string, string, string] = ['#ffc2d8', '#ff5c97', '#a3164f']
+// ground row (left, right, front), then two stacked on the front block — drawn back to front
+const CUBES: Cube[] = [
+  [70, 130, WHITE],
+  [130, 130, PINK],
+  [100, 147, LIME],
+  [100, 113, VIOL],
+  [100, 79, WHITE],
+]
+const cube = (x: number, y: number) => ({
+  top: `M${x} ${y - 17}L${x + 30} ${y}L${x} ${y + 17}L${x - 30} ${y}Z`,
+  left: `M${x - 30} ${y}L${x} ${y + 17}L${x} ${y + 51}L${x - 30} ${y + 34}Z`,
+  right: `M${x + 30} ${y}L${x} ${y + 17}L${x} ${y + 51}L${x + 30} ${y + 34}Z`,
+})
+const BLOCKS = (
+  <svg viewBox="28 8 144 196" className="h-[54cqw] w-auto overflow-visible" aria-hidden="true">
+    <ellipse cx="100" cy="190" rx="66" ry="12" fill="#000" opacity="0.25" />
+    {CUBES.map(([x, y, [t, l, r]], k) => {
+      const c = cube(x, y)
+      return (
+        <g key={k} className="cc-blk" style={{ ['--d' as string]: `${k * 0.32}s` }}>
+          <path d={c.left} fill={l} />
+          <path d={c.right} fill={r} />
+          <path d={c.top} fill={t} />
+          <path d={`M${x - 30} ${y}L${x} ${y + 17}L${x + 30} ${y}`} fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1.2" />
+        </g>
+      )
+    })}
+    <g className="cc-blk" style={{ ['--d' as string]: `${CUBES.length * 0.32}s` }}>
+      <path d="M100 62V20" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
+      <path className="cc-flag" d="M101 21h30l-8 9 8 9h-30Z" fill="#c4ff5a" />
+    </g>
   </svg>
 )
 
 /** Designer — a pencil, hung from its eraser, tip down */
 const PENCIL = (
-  <svg viewBox="0 0 48 200" className="h-[clamp(140px,15vw,200px)] w-auto overflow-visible" aria-hidden="true">
+  <span className="relative block">
+  <svg viewBox="0 0 200 120" className="absolute top-1/2 left-1/2 w-[64cqw] -translate-x-1/2 -translate-y-[10%] overflow-visible" aria-hidden="true">
+    <path className="cc-draw" d="M6 70c20-40 40-40 52-6s30 34 44-4 34-40 50-6 24 30 42 12" fill="none" stroke="#fde047" strokeWidth="5" strokeLinecap="round" />
+    <circle className="cc-pop" cx="22" cy="24" r="7" fill="#fde047" style={{ ['--d' as string]: '0.4s' }} />
+    <rect className="cc-pop" x="160" y="20" width="16" height="16" rx="3" fill="#fff" style={{ ['--d' as string]: '1.2s' }} />
+    <path className="cc-pop" d="M168 96l9 16h-18Z" fill="#ffb3cf" style={{ ['--d' as string]: '2s' }} />
+  </svg>
+  <svg viewBox="0 0 48 200" className="relative h-[44cqw] w-auto overflow-visible" aria-hidden="true">
     <circle cx="24" cy="5" r="4" fill="none" stroke="#be185d" strokeWidth="2.5" />
     {/* eraser + ferrule */}
     <rect x="11" y="9" width="26" height="20" rx="6" fill="#fda4af" />
@@ -61,11 +76,18 @@ const PENCIL = (
     <path d="M10 155c3 3 6 3 9 0 3 3 7 3 10 0 3 3 6 3 9 0" fill="#e11d74" />
     <path d="M19.6 178h8.8L24 189Z" fill="#27272a" />
   </svg>
+  </span>
 )
 
 /** Cloud engineer — a cloud with a live upload arrow */
 const CLOUD = (
-  <svg viewBox="0 0 160 112" className="h-[clamp(84px,9vw,118px)] w-auto overflow-visible" aria-hidden="true">
+  <span className="relative block">
+  {[18, 38, 62, 82].map((l, k) => (
+    <span key={l} aria-hidden="true" className="cc-bit absolute top-[62%] font-mono text-[3cqw] font-bold text-[#ccfbf1]" style={{ left: `${l}%`, ['--d' as string]: `${k * 0.6}s` }}>
+      {k % 2 ? '1' : '0'}
+    </span>
+  ))}
+  <svg viewBox="0 0 160 112" className="relative w-[58cqw] h-auto overflow-visible" aria-hidden="true">
     <defs>
       <linearGradient id="cl-g" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor="#ffffff" />
@@ -85,115 +107,118 @@ const CLOUD = (
       <path d="M67 66l13-13 13 13" stroke="#0f766e" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
     </g>
   </svg>
+  </span>
 )
 
 /* ================================================================== */
-/* The crew. Roles / handles / copy are placeholders — edit freely.    */
+/* The crew. Copy is editable — keep "does" short and concrete.        */
 /* ================================================================== */
 
-type Scene = 'launch' | 'canvas' | 'status'
-
 type Member = {
+  no: string
   name: string
-  handle: string
-  role: string
+  title: string
+  badge: string
+  does: string
+  hire: string[]
   stack: string[]
-  question: string
-  answer: string
-  scene: Scene
+  power: string
   bg: string
-  fg: string
-  ring: string
-  sticker: string
-  stickerInk: string
+  glow: string
+  accent: string
+  accentInk: string
   font: CSSProperties
-  qSize: string
   object: ReactNode
 }
 
 const CREW: Member[] = [
   {
+    no: '01',
     name: 'Bharath A',
-    handle: 'bharath.builds',
-    role: 'Founder · Engineering',
-    stack: ['React', 'Three.js', 'Node'],
-    question: 'Idea stuck in the backlog?',
-    answer: 'Bharath launches it.',
-    scene: 'launch',
-    bg: 'linear-gradient(165deg, #6d28d9 0%, #2e1065 70%, #1a0838 100%)',
-    fg: '#f5f3ff',
-    ring: '#a78bfa',
-    sticker: '#c4ff5a',
-    stickerInk: '#1a0b3d',
-    font: { fontFamily: 'Anton, var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.005em', lineHeight: 0.95 },
-    qSize: 'text-[13.5cqw]',
-    object: ROCKET,
+    title: 'The Builder',
+    badge: 'Founder',
+    does: 'Turns your idea into a working product — architecture, full-stack, launch.',
+    hire: ['MVPs shipped in weeks', 'Web & mobile apps', '3D & interactive sites', 'Tech architecture'],
+    stack: ['React', 'Node', 'Three.js', 'TypeScript'],
+    power: 'Idea on Monday, demo by Friday.',
+    bg: 'linear-gradient(160deg, #1e0b4b 0%, #4c1d95 55%, #7c3aed 100%)',
+    glow: '#a78bfa',
+    accent: '#c4ff5a',
+    accentInk: '#1a0b3d',
+    font: { fontFamily: 'Anton, var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.01em' },
+    object: BLOCKS,
   },
   {
+    no: '02',
     name: 'Sharathi M',
-    handle: 'sharathi.designs',
-    role: 'Design · Product',
-    stack: ['Figma', 'Motion', 'Brand'],
-    question: 'UI looking a bit mid?',
-    answer: 'Sharathi makes it iconic.',
-    scene: 'canvas',
-    bg: 'linear-gradient(165deg, #ff5c97 0%, #c2185b 70%, #8e0e42 100%)',
-    fg: '#fff1f6',
-    ring: '#ff8fb8',
-    sticker: '#fff1f6',
-    stickerInk: '#a3104a',
-    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.025em', lineHeight: 0.95 },
-    qSize: 'text-[14.5cqw]',
+    title: 'The Designer',
+    badge: 'Design lead',
+    does: 'Designs the screens people screenshot — UX flows, UI, brand.',
+    hire: ['UI/UX for apps & SaaS', 'Brand identity & posters', 'Design systems', 'Motion & prototypes'],
+    stack: ['Figma', 'Motion', 'Brand', 'UX research'],
+    power: 'Turns “mid” into iconic.',
+    bg: 'linear-gradient(160deg, #500724 0%, #be185d 55%, #ff5c97 100%)',
+    glow: '#ff8fb8',
+    accent: '#fde047',
+    accentInk: '#500724',
+    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em' },
     object: PENCIL,
   },
   {
+    no: '03',
     name: 'Shyam V',
-    handle: 'shyam.ships',
-    role: 'Cloud · AI',
-    stack: ['AWS', 'DevOps', 'LLMs'],
-    question: 'Servers down at 3 a.m.?',
-    answer: 'Shyam’s already on it.',
-    scene: 'status',
-    bg: 'linear-gradient(165deg, #5eead4 0%, #14b8a6 60%, #0f766e 100%)',
-    fg: '#032421',
-    ring: '#5eead4',
-    sticker: '#032421',
-    stickerInk: '#5eead4',
-    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 700, letterSpacing: '-0.06em', lineHeight: 1 },
-    qSize: 'text-[9.6cqw]',
+    title: 'The Cloud Wizard',
+    badge: 'Cloud & AI',
+    does: 'Keeps it fast, online and smart — cloud, DevOps, AI.',
+    hire: ['Cloud setup on AWS', 'CI/CD & DevOps', 'AI agents & LLM apps', 'Scaling & monitoring'],
+    stack: ['AWS', 'Docker', 'LLMs', 'Terraform'],
+    power: 'Fixes the 3 a.m. outage before you wake up.',
+    bg: 'linear-gradient(160deg, #021a19 0%, #0f766e 55%, #2dd4bf 100%)',
+    glow: '#5eead4',
+    accent: '#5eead4',
+    accentInk: '#021a19',
+    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 700, letterSpacing: '-0.05em' },
     object: CLOUD,
   },
 ]
 
-const STORY_MS = 7000
-
-const initials = (name: string) =>
-  name
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
 /* ================================================================== */
-/* Section — "The crew, in 3 stories"                                   */
-/* Tap right = next, tap left = back, hold = pause (like the real app). */
-/* Every loop inside a story runs only on the story you're watching.    */
+/* Section — "Meet the crew": holographic cards                        */
+/* Layers per card (each owns one transform, so nothing fights):       */
+/*   slot (fan, CSS) > deal (GSAP entrance) > peek (GSAP hint)          */
+/*   > tilt (pointer vars) > flip (CSS rotateY) > faces                 */
 /* ================================================================== */
 
 export function Team() {
   const root = useRef<HTMLElement>(null)
-  const [active, setActive] = useState(0)
-  const [live, setLive] = useState(false)
-  const [held, setHeld] = useState(false)
-  const [run, setRun] = useState(0)
-  const press = useRef({ t: 0, x: 0, w: 0 })
-  const lastNav = useRef(0)
+  const [hov, setHov] = useState<number | null>(null)
+  const [flipped, setFlipped] = useState<boolean[]>(() => CREW.map(() => false))
 
-  const go = (i: number) => {
-    lastNav.current = performance.now()
-    setActive(((i % CREW.length) + CREW.length) % CREW.length)
-    setRun((r) => r + 1)
+  const flip = (i: number) => setFlipped((f) => f.map((v, j) => (j === i ? !v : v)))
+
+  // pointer tilt — measured against the static hit box (cached on enter), written once per frame
+  const hit = useRef<DOMRect | null>(null)
+  const raf = useRef(0)
+  const aim = (box: HTMLElement, x: number, y: number) => {
+    const r = hit.current
+    if (!r) return
+    cancelAnimationFrame(raf.current)
+    raf.current = requestAnimationFrame(() => {
+      const t = box.querySelector<HTMLElement>('.cc-tilt')
+      if (!t) return
+      t.style.setProperty('--px', Math.max(-0.5, Math.min(0.5, (x - r.left) / r.width - 0.5)).toFixed(3))
+      t.style.setProperty('--py', Math.max(-0.5, Math.min(0.5, (y - r.top) / r.height - 0.5)).toFixed(3))
+      t.dataset.tilting = ''
+    })
+  }
+  const rest = (box: HTMLElement) => {
+    cancelAnimationFrame(raf.current)
+    hit.current = null
+    const t = box.querySelector<HTMLElement>('.cc-tilt')
+    if (!t) return
+    t.style.setProperty('--px', '0')
+    t.style.setProperty('--py', '0')
+    delete t.dataset.tilting
   }
 
   useGSAP(
@@ -201,173 +226,116 @@ export function Team() {
       const el = root.current!
       const q = gsap.utils.selector(root)
       bindNavTheme(el, 'dark', 'dark')
-      gsap
-        .timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: el, start: 'top 70%', toggleActions: 'play none none none' } })
-        .fromTo(q('[data-st-in]'), { y: 40, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1, stagger: 0.07, clearProps: 'transform,opacity,visibility' })
-        .fromTo(q('[data-st-deck]'), { y: 90, rotate: -4, autoAlpha: 0 }, { y: 0, rotate: 0, autoAlpha: 1, duration: 1.2, ease: 'back.out(1.3)', clearProps: 'transform,opacity,visibility' }, 0.15)
-      const io = new IntersectionObserver(
-        ([e]) => {
-          el.classList.toggle('is-live', e.isIntersecting)
-          setLive(e.isIntersecting)
-        },
-        { threshold: 0.25 },
-      )
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, scrollTrigger: { trigger: el, start: 'top 65%', toggleActions: 'play none none none' } })
+      // where each card flies in from: left wing, out of the deep, right wing (phones: tighter arcs)
+      const mob = window.matchMedia('(max-width: 767px)').matches
+      const FROM = mob
+        ? [
+            { x: -140, y: 260, rotation: -38, rotationY: -55 },
+            { x: 0, y: 380, rotation: 24, rotationX: 55 },
+            { x: 140, y: 260, rotation: 38, rotationY: 55 },
+          ]
+        : [
+            { x: -900, y: -180, rotation: -62, rotationY: -65 },
+            { x: 0, y: 160, z: -1600, rotation: -14, rotationX: 50 },
+            { x: 900, y: -180, rotation: 62, rotationY: 65 },
+          ]
+      tl.fromTo(q('[data-cc-word]'), { yPercent: 115, rotate: 6 }, { yPercent: 0, rotate: 0, duration: 1.1, stagger: 0.06, clearProps: 'transform' })
+        .fromTo(q('[data-cc-in]'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.06, clearProps: 'transform,opacity,visibility' }, 0.25)
+      q('[data-cc-deal]').forEach((d, i) => {
+        tl.fromTo(
+          d,
+          { ...FROM[i], autoAlpha: 0, transformPerspective: 1100 },
+          { x: 0, y: 0, z: 0, rotation: 0, rotationX: 0, rotationY: 0, autoAlpha: 1, duration: 1.35, ease: 'expo.out', clearProps: 'transform,opacity,visibility' },
+          0.35 + i * 0.38,
+        )
+          // landing thump: a quick squash so it "clicks" into its slot
+          .fromTo(d, { scaleY: 1 }, { scaleY: 0.97, scaleX: 1.02, duration: 0.12, ease: 'power2.out', yoyo: true, repeat: 1 }, 0.35 + i * 0.38 + 0.62)
+      })
+      tl
+        // teach the flip: the middle card peeks at its back once
+        .to(q('[data-cc-peek]')[1] ?? [], { rotateY: -32, duration: 0.45, ease: 'power2.inOut', yoyo: true, repeat: 1, clearProps: 'transform' }, '+=0.15')
+
+      const io = new IntersectionObserver(([e]) => el.classList.toggle('is-live', e.isIntersecting), { rootMargin: '60px 0px' })
       io.observe(el)
       return () => io.disconnect()
     },
     { scope: root },
   )
 
-  /* kinetic entrance of the active story */
-  useEffect(() => {
-    const card = root.current?.querySelector(`[data-st-card="${active}"]`)
-    if (!card) return
-    const t = gsap.timeline({ defaults: { ease: 'expo.out' } })
-    t.fromTo(card.querySelectorAll('[data-k="q"]'), { yPercent: 110, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 0.8, stagger: 0.07, clearProps: 'transform' }, 0.1)
-      .fromTo(card.querySelector('[data-k="a"]'), { scale: 0.3, rotate: -30, autoAlpha: 0 }, { scale: 1, rotate: -4, autoAlpha: 1, duration: 0.8, ease: 'back.out(2.6)' }, 0.5)
-      .fromTo(card.querySelectorAll('[data-k="pop"]'), { scale: 0.4, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.7, ease: 'back.out(2.2)', stagger: 0.12, clearProps: 'transform,opacity,visibility' }, 0.15)
-      .fromTo(card.querySelectorAll('[data-k="up"]'), { y: 26, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.7, stagger: 0.08, clearProps: 'transform,opacity,visibility' }, 0.65)
-    return () => {
-      t.kill()
-    }
-  }, [active, run])
-
-  const paused = !live || held
-
-  const onDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest('[data-st-ui]')) return
-    const r = (e.currentTarget as HTMLElement).getBoundingClientRect()
-    press.current = { t: performance.now(), x: e.clientX - r.left, w: r.width }
-    setHeld(true)
-  }
-  const onUp = () => {
-    setHeld(false)
-    const p = press.current
-    if (!p.t || performance.now() - p.t > 260) return // a hold, not a tap
-    p.t = 0
-    go(p.x < p.w * 0.32 ? active - 1 : active + 1)
-  }
-
   return (
-    <section ref={root} id="whos-behind" aria-labelledby="team-title" className="st relative bg-frame px-2.5 pb-2.5 md:px-3 md:pb-3">
+    <section ref={root} id="whos-behind" aria-labelledby="team-title" className="cc relative bg-frame px-2.5 pb-2.5 md:px-3 md:pb-3">
       <div className="relative overflow-hidden rounded-[22px] bg-[#0b0910] text-white md:rounded-[30px]">
+        {/* soft glow of the hovered card's colour */}
         {CREW.map((c, i) => (
           <div
             key={c.name}
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 transition-opacity duration-700"
-            style={{ opacity: i === active ? 1 : 0, background: `radial-gradient(45% 55% at 68% 55%, ${c.ring}40, transparent 70%)` }}
+            style={{ opacity: hov === i ? 1 : 0, background: `radial-gradient(40% 50% at 50% 62%, ${c.glow}38, transparent 72%)` }}
           />
         ))}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(55%_45%_at_50%_70%,rgb(124_58_237/0.16),transparent_75%)]" />
 
-        <div className="relative grid min-h-[100svh] gap-6 px-4 pt-24 pb-6 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-center md:gap-10 md:px-[5%] md:pt-28 md:pb-12">
-          {/* ---------- copy + highlights ---------- */}
-          <div>
-            <p data-st-in className="font-mono text-[10px] tracking-[0.14em] whitespace-nowrap text-white/50 uppercase sm:tracking-[0.3em] md:text-[11px]">
+        <div className="relative px-4 pt-24 pb-8 md:px-[5%] md:pt-28 md:pb-16">
+          {/* ---------- heading ---------- */}
+          <div className="text-center">
+            <p data-cc-in className="font-mono text-[10px] tracking-[0.18em] text-white/50 uppercase sm:tracking-[0.3em] md:text-[11px]">
               Who&apos;s behind · 3 humans · 0 middlemen
             </p>
-            <h2 id="team-title" data-st-in className="mt-3 font-['Anton'] text-[clamp(3rem,7.4vw,8rem)] leading-[0.9] uppercase">
-              The crew,
-              <br />
-              in <span className="st-grad">3 stories.</span>
-            </h2>
-            <p data-st-in className="mt-4 hidden max-w-[38ch] text-[15px] leading-relaxed text-white/55 md:block">
-              Tap through like you would at 2 a.m. The people in these stories are the people who build your thing.
-            </p>
-            <div data-st-in role="tablist" aria-label="Crew stories" className="mt-5 flex gap-4 md:mt-9 md:gap-6">
-              {CREW.map((c, i) => (
-                <button key={c.name} role="tab" aria-selected={i === active} onClick={() => go(i)} className="group flex flex-col items-center gap-1.5">
-                  <span
-                    className="st-ring grid size-[58px] place-items-center rounded-full p-[3px] md:size-[76px]"
-                    data-on={i === active || undefined}
-                    style={{ background: i === active ? `conic-gradient(${c.ring}, #c4ff5a, ${c.ring})` : 'rgb(255 255 255 / 0.18)' }}
-                  >
-                    <span className="grid size-full place-items-center rounded-full border-[3px] border-[#0b0910] text-[14px] font-bold md:text-[17px]" style={{ background: c.bg, color: c.fg }}>
-                      {initials(c.name)}
-                    </span>
+            <h2 id="team-title" className="mt-3 font-['Anton'] text-[clamp(3.2rem,9vw,9rem)] leading-[0.9] uppercase">
+              {['Meet', 'the'].map((w) => (
+                <span key={w} className="inline-block overflow-hidden pr-[0.22em] align-bottom">
+                  <span data-cc-word className="inline-block">
+                    {w}
                   </span>
-                  <span className={`text-[11px] font-medium transition-colors md:text-[12px] ${i === active ? 'text-white' : 'text-white/50 group-hover:text-white/80'}`}>{c.name.split(' ')[0]}</span>
-                </button>
+                </span>
               ))}
-            </div>
-            <p data-st-in className="mt-6 hidden font-mono text-[10px] tracking-[0.2em] text-white/35 uppercase md:block">
-              Tap → next · tap ← back · hold to pause
+              <span className="inline-block overflow-hidden align-bottom">
+                <span data-cc-word className="cc-grad inline-block">
+                  crew.
+                </span>
+              </span>
+            </h2>
+            <p data-cc-in className="mx-auto mt-4 max-w-[44ch] text-[14px] leading-relaxed text-white/55 md:text-[16px]">
+              The people you talk to are the people who build it. Flip a card to see what each of us does for you.
             </p>
           </div>
 
-          {/* ---------- the story deck ---------- */}
-          <div data-st-deck className="relative mx-auto h-[min(calc(100svh-250px),720px)] min-h-[470px] w-full md:h-[min(80vh,760px)]">
+          {/* ---------- the hand ---------- */}
+          <div
+            className="cc-hand -mx-4 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-[9vw] pt-6 pb-6 md:mx-0 md:mt-16 md:justify-center md:gap-0 md:overflow-visible md:px-0 md:pt-8 md:pb-4"
+            onPointerLeave={() => setHov(null)}
+          >
             {CREW.map((c, i) => {
-              const off = ((i - active + 1 + CREW.length) % CREW.length) - 1
-              const on = off === 0
+              const pos = i - 1 // -1, 0, 1
+              const isHov = hov === i
+              const away = hov === null || isHov ? 0 : i < hov ? -1 : 1
+              const rot = hov === null ? pos * 5 : isHov ? 0 : away * 8
+              const ty = hov === null ? (pos === 0 ? -14 : 12) : isHov ? -30 : 26
+              const tx = away * 34
               return (
-                <article
+                // static hit box: never moves, so lifting/tilting the card can't pull it out from under the cursor
+                <div
                   key={c.name}
-                  data-st-card={i}
-                  aria-hidden={!on}
-                  aria-label={`${c.name} — ${c.role}`}
-                  onPointerDown={on ? onDown : undefined}
-                  onPointerUp={on ? onUp : undefined}
-                  onPointerLeave={on ? () => setHeld(false) : undefined}
-                  onPointerCancel={on ? () => setHeld(false) : undefined}
-                  onClick={on ? undefined : () => performance.now() - lastNav.current > 450 && go(i)}
-                  className="st-card absolute top-0 left-1/2 touch-pan-y overflow-hidden rounded-[24px] select-none md:rounded-[28px]"
-                  style={{ background: c.bg, color: c.fg, ['--off' as string]: off, ['--s' as string]: on ? 1 : 0.72 }}
-                  data-on={on || undefined}
+                  className="cc-hit relative w-[80vw] max-w-[360px] shrink-0 snap-center md:w-[clamp(280px,25vw,370px)] md:max-w-none"
+                  style={{ zIndex: isHov ? 5 : pos === 0 ? 3 : 2 }}
+                  onPointerEnter={(e) => {
+                    if (e.pointerType !== 'mouse') return
+                    setHov(i)
+                    hit.current = e.currentTarget.getBoundingClientRect()
+                  }}
+                  onPointerMove={(e) => e.pointerType === 'mouse' && aim(e.currentTarget, e.clientX, e.clientY)}
+                  onPointerLeave={(e) => rest(e.currentTarget)}
                 >
-                  <div className="st-inner relative flex h-full flex-col p-[4.5cqw]">
-                    <SceneBackdrop scene={c.scene} />
-
-                    {/* progress */}
-                    <div className="relative z-10 flex gap-1">
-                      {CREW.map((_, j) => (
-                        <span key={j} className="h-[3px] flex-1 overflow-hidden rounded-full" style={{ background: `color-mix(in srgb, ${c.fg} 28%, transparent)` }}>
-                          {on && j === i ? (
-                            <span
-                              key={run}
-                              className={`st-prog block h-full origin-left rounded-full ${paused ? 'is-paused' : ''}`}
-                              style={{ background: c.fg, animationDuration: `${STORY_MS}ms` }}
-                              onAnimationEnd={() => go(active + 1)}
-                            />
-                          ) : (
-                            <span className="block h-full rounded-full" style={{ background: c.fg, transform: `scaleX(${j < i ? 1 : 0})` }} />
-                          )}
-                        </span>
-                      ))}
+                  <div className="cc-slot" style={{ ['--rot' as string]: `${rot}deg`, ['--ty' as string]: `${ty}px`, ['--tx' as string]: `${tx}px` }}>
+                    <div data-cc-deal className="[perspective:1300px]">
+                      <div data-cc-peek className="[transform-style:preserve-3d]">
+                        <CrewCard m={c} flipped={flipped[i]} onFlip={() => flip(i)} />
+                      </div>
                     </div>
-
-                    {/* user row */}
-                    <div className="relative z-10 mt-[3cqw] flex items-center gap-2">
-                      <span className="grid size-[9cqw] max-h-9 max-w-9 place-items-center rounded-full text-[3.2cqw] font-bold" style={{ background: c.fg, color: c.scene === 'status' ? '#5eead4' : '#0b0910' }}>
-                        {initials(c.name)}
-                      </span>
-                      <span className="text-[3.6cqw] leading-tight font-semibold">
-                        {c.handle}
-                        <span className="ml-1.5 font-normal opacity-60">· now</span>
-                        <span className="block text-[2.9cqw] font-normal opacity-70">{c.role}</span>
-                      </span>
-                      <span className="ml-auto font-mono text-[2.8cqw] opacity-70">{held && on ? '❚❚ paused' : `0${i + 1}/0${CREW.length}`}</span>
-                    </div>
-
-                    {/* scene stickers */}
-                    <div className="relative z-10 mt-[2cqw] flex-1">
-                      {c.scene === 'launch' && <LaunchScene m={c} />}
-                      {c.scene === 'canvas' && <CanvasScene m={c} />}
-                      {c.scene === 'status' && <StatusScene m={c} />}
-                    </div>
-
-                    <StoryBody key={`${c.name}-${run}`} m={c} on={on} />
                   </div>
-
-                  <div className="st-peek pointer-events-none absolute inset-0 grid place-items-center bg-[#0b0910]/60">
-                    <span className="grid place-items-center gap-2 text-center">
-                      <span className="grid size-16 place-items-center rounded-full border-[3px] text-[20px] font-bold" style={{ borderColor: c.ring, background: c.bg, color: c.fg }}>
-                        {initials(c.name)}
-                      </span>
-                      <span className="text-[15px] font-semibold text-white">{c.name}</span>
-                    </span>
-                  </div>
-                </article>
+                </div>
               )
             })}
           </div>
@@ -377,267 +345,122 @@ export function Team() {
   )
 }
 
+/** sticker spots around the object (top-left, right, bottom-left) */
+const STICK: CSSProperties[] = [
+  { top: '8%', left: '2%', ['--r' as string]: '-8deg' },
+  { top: '36%', right: '0%', ['--r' as string]: '7deg' },
+  { bottom: '6%', left: '6%', ['--r' as string]: '4deg' },
+]
+
 /* ================================================================== */
-/* Story body — question, answer sticker, one interactive sticker,     */
-/* tags.                                                                */
+/* One holographic card                                                */
 /* ================================================================== */
 
-const VIBES = ['#fff1f6', '#c4ff5a', '#fde047', '#7dd3fc']
-
-function StoryBody({ m, on }: { m: Member; on: boolean }) {
-  const [vibe, setVibe] = useState(0)
-  const answerBg = m.scene === 'canvas' ? VIBES[vibe] : m.sticker
+function CrewCard({ m, flipped, onFlip }: { m: Member; flipped: boolean; onFlip: () => void }) {
   return (
-    <div className="relative z-10">
-      <h3 className={`relative max-w-[94%] ${m.qSize}`} style={m.font}>
-        {m.scene === 'canvas' && <SelectionBox />}
-        {m.question.split(' ').map((w, k) => (
-          <span key={k} className="inline-block overflow-hidden pr-[0.18em] align-bottom">
-            <span data-k="q" className="inline-block">
-              {w}
+    <div className="cc-tilt">
+      <button
+        type="button"
+        onClick={onFlip}
+        aria-pressed={flipped}
+        aria-label={`${m.name}, ${m.title}. ${flipped ? 'Show front' : 'Show what they do'}`}
+        className="cc-flip relative block aspect-[5/7.2] w-full text-left"
+        data-flipped={flipped || undefined}
+      >
+        {/* ---------- FRONT ---------- */}
+        <span className="cc-face absolute inset-0 flex flex-col overflow-hidden rounded-[26px] p-[6cqw]" style={{ background: m.bg }}>
+          <span aria-hidden="true" className="cc-holo" />
+          <span aria-hidden="true" className="cc-sweep" />
+          <span aria-hidden="true" className="absolute inset-[3cqw] rounded-[20px] border border-white/15" />
+
+          <span className="relative flex items-center justify-between font-mono text-[3.2cqw] tracking-[0.18em] uppercase">
+            <span className="opacity-70">GiveUp crew · No.{m.no}</span>
+            <span className="rounded-full px-[2.6cqw] py-[1cqw] font-bold tracking-[0.1em]" style={{ background: m.accent, color: m.accentInk }}>
+              {m.badge}
             </span>
           </span>
-        ))}
-      </h3>
 
-      <div className="mt-[3cqw]">
-        <span
-          data-k="a"
-          className="inline-block origin-left rotate-[-4deg] rounded-[2cqw] px-[3cqw] py-[1.2cqw] text-[6.2cqw] font-bold tracking-[-0.03em] shadow-[0_10px_24px_-10px_rgb(0_0_0/0.5)] transition-colors duration-300"
-          style={{ background: answerBg, color: m.stickerInk }}
-        >
-          {m.answer}
-        </span>
-      </div>
-
-      <div data-k="up" data-st-ui className="mt-[3.5cqw]">
-        {m.scene === 'launch' && <Poll m={m} disabled={!on} />}
-        {m.scene === 'canvas' && <Vibes value={vibe} onPick={setVibe} disabled={!on} />}
-        {m.scene === 'status' && <Stress disabled={!on} />}
-      </div>
-
-      <div data-k="up" className="mt-[3cqw] flex flex-wrap items-center gap-[1.6cqw]">
-        {m.stack.map((s) => (
-          <span key={s} className="rounded-[1.6cqw] px-[2cqw] py-[0.8cqw] text-[3.2cqw] font-semibold" style={{ background: `color-mix(in srgb, ${m.fg} 16%, transparent)` }}>
-            @{s}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
-/* ---------------- backdrops ---------------- */
-
-const STREAKS = [
-  [6, 2.1, 0],
-  [14, 1.6, 0.7],
-  [23, 2.6, 1.3],
-  [31, 1.9, 0.3],
-  [42, 2.3, 1.8],
-  [51, 1.5, 0.9],
-  [60, 2.8, 0.2],
-  [68, 1.7, 1.5],
-  [77, 2.2, 0.6],
-  [85, 1.8, 1.1],
-  [93, 2.5, 0.4],
-] as const
-
-function SceneBackdrop({ scene }: { scene: Scene }) {
-  if (scene === 'launch')
-    return (
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-        {STREAKS.map(([x, d, delay], i) => (
-          <span key={i} className="st-a st-streak absolute top-0 h-full w-px" style={{ left: `${x}%`, animationDuration: `${d}s`, animationDelay: `-${delay}s`, opacity: 0.25 + (i % 3) * 0.15 }} />
-        ))}
-      </div>
-    )
-  if (scene === 'canvas') return <div aria-hidden="true" className="st-dots pointer-events-none absolute inset-0 opacity-30" />
-  return <div aria-hidden="true" className="st-scan pointer-events-none absolute inset-0 opacity-[0.12]" />
-}
-
-/* ---------------- Bharath: launch control ---------------- */
-
-function LaunchScene({ m }: { m: Member }) {
-  return (
-    <div aria-hidden="true" className="absolute inset-0">
-      <div data-k="pop" className="absolute top-[4%] left-0 rotate-[-6deg] rounded-[2.4cqw] px-[2.6cqw] py-[1.6cqw] font-mono shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)]" style={{ background: m.sticker, color: m.stickerInk }}>
-        <span className="block text-[2.4cqw] font-bold tracking-[0.2em] opacity-70">LAUNCH IN</span>
-        <span className="block h-[6.4cqw] overflow-hidden text-[5.6cqw] leading-[6.4cqw] font-black">
-          <span className="st-a st-count block">
-            <span className="block">T-3</span>
-            <span className="block">T-2</span>
-            <span className="block">T-1</span>
-            <span className="block">LIFTOFF</span>
-          </span>
-        </span>
-      </div>
-
-      <div data-k="pop" className="absolute bottom-[8%] left-0 w-[58%] rotate-[3deg] overflow-hidden rounded-[2.4cqw] bg-[#0b0910]/85 font-mono text-[2.8cqw] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.6)]">
-        <div className="flex gap-[1cqw] border-b border-white/10 px-[2cqw] py-[1.4cqw]">
-          <i className="size-[1.6cqw] rounded-full bg-[#ff5f57]" />
-          <i className="size-[1.6cqw] rounded-full bg-[#febc2e]" />
-          <i className="size-[1.6cqw] rounded-full bg-[#28c840]" />
-        </div>
-        <div className="px-[2.4cqw] py-[1.8cqw] leading-[1.6]">
-          <span className="block text-white/50">~/your-idea</span>
-          <span className="st-a st-type block overflow-hidden whitespace-nowrap text-white">$ npm run ship</span>
-          <span className="st-a st-ok block text-[#c4ff5a]">✓ live in 42s</span>
-        </div>
-      </div>
-
-      <div data-k="pop" className="absolute top-[6%] right-[6%]">
-        <div className="st-a st-rumble">
-          <div className="st-a st-float drop-shadow-[0_16px_18px_rgb(0_0_0/0.35)] [&_svg]:h-[34cqw]">{m.object}</div>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-/* ---------------- Sharathi: live design canvas ---------------- */
-
-function CanvasScene({ m }: { m: Member }) {
-  return (
-    <div aria-hidden="true" className="absolute inset-0">
-      <svg data-k="pop" viewBox="0 0 220 120" className="absolute top-[6%] left-0 w-[62%] overflow-visible">
-        <path className="st-a st-draw" d="M6 90 C 30 20, 60 20, 72 64 S 112 110, 128 56 S 168 4, 184 44 S 206 96, 214 70" fill="none" stroke={m.fg} strokeWidth="5" strokeLinecap="round" pathLength={100} />
-      </svg>
-
-      <div data-k="pop" className="absolute top-[58%] left-[2%] flex rotate-[-5deg] gap-[1.2cqw] rounded-full bg-white px-[2cqw] py-[1.5cqw] shadow-[0_10px_20px_-10px_rgb(0_0_0/0.5)]">
-        {['#ff5c97', '#c4ff5a', '#7dd3fc', '#fde047', '#0b0910'].map((c, i) => (
-          <i key={c} className="st-a st-swatch block size-[4.4cqw] rounded-full" style={{ background: c, animationDelay: `${i * 0.18}s` }} />
-        ))}
-      </div>
-
-      <div data-k="pop" className="absolute top-[2%] right-[8%] rotate-[24deg]">
-        <div className="st-a st-float drop-shadow-[0_16px_18px_rgb(0_0_0/0.3)] [&_svg]:h-[38cqw]">{m.object}</div>
-      </div>
-
-      <div className="st-a st-cursor absolute top-[30%] left-[30%]">
-        <svg viewBox="0 0 16 16" className="size-[5cqw]" aria-hidden="true">
-          <path d="M2 1l11 6-5 1.4L6 14Z" fill="#0b0910" stroke="#fff" strokeWidth="1.2" strokeLinejoin="round" />
-        </svg>
-        <span className="-mt-[1cqw] ml-[3cqw] block w-max rounded-[1.2cqw] rounded-tl-none bg-[#0b0910] px-[1.8cqw] py-[0.6cqw] text-[2.8cqw] font-semibold text-white">Sharathi</span>
-      </div>
-    </div>
-  )
-}
-
-function SelectionBox() {
-  const corners = ['-top-[1.3cqw] -left-[1.3cqw]', '-top-[1.3cqw] -right-[1.3cqw]', '-bottom-[1.3cqw] -left-[1.3cqw]', '-bottom-[1.3cqw] -right-[1.3cqw]']
-  return (
-    <span aria-hidden="true" data-k="pop" className="pointer-events-none absolute -inset-x-[2cqw] -inset-y-[1.6cqw] rounded-[0.6cqw] border-[0.4cqw] border-dashed border-current/70">
-      {corners.map((p) => (
-        <i key={p} className={`absolute size-[2.4cqw] border-[0.4cqw] border-current bg-white ${p}`} />
-      ))}
-      <span className="absolute -top-[6.4cqw] left-0 rounded-[1cqw] bg-white px-[1.6cqw] py-[0.4cqw] text-[2.6cqw] font-bold text-[#a3104a] not-italic" style={{ fontFamily: 'var(--font-mono)', letterSpacing: 0, textTransform: 'none' }}>
-        Frame · hero-copy
-      </span>
-    </span>
-  )
-}
-
-/* ---------------- Shyam: status page ---------------- */
-
-function StatusScene({ m }: { m: Member }) {
-  return (
-    <div aria-hidden="true" className="absolute inset-0">
-      <div data-k="pop" className="absolute top-[3%] left-0 flex items-center gap-[1.6cqw] rounded-full bg-[#032421] px-[2.6cqw] py-[1.4cqw] text-[2.9cqw] font-semibold text-[#ccfbf1]">
-        <i className="st-a st-ping relative block size-[2cqw] rounded-full bg-[#4ade80]" />
-        All systems operational
-      </div>
-
-      <div data-k="pop" className="absolute top-[22%] left-0 w-[60%] rotate-[-3deg] rounded-[2.6cqw] bg-[#032421]/90 p-[2.6cqw] text-[#ccfbf1] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.5)]">
-        <div className="flex items-baseline justify-between font-mono text-[2.4cqw] opacity-70">
-          <span>UPTIME · 90D</span>
-          <span>p95 12ms</span>
-        </div>
-        <div className="mt-[0.6cqw] text-[6cqw] font-bold tracking-[-0.04em]">99.99%</div>
-        <svg viewBox="0 0 120 32" className="mt-[1cqw] w-full overflow-visible">
-          <path className="st-a st-draw" pathLength={100} d="M0 24 L12 22 L22 25 L32 14 L42 18 L52 9 L62 13 L72 6 L84 10 L96 4 L108 8 L120 3" fill="none" stroke="#5eead4" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
-        </svg>
-        <div className="mt-[1.4cqw] flex gap-[0.6cqw]">
-          {Array.from({ length: 18 }, (_, i) => (
-            <i key={i} className="block h-[3cqw] flex-1 rounded-[0.4cqw]" style={{ background: i === 11 ? '#fbbf24' : '#4ade80' }} />
-          ))}
-        </div>
-      </div>
-
-      <div data-k="pop" className="absolute top-[10%] right-[2%]">
-        <div className="st-a st-float drop-shadow-[0_16px_18px_rgb(0_0_0/0.25)] [&_svg]:h-[22cqw]">{m.object}</div>
-      </div>
-
-      <div className="st-a st-toast absolute right-0 bottom-[6%] flex items-center gap-[1.6cqw] rounded-[2.2cqw] bg-white px-[2.6cqw] py-[1.8cqw] text-[2.9cqw] font-semibold text-[#032421] shadow-[0_14px_28px_-12px_rgb(0_0_0/0.5)]">
-        <i className="grid size-[4cqw] place-items-center rounded-full bg-[#4ade80] text-[2.6cqw] text-white not-italic">✓</i>
-        <span>
-          Incident auto-resolved
-          <span className="block font-mono text-[2.4cqw] font-normal opacity-60">0.3s · by Shyam</span>
-        </span>
-      </div>
-    </div>
-  )
-}
-
-/* ---------------- interactive stickers ---------------- */
-
-function Poll({ m, disabled }: { m: Member; disabled: boolean }) {
-  const [vote, setVote] = useState<number | null>(null)
-  const opts = ['Yes', 'Yesss']
-  return (
-    <div className="rounded-[3.5cqw] bg-white p-[3cqw] text-[#0b0910] shadow-[0_14px_30px_-14px_rgb(0_0_0/0.5)]">
-      <p className="text-center text-[3.6cqw] font-bold">Ship it this month?</p>
-      <div className="mt-[2.2cqw] grid grid-cols-2 gap-[2cqw]">
-        {opts.map((a, i) => (
-          <button key={a} type="button" disabled={disabled} onClick={() => setVote(i)} className="relative overflow-hidden rounded-[2.2cqw] border border-black/10 py-[2.2cqw] text-[3.4cqw] font-bold">
-            <span className="absolute inset-0 origin-left transition-transform duration-700 ease-out" style={{ background: m.ring, opacity: 0.45, transform: `scaleX(${vote === null ? 0 : i === vote ? 1 : 0})` }} />
-            <span className="relative">
-              {a}
-              {vote !== null && <span className="ml-1 opacity-60">{i === vote ? 100 : 0}%</span>}
+          {/* object stage: orbit ring, floating stack stickers, the object */}
+          <span className="relative grid flex-1 place-items-center">
+            <span aria-hidden="true" className="absolute size-[56cqw] rounded-full opacity-45" style={{ background: `radial-gradient(circle, ${m.glow}, transparent 66%)` }} />
+            <span aria-hidden="true" className="cc-ring absolute size-[50cqw] rounded-full border-[0.5cqw] border-dashed border-white/20">
+              <span className="absolute top-[-1.6cqw] left-1/2 size-[3cqw] rounded-full" style={{ background: m.accent, boxShadow: `0 0 3cqw ${m.accent}` }} />
             </span>
-          </button>
-        ))}
-      </div>
-    </div>
-  )
-}
+            <span className="cc-par relative">
+              <span className="cc-float block drop-shadow-[0_22px_22px_rgb(0_0_0/0.4)]">{m.object}</span>
+            </span>
+            {m.stack.slice(0, 3).map((t, k) => (
+              <span
+                key={t}
+                aria-hidden="true"
+                className="cc-stk absolute rounded-full border border-white/25 bg-black/30 px-[2.4cqw] py-[1cqw] font-mono text-[2.8cqw] font-bold tracking-wider whitespace-nowrap uppercase backdrop-blur-[2px]"
+                style={{ ...STICK[k], ['--d' as string]: `${k * -1.2}s` }}
+              >
+                {t}
+              </span>
+            ))}
+          </span>
 
-function Vibes({ value, onPick, disabled }: { value: number; onPick: (i: number) => void; disabled: boolean }) {
-  const names = ['Clean', 'Loud', 'Sunny', 'Chill']
-  return (
-    <div className="flex items-center justify-between gap-[2cqw] rounded-[3.5cqw] bg-white px-[3cqw] py-[2.4cqw] text-[#0b0910] shadow-[0_14px_30px_-14px_rgb(0_0_0/0.5)]">
-      <span className="text-[3.4cqw] leading-tight font-bold">
-        Pick a vibe
-        <span className="block text-[2.8cqw] font-medium opacity-55">{names[value]}</span>
-      </span>
-      <span className="flex gap-[1.8cqw]">
-        {VIBES.map((c, i) => (
-          <button
-            key={c}
-            type="button"
-            disabled={disabled}
-            aria-label={names[i]}
-            onClick={() => onPick(i)}
-            className="size-[7cqw] rounded-full border-2 transition-transform duration-300 active:scale-90"
-            style={{ background: c, borderColor: i === value ? '#0b0910' : 'rgb(0 0 0 / 0.12)', transform: i === value ? 'scale(1.15)' : undefined }}
-          />
-        ))}
-      </span>
-    </div>
-  )
-}
+          {/* role — the hero */}
+          <span className="relative block font-['Anton'] text-[13.5cqw] leading-[0.92] uppercase">{m.title}</span>
+          <span className="relative mt-[1.5cqw] block text-[7.2cqw] leading-none" style={{ ...m.font, color: m.accent }}>
+            {m.name}
+          </span>
+          <span className="relative mt-[3cqw] block text-[3.8cqw] leading-snug opacity-85">{m.does}</span>
+          {/* ticker of what you can hire them for + flip chip */}
+          <span className="relative mt-[4cqw] flex items-center gap-[2.4cqw]">
+            <span className="cc-mask flex-1 overflow-hidden">
+              <span className="cc-tick flex w-max font-mono text-[2.9cqw] tracking-[0.14em] uppercase">
+                {[0, 1].map((r) => (
+                  <span key={r} aria-hidden={r === 1 || undefined} className="flex shrink-0">
+                    {m.hire.map((h) => (
+                      <span key={h} className="flex items-center gap-[2.4cqw] pr-[2.4cqw] opacity-80">
+                        {h}
+                        <span style={{ color: m.accent }}>✦</span>
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <span className="flex shrink-0 items-center gap-[1.4cqw] rounded-full px-[2.8cqw] py-[1.3cqw] font-mono text-[2.8cqw] font-bold tracking-[0.12em] uppercase" style={{ background: m.accent, color: m.accentInk }}>
+              <span className="cc-spin inline-block text-[3.6cqw] leading-none">↻</span>
+              Flip
+            </span>
+          </span>
+        </span>
 
-function Stress({ disabled }: { disabled: boolean }) {
-  const [v, setV] = useState(30)
-  const say = v < 34 ? 'Chill. Shyam’s got it.' : v < 67 ? 'Spicy. Auto-scaling…' : 'On fire. Shyam’s already on it.'
-  return (
-    <div className="rounded-[3.5cqw] bg-white px-[3cqw] py-[2.6cqw] text-[#032421] shadow-[0_14px_30px_-14px_rgb(0_0_0/0.5)]">
-      <div className="flex items-baseline justify-between text-[3.4cqw] font-bold">
-        Server stress
-        <span className="font-mono text-[2.8cqw] opacity-60">{v}%</span>
-      </div>
-      <input type="range" min={0} max={100} value={v} disabled={disabled} onChange={(e) => setV(Number(e.target.value))} aria-label="Server stress" className="st-range mt-[2cqw] w-full" />
-      <p className="mt-[1.2cqw] text-[3cqw] font-semibold opacity-70">{say}</p>
+        {/* ---------- BACK ---------- */}
+        <span className="cc-face cc-back absolute inset-0 flex flex-col overflow-hidden rounded-[26px] p-[6cqw]" style={{ background: m.bg }}>
+          <span aria-hidden="true" className="cc-holo" />
+          <span aria-hidden="true" className="absolute inset-0 bg-[#0b0910]/55" />
+          <span className="relative font-mono text-[3.2cqw] tracking-[0.18em] uppercase opacity-70">{m.title} · No.{m.no}</span>
+          <span className="relative mt-[4cqw] block text-[8.4cqw] leading-[1.02] font-semibold tracking-[-0.03em]">
+            Hire {m.name.split(' ')[0]} for
+          </span>
+          <span className="relative mt-[4cqw] grid gap-[2.2cqw]">
+            {m.hire.map((h, k) => (
+              <span key={h} className="cc-item flex items-center gap-[2.6cqw] rounded-[3cqw] bg-white/10 px-[3cqw] py-[2.4cqw] text-[4.1cqw] font-semibold" style={{ transitionDelay: flipped ? `${250 + k * 70}ms` : '0ms' }}>
+                <span className="grid size-[6cqw] shrink-0 place-items-center rounded-full text-[3.4cqw] font-bold" style={{ background: m.accent, color: m.accentInk }}>
+                  ✓
+                </span>
+                {h}
+              </span>
+            ))}
+          </span>
+          <span className="relative mt-auto block rounded-[3cqw] px-[3.4cqw] py-[2.6cqw]" style={{ background: m.accent, color: m.accentInk }}>
+            <span className="block font-mono text-[2.8cqw] font-bold tracking-[0.2em] uppercase opacity-70">Superpower</span>
+            <span className="block text-[4.4cqw] font-bold">{m.power}</span>
+          </span>
+          <span className="relative mt-[3cqw] flex flex-wrap gap-[1.6cqw]">
+            {m.stack.map((s) => (
+              <span key={s} className="rounded-full border border-white/25 px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-medium">
+                {s}
+              </span>
+            ))}
+          </span>
+        </span>
+      </button>
     </div>
   )
 }
