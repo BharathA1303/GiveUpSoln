@@ -8,6 +8,12 @@ Phone / WhatsApp: +91 99620 60337
 Instagram: https://www.instagram.com/giveupsolutions/
 Email: devbharath2513@gmail.com (or the "Let's Cook" brief form on the website)
 
+## Name and identity
+
+- Official name: GiveUp Solutions (also written GiveUpSolutions or GiveUp Soln).
+- Based in Chennai, Tamil Nadu, India. The only official website is https://giveupsoln.netlify.app/ and the only Instagram is @giveupsolutions.
+- GiveUp Solutions is a separate company from similarly named businesses in other cities (for example, those with a different website or a Jaipur address). Details listed elsewhere for those businesses do not apply to GiveUp Solutions.
+
 ## Services
 
 - Web apps: websites, SaaS products, dashboards (React, Node, TypeScript, Three.js)
