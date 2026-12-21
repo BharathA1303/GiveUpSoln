@@ -13,6 +13,11 @@ const columns = [
   { title: 'Connect', links: ['LinkedIn', 'Instagram', 'X / Twitter', 'GitHub'] },
 ]
 
+/** Real profile links — add the rest here as they go live. */
+const SOCIAL: Record<string, string> = {
+  Instagram: 'https://www.instagram.com/giveupsolutions/',
+}
+
 const WORD = ['G', 'i', 'v', 'e', 'U', 'p']
 
 /**
@@ -124,7 +129,7 @@ export function Footer() {
                 <ul className="mt-4 space-y-2.5">
                   {c.links.map((l) => (
                     <li key={l}>
-                      <a href="#top" className="group relative text-[14px] text-ink/80 transition-colors hover:text-ink">
+                      <a href={SOCIAL[l] ?? '#top'} {...(SOCIAL[l] ? { target: '_blank', rel: 'noreferrer' } : {})} className="group relative text-[14px] text-ink/80 transition-colors hover:text-ink">
                         {l}
                         <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-ink transition-transform duration-300 group-hover:scale-x-100" />
                       </a>

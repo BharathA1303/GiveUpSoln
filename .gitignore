@@ -26,3 +26,9 @@ dist-ssr
 # Design reference recording (not part of the site)
 template.mp4
 who's behind.mp4
+
+# Local brand assets / social media kit (not part of the site)
+brand-kit/
+
+# Reference videos
+*.mp4
