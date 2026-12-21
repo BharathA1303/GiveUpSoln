@@ -114,9 +114,10 @@ export function Footer() {
                 </svg>
               </span>
             </a>
+
           </div>
 
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
             {columns.map((c) => (
               <div key={c.title} data-foot-in>
                 <h3 className="font-mono text-[10px] tracking-[0.22em] text-ink/40 uppercase">{c.title}</h3>
@@ -132,6 +133,22 @@ export function Footer() {
                 </ul>
               </div>
             ))}
+            <div data-foot-in>
+              <h3 className="font-mono text-[10px] tracking-[0.22em] text-ink/40 uppercase">Contact</h3>
+              <ul className="mt-4 space-y-2.5 text-[14px] text-ink/80">
+                <li>Chennai, Tamil Nadu</li>
+                <li>
+                  <a href="tel:+919962060337" className="transition-colors hover:text-ink">
+                    +91 99620 60337
+                  </a>
+                </li>
+                <li>
+                  <a href="https://wa.me/919962060337" target="_blank" rel="noreferrer" className="transition-colors hover:text-ink">
+                    WhatsApp
+                  </a>
+                </li>
+              </ul>
+            </div>
           </nav>
         </div>
 

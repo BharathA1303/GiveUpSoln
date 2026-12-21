@@ -1,9 +1,11 @@
 # GiveUp Solutions
 
-> GiveUp Solutions is an IT studio that designs, builds and ships digital products end to end: web apps, mobile apps, AI agents, UI/UX, cloud & DevOps, branding, growth ads and workflow automation. One small senior crew handles every layer, with no middlemen.
+> GiveUp Solutions is a Chennai-based IT studio (Tamil Nadu, India) that designs, builds and ships digital products end to end: web apps, mobile apps, AI agents, UI/UX, cloud & DevOps, branding, growth ads and workflow automation. One small senior crew handles every layer, with no middlemen.
 
 Website: https://giveupsoln.netlify.app/
-Contact: devbharath2513@gmail.com (or the "Let's Cook" brief form on the website)
+Location: Chennai, Tamil Nadu, India — serving clients across India and worldwide
+Phone / WhatsApp: +91 99620 60337
+Email: devbharath2513@gmail.com (or the "Let's Cook" brief form on the website)
 
 ## Services
 
