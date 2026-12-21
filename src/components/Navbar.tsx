@@ -15,7 +15,7 @@ const links = [
  */
 /** Smooth-scroll nav. "What we Do" lands mid-way into the pinned hero,
  *  where the service carousel is in full view. */
-function go(e: MouseEvent<HTMLAnchorElement>) {
+export function go(e: MouseEvent<HTMLAnchorElement>) {
   const href = e.currentTarget.getAttribute('href') ?? ''
   if (!href.startsWith('#')) return
   e.preventDefault()

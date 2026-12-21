@@ -3,20 +3,37 @@ import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 import { scroller } from '../lib/useSmoothScroll'
 import { Sparkle } from '../components/Sparkle'
+import { go } from '../components/Navbar'
 
-const columns = [
+type FootLink = { label: string; href: string; external?: boolean }
+
+/** Real profile links only — add LinkedIn, X, GitHub here as they go live. */
+const SOCIAL: FootLink[] = [{ label: 'Instagram', href: 'https://www.instagram.com/giveupsolutions/', external: true }]
+
+const columns: { title: string; links: FootLink[] }[] = [
   {
     title: 'Services',
-    links: ['Web & Platforms', 'AI & Automation', 'Product Design', 'Mobile Apps', 'Cloud & DevOps'],
+    links: [
+      { label: 'Web Apps & Platforms', href: '#what-we-do' },
+      { label: 'Mobile Apps', href: '#what-we-do' },
+      { label: 'AI Agents & Automation', href: '#what-we-do' },
+      { label: 'Growth Intelligence', href: '#what-we-do' },
+      { label: 'UI / UX Design', href: '#what-we-do' },
+      { label: 'Cloud & DevOps', href: '#what-we-do' },
+    ],
   },
-  { title: 'Studio', links: ['What we do', 'Our work', "Who's behind", 'Careers'] },
-  { title: 'Connect', links: ['LinkedIn', 'Instagram', 'X / Twitter', 'GitHub'] },
+  {
+    title: 'Company',
+    links: [
+      { label: 'What we do', href: '#what-we-do' },
+      { label: 'Our work', href: '#our-work' },
+      { label: "Who's behind", href: '#whos-behind' },
+      { label: 'Start a project', href: '#lets-cook' },
+      { label: 'Careers', href: 'mailto:devbharath2513@gmail.com?subject=Careers%20at%20GiveUp%20Solutions', external: true },
+    ],
+  },
+  { title: 'Connect', links: SOCIAL },
 ]
-
-/** Real profile links — add the rest here as they go live. */
-const SOCIAL: Record<string, string> = {
-  Instagram: 'https://www.instagram.com/giveupsolutions/',
-}
 
 const WORD = ['G', 'i', 'v', 'e', 'U', 'p']
 
@@ -119,7 +136,11 @@ export function Footer() {
                 </svg>
               </span>
             </a>
-
+            <p data-foot-in className="mt-8 max-w-[440px] text-[14px] leading-relaxed text-ink/60">
+              GiveUp Solutions is a software development and business growth intelligence company in Chennai. We build web
+              apps, mobile apps and AI agents, then help businesses grow with analytics, data-driven marketing and
+              automation.
+            </p>
           </div>
 
           <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-4">
@@ -128,9 +149,13 @@ export function Footer() {
                 <h3 className="font-mono text-[10px] tracking-[0.22em] text-ink/40 uppercase">{c.title}</h3>
                 <ul className="mt-4 space-y-2.5">
                   {c.links.map((l) => (
-                    <li key={l}>
-                      <a href={SOCIAL[l] ?? '#top'} {...(SOCIAL[l] ? { target: '_blank', rel: 'noreferrer' } : {})} className="group relative text-[14px] text-ink/80 transition-colors hover:text-ink">
-                        {l}
+                    <li key={l.label}>
+                      <a
+                        href={l.href}
+                        {...(l.external ? (l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}) : { onClick: go })}
+                        className="group relative text-[14px] text-ink/80 transition-colors hover:text-ink"
+                      >
+                        {l.label}
                         <span className="absolute -bottom-0.5 left-0 h-px w-full origin-left scale-x-0 bg-ink transition-transform duration-300 group-hover:scale-x-100" />
                       </a>
                     </li>
@@ -141,10 +166,15 @@ export function Footer() {
             <div data-foot-in>
               <h3 className="font-mono text-[10px] tracking-[0.22em] text-ink/40 uppercase">Contact</h3>
               <ul className="mt-4 space-y-2.5 text-[14px] text-ink/80">
-                <li>Chennai, Tamil Nadu</li>
+                <li>Chennai, Tamil Nadu, India</li>
                 <li>
                   <a href="tel:+919962060337" className="transition-colors hover:text-ink">
                     +91 99620 60337
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:devbharath2513@gmail.com" className="transition-colors hover:text-ink">
+                    Email us
                   </a>
                 </li>
                 <li>
@@ -198,7 +228,7 @@ export function Footer() {
 
       {/* bottom bar */}
       <div className="mt-6 flex flex-col gap-3 border-t border-ink/10 px-[5%] py-5 font-mono text-[10px] tracking-[0.15em] text-ink/45 uppercase sm:flex-row sm:items-center sm:justify-between md:px-[3.5%] md:text-[11px]">
-        <span>© {new Date().getFullYear()} GiveUp Solutions</span>
+        <span>© {new Date().getFullYear()} GiveUp Solutions · Software development &amp; growth intelligence · Chennai</span>
         <button onClick={toTop} className="text-left uppercase transition-colors hover:text-ink sm:text-right">
           Back to top ↑
         </button>
