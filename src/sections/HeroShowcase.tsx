@@ -261,7 +261,7 @@ export function HeroShowcase() {
           {marqueeWords.map((w) => (
             <span key={w.t} className="flex items-center gap-[0.3em]">
               <span className={w.s === 'outline' ? 'txt-outline' : w.s === 'grad' ? 'txt-grad' : ''}>{w.t}</span>
-              <Sparkle className="spin-slow size-[0.32em] shrink-0 text-violet-700" />
+              <Sparkle className="zap size-[0.32em] shrink-0 text-violet-700" />
             </span>
           ))}
         </div>
@@ -347,7 +347,7 @@ export function HeroShowcase() {
                 {[...stack, ...stack].map((t, i) => (
                   <span key={i} className="flex items-center gap-8">
                     {t}
-                    <span className="text-white/25">✦</span>
+                    <Sparkle className="size-[0.6em] text-white/25" />
                   </span>
                 ))}
               </div>

@@ -40,7 +40,7 @@ export function scrollToHash(href: string, duration = 1.6) {
 /** Sections the phone pill can name, in page order. */
 const SPOTS = [
   { id: 'top', label: 'Home' },
-  { id: 'manifesto', label: 'Manifesto' },
+  { id: 'manifesto', label: 'Our Promise' },
   { id: 'our-work', label: 'Our Work' },
   { id: 'lets-cook', label: 'Let’s Cook' },
   { id: 'whos-behind', label: 'Who’s Behind' },

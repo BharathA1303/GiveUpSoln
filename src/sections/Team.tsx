@@ -49,60 +49,55 @@ const BLOCKS = (
   </svg>
 )
 
-/** Shipper — a shipping container on a crane hook, with "deployed" ticks popping off it */
-const CRATE = (
+/** Co-founder, UI/UX — a phone prototype on a lanyard: a cursor taps the button, a "tested" tick pops */
+const PROTO = (
   <span className="relative block">
-    <svg viewBox="0 0 170 160" className="relative h-auto w-[56cqw] overflow-visible" aria-hidden="true">
-      <circle cx="85" cy="5" r="4" fill="none" stroke="#fde047" strokeWidth="2.5" />
-      <path d="M85 9v14M85 23L34 50M85 23l51 27" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" />
-      {/* container */}
-      <rect x="16" y="50" width="138" height="86" rx="6" fill="#e11d74" />
-      <rect x="16" y="50" width="138" height="12" rx="4" fill="#f472b6" />
-      {[30, 44, 58, 112, 126, 140].map((x) => (
-        <path key={x} d={`M${x} 66v62`} stroke="#be185d" strokeWidth="4" strokeLinecap="round" />
-      ))}
-      <rect x="66" y="76" width="38" height="36" rx="4" fill="#fff" />
-      <text x="85" y="91" textAnchor="middle" fontSize="8" fontWeight="700" fill="#500724" fontFamily="var(--font-mono)">GIVEUP</text>
-      <text x="85" y="104" textAnchor="middle" fontSize="7" fontWeight="700" fill="#be185d" fontFamily="var(--font-mono)">SHIPPED</text>
-      {/* little "deployed" ticks popping off it */}
-      <g className="cc-pop" style={{ ['--d' as string]: '0.3s' }}>
-        <circle cx="160" cy="44" r="9" fill="#fde047" />
-        <path d="M155.5 44l3 3 6-6" fill="none" stroke="#500724" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <svg viewBox="0 0 150 190" className="relative h-auto w-[46cqw] overflow-visible" aria-hidden="true">
+      <circle cx="75" cy="5" r="4" fill="none" stroke="#5eead4" strokeWidth="2.5" />
+      <path d="M75 9v13" stroke="#5eead4" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="27" y="22" width="96" height="160" rx="16" fill="#0b2b29" stroke="#5eead4" strokeWidth="3" />
+      <rect x="35" y="32" width="80" height="140" rx="10" fill="#effffb" />
+      <rect x="62" y="37" width="26" height="5" rx="2.5" fill="#0b2b29" />
+      {/* wireframe */}
+      <rect x="43" y="50" width="64" height="38" rx="6" fill="#99f6e4" />
+      <path d="M50 80l14-14 10 10 8-7 18 11" fill="none" stroke="#0f766e" strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round" />
+      <rect x="43" y="96" width="44" height="6" rx="3" fill="#0f766e" opacity="0.7" />
+      <rect x="43" y="108" width="60" height="5" rx="2.5" fill="#0f766e" opacity="0.3" />
+      <rect x="43" y="118" width="52" height="5" rx="2.5" fill="#0f766e" opacity="0.3" />
+      <rect className="cc-press" x="43" y="140" width="64" height="20" rx="10" fill="#0f766e" />
+      {/* cursor */}
+      <g className="cc-cursor">
+        <path d="M98 120l0 24 6-6 5 11 5-2-5-11 8 0Z" fill="#fff" stroke="#021a19" strokeWidth="2.2" strokeLinejoin="round" />
       </g>
-      <rect className="cc-pop" x="2" y="30" width="14" height="14" rx="3" fill="#fff" style={{ ['--d' as string]: '1.1s' }} />
-      <path className="cc-pop" d="M152 150l8 -14 8 14Z" fill="#ffb3cf" style={{ ['--d' as string]: '1.9s' }} />
+      <g className="cc-pop" style={{ ['--d' as string]: '0.9s' }}>
+        <circle cx="128" cy="40" r="11" fill="#c4ff5a" />
+        <path d="M122.5 40l4 4 7-7.5" fill="none" stroke="#021a19" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </svg>
   </span>
 )
 
-/** Cloud engineer — a cloud with a live upload arrow */
-const CLOUD = (
+/** App developer — a puzzle on a hook: the last piece flies in sideways and clicks into place */
+const PUZZLE = (
   <span className="relative block">
-  {[18, 38, 62, 82].map((l, k) => (
-    <span key={l} aria-hidden="true" className="cc-bit absolute top-[62%] font-mono text-[3cqw] font-bold text-[#ccfbf1]" style={{ left: `${l}%`, ['--d' as string]: `${k * 0.6}s` }}>
-      {k % 2 ? '1' : '0'}
-    </span>
-  ))}
-  <svg viewBox="0 0 160 112" className="relative w-[58cqw] h-auto overflow-visible" aria-hidden="true">
-    <defs>
-      <linearGradient id="cl-g" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" stopColor="#ffffff" />
-        <stop offset="1" stopColor="#a5f3fc" />
-      </linearGradient>
-    </defs>
-    <circle cx="80" cy="5" r="4" fill="none" stroke="#2dd4bf" strokeWidth="2.5" />
-    <path d="M80 9v10" stroke="#2dd4bf" strokeWidth="2" />
-    <path
-      d="M42 100a30 30 0 0 1-3-60 36 36 0 0 1 68-8 30 30 0 0 1 16 68Z"
-      fill="url(#cl-g)"
-      stroke="#5eead4"
-      strokeWidth="2"
-    />
-    <g className="cl-arrow">
-      <path d="M80 82V54" stroke="#0f766e" strokeWidth="7" strokeLinecap="round" />
-      <path d="M67 66l13-13 13 13" stroke="#0f766e" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-    </g>
-  </svg>
+    <svg viewBox="0 0 170 170" className="relative h-auto w-[54cqw] overflow-visible" aria-hidden="true">
+      <circle cx="85" cy="5" r="4" fill="none" stroke="#fde047" strokeWidth="2.5" />
+      <path d="M85 9v13M85 22L40 40M85 22l45 18" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" />
+      <rect x="22" y="40" width="126" height="118" rx="12" fill="#500724" />
+      {/* three placed pieces */}
+      <path d="M30 48h52v18a9 9 0 1 1 0 18v18H30Z" fill="#ff5c97" />
+      <path d="M88 48h52v54h-18a9 9 0 1 0-18 0H88V84a9 9 0 1 1 0-18Z" fill="#f9a8d4" />
+      <path d="M30 108h21a9 9 0 1 1 18 0h13v42H30Z" fill="#fde047" />
+      {/* the last piece, snapping in */}
+      <g className="cc-snap">
+        <path d="M88 108h16a9 9 0 1 1 18 0h18v42H88Z" fill="#ffffff" />
+        <path d="M104 128l7 7 13-14" fill="none" stroke="#be185d" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <g className="cc-pop" style={{ ['--d' as string]: '1.4s' }}>
+        <circle cx="156" cy="36" r="9" fill="#fde047" />
+        <text x="156" y="40" textAnchor="middle" fontSize="11" fontWeight="800" fill="#500724" fontFamily="var(--font-mono)">!</text>
+      </g>
+    </svg>
   </span>
 )
 
@@ -131,12 +126,12 @@ const CREW: Member[] = [
   {
     no: '01',
     name: 'Bharath A',
-    title: 'The Builder',
+    title: 'The Architect',
     badge: 'Founder',
-    does: 'Turns your idea into a working product — architecture, full-stack, launch.',
-    hire: ['MVPs shipped in weeks', 'Web & mobile apps', '3D & interactive sites', 'Tech architecture'],
-    stack: ['React', 'Node', 'Three.js', 'TypeScript'],
-    power: 'Idea on Monday, demo by Friday.',
+    does: 'Plans how the whole system fits together, then builds it — architecture, AI automation, web and mobile.',
+    hire: ['System design & architecture', 'AI agents & automation', 'Web & mobile apps', 'End-to-end product builds'],
+    stack: ['System design', 'Python', 'React', 'n8n'],
+    power: 'Sees the whole system before line one.',
     bg: 'linear-gradient(160deg, #1e0b4b 0%, #4c1d95 55%, #7c3aed 100%)',
     glow: '#a78bfa',
     accent: '#c4ff5a',
@@ -146,35 +141,35 @@ const CREW: Member[] = [
   },
   {
     no: '02',
-    name: 'Sharathi M',
-    title: 'The Shipper',
-    badge: 'Full-stack',
-    does: 'Builds the app, containerises it and puts it on the internet — herself.',
-    hire: ['React & Flask web apps', 'Real-time features', 'AWS deploys with Docker', 'PWAs that install like apps'],
-    stack: ['React', 'Flask', 'AWS', 'Docker'],
-    power: 'Deploys it before you finish asking.',
-    bg: 'linear-gradient(160deg, #500724 0%, #be185d 55%, #ff5c97 100%)',
-    glow: '#ff8fb8',
-    accent: '#fde047',
-    accentInk: '#500724',
-    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em' },
-    object: CRATE,
-  },
-  {
-    no: '03',
     name: 'Shyam V',
-    title: 'The Cloud Wizard',
-    badge: 'Design & Cloud',
-    does: 'Designs the screens, then keeps them fast and online — UI/UX, cloud, DevOps.',
-    hire: ['UI/UX for apps & SaaS', 'Design systems & prototypes', 'Cloud setup on AWS', 'CI/CD & DevOps'],
-    stack: ['Figma', 'AWS', 'Docker', 'Terraform'],
-    power: 'Pixel-perfect by day, zero-downtime by night.',
+    title: 'The Experience Maker',
+    badge: 'Co-Founder',
+    does: 'Shapes how your product looks, feels and flows — UI design, UX, prototypes and testing with real users.',
+    hire: ['UI design for apps & sites', 'UX flows that feel obvious', 'Clickable prototypes', 'Usability testing'],
+    stack: ['Figma', 'Prototyping', 'Design systems', 'User testing'],
+    power: 'If users have to think, he redesigns it.',
     bg: 'linear-gradient(160deg, #021a19 0%, #0f766e 55%, #2dd4bf 100%)',
     glow: '#5eead4',
     accent: '#5eead4',
     accentInk: '#021a19',
     font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 700, letterSpacing: '-0.05em' },
-    object: CLOUD,
+    object: PROTO,
+  },
+  {
+    no: '03',
+    name: 'Sharathi M',
+    title: 'The Problem Solver',
+    badge: 'App Developer',
+    does: 'Builds software, websites and mobile apps — and finds the fix nobody else thought of.',
+    hire: ['Custom software', 'Websites & web apps', 'Mobile apps', 'Tricky problems, solved differently'],
+    stack: ['React', 'Node.js', 'Flask', 'Python'],
+    power: 'Thinks sideways, ships straight.',
+    bg: 'linear-gradient(160deg, #500724 0%, #be185d 55%, #ff5c97 100%)',
+    glow: '#ff8fb8',
+    accent: '#fde047',
+    accentInk: '#500724',
+    font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em' },
+    object: PUZZLE,
   },
 ]
 
@@ -416,7 +411,7 @@ function CrewCard({ m, flipped, onFlip }: { m: Member; flipped: boolean; onFlip:
                     {m.hire.map((h) => (
                       <span key={h} className="flex items-center gap-[2.4cqw] pr-[2.4cqw] opacity-80">
                         {h}
-                        <span style={{ color: m.accent }}>✦</span>
+                        <span aria-hidden="true" className="inline-block size-[0.45em] rounded-full" style={{ background: m.accent }} />
                       </span>
                     ))}
                   </span>

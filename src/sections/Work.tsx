@@ -279,7 +279,7 @@ export function Work() {
                   {pad(i + 1)}
                 </span>
                 <span className="pointer-events-none absolute top-[14%] right-[5%]" style={{ color: sk.accent }}>
-                  <Sparkle className="spin-slow size-8 md:size-12" />
+                  <Sparkle className="zap size-8 md:size-12" />
                 </span>
 
                 <div className="relative grid h-[calc(100%-2.5rem)] content-center gap-5 p-5 md:grid-cols-[1.15fr_1fr] md:gap-12 md:p-12">
@@ -439,8 +439,8 @@ function OutroSlot({ live }: { live: boolean }) {
   return (
     <div className="relative h-full">
       {/* crossing caution tapes */}
-      <Tape text="Your idea ✦ goes here" className="top-[2.5%] -rotate-[3deg] bg-[#0b0b10] text-[#c4ff5a]" />
-      <Tape text="Drop 06 ✦ now casting" reverse className="bottom-[2.5%] rotate-[2.5deg] bg-white text-[#0b0b10]" />
+      <Tape text="Your idea • goes here" className="top-[2.5%] -rotate-[3deg] bg-[#0b0b10] text-[#c4ff5a]" />
+      <Tape text="Drop 06 • now casting" reverse className="bottom-[2.5%] rotate-[2.5deg] bg-white text-[#0b0b10]" />
 
       <div className="relative grid h-full content-center gap-6 px-6 py-16 md:grid-cols-[1.1fr_1fr] md:items-center md:gap-10 md:px-12 md:py-20">
         {/* left: the pitch */}

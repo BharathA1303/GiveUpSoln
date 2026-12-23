@@ -63,8 +63,6 @@
 @keyframes wd-sweep { from { transform: translateX(-100%); } to { transform: translateX(260%); } }
 .wd-sweep::after { content: ''; position: absolute; inset: 0; width: 40%; background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.55), transparent); animation: wd-sweep 3.2s ease-in-out infinite; }
 
-@keyframes wd-cue { 0%, 100% { transform: translateY(0); opacity: 1; } 60% { transform: translateY(0.9em); opacity: 0; } }
-.wd-cue { animation: wd-cue 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 
 /* chat-wallpaper doodle dots behind the FAQ */
 .wd-wall { background-image: radial-gradient(rgb(11 11 16 / 0.09) 1.2px, transparent 1.4px); background-size: 22px 22px; }
@@ -210,7 +208,7 @@
   .wk-beam, .wk-right, .wk-tab, .wk-feed, .wk-ring, .wk-swing-l, .wk-swing-r, .wk-match, .wk-dots, .wk-plain, .wk-flash, .wk-shackle, .wk-pulse, .wk-chat { animation: none; }
   .wk-plain { opacity: 0; }
   .wk-match, .wk-chat { opacity: 1; }
-  .wd-drop, .wd-meridian, .wd-sweep::after, .wd-cue { animation: none; }
+  .wd-drop, .wd-meridian, .wd-sweep::after { animation: none; }
   .sp-marquee, .sp-bob, .sp-blk, .sp-draw, .sp-bar, .sp-spin, .sp-ping { animation: none; }
   .sp-blk { background-color: var(--c); }
 }

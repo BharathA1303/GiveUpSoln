@@ -7,8 +7,16 @@ import { ZIP_HOLD_VH, ZIP_PULL_VH, ZIP_SPREAD_VH, ZIP_VH } from '../lib/zip'
 
 const LIME = '#c4ff5a'
 
+/** Laundry-tag style promises — the icons are drawn like real care symbols. */
+const CARE = [
+  { t: 'Wash weekly.', d: 'A fresh build every week.', icon: <><path d="M3 7l2 12h14l2-12" /><path d="M3 7c2 1.6 4 1.6 6 0s4-1.6 6 0 4 1.6 6 0" /></> },
+  { t: 'Iron out bugs.', d: 'Tested before it goes live.', icon: <><path d="M4 18h16c0-5-3-9-9-9H8" /><path d="M8 9V6h7" /><path d="M9 14h.01M12 14h.01M15 14h.01" /></> },
+  { t: 'Do not abandon.', d: 'We stay after launch.', icon: <><circle cx="12" cy="12" r="8" /><path d="M5.5 5.5l13 13M18.5 5.5l-13 13" /></> },
+  { t: 'One crew.', d: 'Design, code and cloud.', icon: <><rect x="4" y="4" width="16" height="16" rx="2" /><circle cx="12" cy="12" r="4.5" /></> },
+]
+
 /**
- * "Never give up." — the manifesto as a zipped-up jacket.
+ * "Dream it. We ship it." — the promise as a zipped-up jacket with a care label sewn on.
  * Scroll pulls the zipper down the middle: a V-shaped wedge opens behind the
  * pull and shows the real Work section parked underneath, a counter reads the
  * pull 000 → 100%, then the flaps fling wide and the cover is gone.
@@ -144,19 +152,19 @@ export function Beyond() {
           </svg>
         </div>
 
-        {/* left flap: the motto */}
-        <div data-left className="absolute top-[15%] right-[6%] left-[6%] md:top-1/2 md:right-auto md:left-[6%] md:max-w-[40%] md:-translate-y-1/2">
+        {/* left flap: the promise + a care label sewn onto the jacket */}
+        <div data-left className="absolute top-[13%] right-[6%] left-[6%] md:top-1/2 md:right-auto md:left-[6%] md:max-w-[42%] md:-translate-y-1/2">
           <p data-fade className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase md:text-[11px]">
-            (01) Manifesto · it&apos;s in the name
+            (01) The GiveUp promise
           </p>
           <h2 id="beyond-title" className="relative mt-3 md:mt-5">
-            <span className="sr-only">Never give up.</span>
+            <span className="sr-only">Dream it. We ship it.</span>
             <span
               aria-hidden="true"
-              className="block overflow-hidden font-['Anton'] text-[clamp(5.2rem,25vw,8rem)] leading-[0.86] uppercase md:text-[clamp(6rem,12.5vw,15rem)]"
+              className="block overflow-hidden font-['Anton'] text-[clamp(3.8rem,17vw,6rem)] leading-[0.88] uppercase md:text-[clamp(4.6rem,8.4vw,10.5rem)]"
             >
-              {'Never'.split('').map((c, i) => (
-                <span key={i} data-char className="inline-block">
+              {'Dream it.'.split('').map((c, i) => (
+                <span key={i} data-char className="inline-block whitespace-pre">
                   {c}
                 </span>
               ))}
@@ -164,10 +172,10 @@ export function Beyond() {
             <span
               aria-hidden="true"
               data-script
-              className="relative ml-[6%] block w-max font-['Instrument_Serif'] text-[clamp(4rem,19vw,6.4rem)] leading-[0.9] italic md:-mt-[0.12em] md:text-[clamp(4.6rem,9.5vw,11.5rem)]"
+              className="relative ml-[8%] block w-max font-['Instrument_Serif'] text-[clamp(3.2rem,14vw,5rem)] leading-[0.9] italic md:-mt-[0.08em] md:text-[clamp(3.8rem,7vw,8.6rem)]"
               style={{ color: LIME }}
             >
-              give up.
+              we ship it.
               <svg viewBox="0 0 200 24" fill="none" className="absolute right-[2%] -bottom-[0.06em] h-[0.16em] w-[86%] overflow-visible">
                 <path
                   data-scribble
@@ -183,10 +191,32 @@ export function Beyond() {
               </svg>
             </span>
           </h2>
-          <p data-fade className="mt-6 max-w-[38ch] text-[13px] leading-[1.6] text-white/65 md:mt-8 md:text-[15px]">
-            <span className="text-white">The name&apos;s a promise, not a mood.</span> Stalled sprint, spaghetti code, launch stuck in limbo — we zip in,
-            design, engineer and ship it. One crew, every layer.
-          </p>
+
+          {/* the care label */}
+          <div data-fade className="mt-7 w-[min(100%,360px)] md:mt-10">
+            <div className="relative -rotate-[2.5deg] rounded-[6px] bg-[#f4efe4] px-4 pt-3.5 pb-3 text-[#150834] shadow-[0_18px_40px_-12px_rgb(0_0_0/0.6)] md:px-5 md:pt-4">
+              <span aria-hidden="true" className="absolute inset-[5px] rounded-[3px] border border-dashed border-[#150834]/30" />
+              <div className="relative flex items-baseline justify-between gap-3 border-b border-[#150834]/15 pb-2">
+                <span className="font-['Anton'] text-[18px] tracking-[0.04em] uppercase md:text-[20px]">GiveUp Solutions</span>
+                <span className="font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase opacity-60">Made in Chennai</span>
+              </div>
+              <ul className="relative mt-2.5 grid gap-2 text-[12.5px] leading-snug md:text-[13.5px]">
+                {CARE.map((c) => (
+                  <li key={c.t} className="flex items-center gap-3">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="size-5 shrink-0">
+                      {c.icon}
+                    </svg>
+                    <span>
+                      <b className="font-bold">{c.t}</b> <span className="opacity-65">{c.d}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="relative mt-2.5 border-t border-[#150834]/15 pt-2 font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase opacity-55">
+                100% in-house crew · ships worldwide
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* right flap: the pull counter */}

@@ -304,6 +304,9 @@ body {
 }
 @keyframes spin-z { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin-z 6s linear infinite; }
+/* the bolt mark: rests, then a quick electric jolt */
+@keyframes zap { 0%, 78%, 100% { transform: scale(1) rotate(0deg); } 82% { transform: scale(1.22) rotate(-12deg); } 86% { transform: scale(0.92) rotate(8deg); } 90% { transform: scale(1.1) rotate(-4deg); } }
+.zap { transform-origin: 50% 50%; animation: zap 2.6s ease-in-out infinite; }
 
 /* ---------- Hero capability chips ---------- */
 .hero-chip {
@@ -348,6 +351,14 @@ body {
 .rk-flame { transform-box: fill-box; transform-origin: 50% 0; animation: rk-flicker 0.18s ease-in-out infinite; }
 @keyframes cl-up { 0%, 100% { transform: translateY(2px); } 50% { transform: translateY(-4px); } }
 .cl-arrow { animation: cl-up 1.6s ease-in-out infinite; }
+/* Shyam's prototype: cursor glides to the button and taps it */
+.cc-cursor { animation: cc-cursor 3.2s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@keyframes cc-cursor { 0%, 15% { transform: translate(0, 0); } 45% { transform: translate(-24px, 22px); } 50% { transform: translate(-24px, 22px) scale(0.85); } 55%, 70% { transform: translate(-24px, 22px); } 100% { transform: translate(0, 0); } }
+.cc-press { transform-box: fill-box; transform-origin: center; animation: cc-press 3.2s ease-in-out infinite; }
+@keyframes cc-press { 0%, 47%, 56%, 100% { transform: scale(1); } 50% { transform: scale(0.92); } }
+/* Sharathi's puzzle: last piece slides in from the side and clicks home */
+.cc-snap { animation: cc-snap 3.6s cubic-bezier(0.3, 1.5, 0.5, 1) infinite; }
+@keyframes cc-snap { 0%, 8% { transform: translate(46px, -30px) rotate(18deg); opacity: 0; } 14% { opacity: 1; } 40%, 85% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(0, 0); opacity: 0; } }
 
 /* ---------- Team — "Meet the crew" holographic cards (transform/opacity only) ---------- */
 .cc-grad { background: linear-gradient(90deg, #a78bfa, #ff5c97 50%, #5eead4); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: 0.04em; }
@@ -413,9 +424,9 @@ body {
 @keyframes cc-tick { to { transform: translateX(-50%); } }
 .cc:not(.is-live) .cc-sweep, .cc:not(.is-live) .cc-float, .cc:not(.is-live) .cc-spin, .cc:not(.is-live) .rk-flame, .cc:not(.is-live) .cl-arrow,
 .cc:not(.is-live) .cc-blk, .cc:not(.is-live) .cc-flag, .cc:not(.is-live) .cc-ring, .cc:not(.is-live) .cc-stk, .cc:not(.is-live) .cc-draw,
-.cc:not(.is-live) .cc-pop, .cc:not(.is-live) .cc-bit, .cc:not(.is-live) .cc-tick { animation-play-state: paused; }
+.cc:not(.is-live) .cc-pop, .cc:not(.is-live) .cc-bit, .cc:not(.is-live) .cc-cursor, .cc:not(.is-live) .cc-press, .cc:not(.is-live) .cc-snap, .cc:not(.is-live) .cc-tick { animation-play-state: paused; }
 @media (hover: none) { .cc-holo, .cc-par { transition: none; } }
-@media (prefers-reduced-motion: reduce) { .cc-sweep, .cc-float, .cc-spin, .cc-blk, .cc-flag, .cc-ring, .cc-stk, .cc-draw, .cc-pop, .cc-bit, .cc-tick { animation: none; } .cc-draw { stroke-dashoffset: 0; } .cc-blk { opacity: 1; } .cc-slot, .cc-tilt, .cc-flip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-cursor, .cc-press, .cc-snap, .cc-sweep, .cc-float, .cc-spin, .cc-blk, .cc-flag, .cc-ring, .cc-stk, .cc-draw, .cc-pop, .cc-bit, .cc-tick { animation: none; } .cc-draw { stroke-dashoffset: 0; } .cc-blk { opacity: 1; } .cc-slot, .cc-tilt, .cc-flip { transition: none; } }
 
 /* ---------- Kitchen ticket (CTA) ---------- */
 .ticket {
@@ -604,6 +615,7 @@ body {
   .uptime-bar,
   .txt-grad,
   .spin-slow,
+  .zap,
   .print-line,
   .inf-draw,
   .star-breathe,

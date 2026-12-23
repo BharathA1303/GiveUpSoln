@@ -92,7 +92,7 @@ export const TEAM_PAGE: PageMeta = {
   label: "Who's behind",
   title: "Who's Behind GiveUp Solutions — Meet the Crew | Chennai",
   description:
-    'Meet the three people who build every GiveUp Solutions product: Bharath A (founder, full-stack developer), Sharathi M (full-stack developer, cloud deploys) and Shyam V (UI/UX design & cloud). No middlemen — you talk to the people who build it.',
+    'Meet the three people who build every GiveUp Solutions product: Bharath A (founder, system design & AI automation), Shyam V (co-founder, UI/UX design) and Sharathi M (applications developer). No middlemen — you talk to the people who build it.',
   ready: true,
 }
 

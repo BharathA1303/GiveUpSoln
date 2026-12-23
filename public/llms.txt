@@ -50,9 +50,9 @@ Full case studies: https://giveupsoln.netlify.app/work/
 
 Full profiles: https://giveupsoln.netlify.app/team/
 
-- Bharath A — Founder and full-stack developer ("The Builder"): product architecture, full-stack web apps, APIs, cloud and AI automation. Final-year Computer Science student; Trainee Developer at Vianmax Techno Ventures. Portfolio: https://devbharath.netlify.app/
-- Sharathi M — Full-stack developer and cloud deploys ("The Shipper"): React and Flask web apps, real-time features (Socket.IO), AWS deployments with Docker, Nginx and PM2. Computer Science at D.G. Vaishnav College; co-built Notes Dock; presents research on AI at conferences. Portfolio: https://sharathi.netlify.app/
-- Shyam V — UI/UX design and cloud ("The Cloud Wizard"): user flows, interfaces, prototypes and design systems; AWS setup, CI/CD and DevOps, scaling and monitoring.
+- Bharath A — Founder ("The Architect"): system design and software architecture, AI automation and AI agents, web and mobile apps; builds products end to end. Portfolio: https://devbharath.netlify.app/
+- Shyam V — Co-Founder ("The Experience Maker"): UI design, UX and user flows, clickable prototypes, design systems and usability testing.
+- Sharathi M — Applications developer ("The Problem Solver"): builds software, websites and mobile apps; creative and logical problem solving. Portfolio: https://sharathi.netlify.app/
 
 There are no account managers or middlemen: the people you talk to are the people who build it.
 

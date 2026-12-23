@@ -40,16 +40,17 @@ type Person = {
 
 export const CREW: Person[] = [
   {
-    slug: 'bharath', no: '01', page: '04', name: 'Bharath A', first: 'Bharath', title: 'The Builder', role: 'Founder · Full-stack developer',
-    tease: 'idea on Monday, demo by Friday',
-    deck: 'Final-year CS student, full-stack developer, and the reason your idea has a working demo by Friday.',
+    slug: 'bharath', no: '01', page: '04', name: 'Bharath A', first: 'Bharath', title: 'The Architect', role: 'Founder · System design & AI automation',
+    tease: 'draws the blueprint, then builds all of it',
+    deck: 'Founder and system architect. He plans how every piece fits — apps, APIs, cloud and AI automation — then builds it end to end.',
     bio: [
       'Bharath turns ideas into real products — from the clean interface you tap on to the backend that keeps it standing. He started GiveUp in Chennai while finishing his Computer Science degree, and builds by day as a Trainee Developer at Vianmax Techno Ventures: web apps, REST APIs and responsive UIs.',
       'His rule is simple: write clean code, solve the real problem, ship something that actually moves the needle for the business behind it.',
     ],
     quote: { t: 'Great software should feel effortless.', by: 'Bharath, on every product he ships' },
     file: [
-      ['Role', 'Founder · Full-stack'],
+      ['At GiveUp', 'Founder · System architect'],
+      ['Covers', 'System design, AI automation, web & mobile'],
       ['Based', 'Chennai, India'],
       ['Day job', 'Trainee Developer, Vianmax Techno Ventures'],
       ['Projects', '10+ web apps, websites & tools'],
@@ -72,16 +73,39 @@ export const CREW: Person[] = [
     font: { fontFamily: 'Anton, var(--font-sans)', textTransform: 'uppercase', letterSpacing: '0.01em' },
   },
   {
-    slug: 'sharathi', no: '02', page: '12', name: 'Sharathi M', first: 'Sharathi', title: 'The Shipper', role: 'Full-stack developer · Cloud deploys',
-    tease: 'builds it, then puts it on the internet herself',
-    deck: 'Full-stack developer who builds the app, containerises it and puts it on the internet — herself.',
+    slug: 'shyam', no: '02', page: '12', name: 'Shyam V', first: 'Shyam', title: 'The Experience Maker', role: 'Co-Founder · UI/UX design',
+    tease: 'makes it feel obvious to use',
+    deck: 'Co-founder who decides how your product looks, feels and flows — then tests it on real people until nobody gets lost.',
+    bio: [
+      'Shyam is the reason a GiveUp product feels easy the first time you open it. He maps the user flows, designs the screens, builds clickable prototypes and keeps everything consistent with a proper design system.',
+      'Then he hands the prototype to real users, watches where they hesitate, and fixes it before a single line of code is written. Fewer surprises at launch, fewer “where’s the button?” messages after it.',
+    ],
+    quote: { t: 'If someone has to think about where to tap, it’s not done yet.', by: 'Shyam, on every screen he designs' },
+    file: [
+      ['At GiveUp', 'Co-Founder · UI/UX'],
+      ['Based', 'Chennai, India'],
+      ['Designs', 'User flows, interfaces & design systems'],
+      ['Builds', 'Clickable prototypes'],
+      ['Tests', 'Usability testing with real users'],
+    ],
+    kit: ['Figma', 'UI design', 'UX research', 'User flows', 'Wireframes', 'Prototyping', 'Design systems', 'Usability testing'],
+    hire: ['UI design for apps & websites', 'UX flows that feel obvious', 'Clickable prototypes', 'Usability testing'],
+    links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/shyam-v-3b6232352/' }],
+    bg: '#06312e', ink: '#effffb', ac: '#5eead4', acInk: '#021a19',
+    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 700, letterSpacing: '-0.05em' },
+  },
+  {
+    slug: 'sharathi', no: '03', page: '20', name: 'Sharathi M', first: 'Sharathi', title: 'The Problem Solver', role: 'Applications developer',
+    tease: 'thinks sideways, ships straight',
+    deck: 'Applications developer who builds software, websites and mobile apps — and solves the tricky parts in ways nobody saw coming.',
     bio: [
       'Sharathi builds user-centric products right where modern web meets cloud infrastructure. She’s studying Computer Science at D.G. Vaishnav College, co-built NotesDock — 2,300+ views and 1,000+ downloads — and runs her own production deploys on AWS with Docker, Nginx and PM2.',
       'Before GiveUp she interned as a Full Stack Developer at Webbed, building GoPro: a platform where students browse and submit project ideas. Between deploys, she presents research on AI at international conferences.',
     ],
     quote: { t: 'From student platforms to real-time chat apps — deployed on the cloud.', by: 'Sharathi, on what she builds' },
     file: [
-      ['Role', 'Full-stack · Cloud'],
+      ['At GiveUp', 'Applications developer'],
+      ['Superpower', 'Creative + logical problem solving'],
       ['Studying', 'B.S. Computer Science, D.G. Vaishnav College'],
       ['Interned', 'Full Stack Developer, Webbed'],
       ['Shipped', '4 projects + GoPro'],
@@ -103,36 +127,15 @@ export const CREW: Person[] = [
     bg: '#6b0f33', ink: '#fff4f7', ac: '#fde047', acInk: '#4a0620',
     font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em' },
   },
-  {
-    slug: 'shyam', no: '03', page: '20', name: 'Shyam V', first: 'Shyam', title: 'The Cloud Wizard', role: 'UI/UX design · Cloud',
-    tease: 'designs it, then keeps it online',
-    deck: 'Designs the screens people love tapping — then keeps them fast, online and scaling in the cloud.',
-    bio: [
-      'Shyam works both ends of a product. Up front, he shapes the user flows, interfaces, prototypes and design systems that make an app feel obvious to use. Behind the scenes, he looks after everything that happens after “it works on my machine”: cloud setup, CI/CD pipelines and monitoring.',
-      'So the thing that looks great on day one still loads fast, stays up at 3 a.m. and scales when your users show up.',
-    ],
-    quote: { t: 'Fixes the 3 a.m. outage before you wake up.', by: 'the crew, about Shyam' },
-    file: [
-      ['Role', 'UI/UX design · Cloud'],
-      ['Based', 'Chennai, India'],
-      ['Designs', 'User flows, interfaces, prototypes & design systems'],
-      ['Runs', 'AWS, CI/CD, scaling & monitoring'],
-    ],
-    kit: ['Figma', 'UI/UX', 'Prototyping', 'Design systems', 'AWS', 'Docker', 'Terraform', 'CI/CD'],
-    hire: ['UI/UX for apps & SaaS', 'Design systems & prototypes', 'Cloud setup on AWS', 'CI/CD & DevOps'],
-    links: [{ label: 'LinkedIn', href: 'https://www.linkedin.com/in/shyam-v-3b6232352/' }],
-    bg: '#06312e', ink: '#effffb', ac: '#5eead4', acInk: '#021a19',
-    font: { fontFamily: '"Unbounded Variable", var(--font-sans)', fontWeight: 700, letterSpacing: '-0.05em' },
-  },
 ]
 
 const SUPER = [
-  { q: 'turn your idea into a demo by Friday', win: 0 },
-  { q: 'deploy it on AWS before lunch', win: 1 },
-  { q: 'fix the 3 a.m. outage before you wake up', win: 2 },
-  { q: 'have a certificate for that', win: 0 },
-  { q: 'present a research paper about it', win: 1 },
-  { q: 'redesign this card while you read it', win: 2 },
+  { q: 'draw the whole system on a napkin', win: 0 },
+  { q: 'spot the confusing button in two seconds', win: 1 },
+  { q: 'solve it a way nobody else tried', win: 2 },
+  { q: 'automate the boring part of your job', win: 0 },
+  { q: 'redesign this card while you read it', win: 1 },
+  { q: 'present a research paper about it', win: 2 },
 ]
 
 /* deterministic torn-paper edge */
@@ -207,9 +210,9 @@ const RANSOM: { ch: string; bg: string; fg: string; f: CSSProperties; r: number;
 
 /** where each name tag sits, and where its doodle note points from (phone / desktop) */
 const TAGS = [
-  { pos: 'left-[0%] top-[1%] w-[56%] lg:left-[1%] lg:top-[6%] lg:w-[31%]', r: -7, note: 'the boss (allegedly)', ns: 'left-[96%] top-[2%] lg:left-[98%] lg:-top-[4%]', row: '', svg: '' },
-  { pos: 'right-[0%] top-[33%] w-[56%] lg:right-auto lg:left-[35%] lg:top-[40%] lg:w-[31%]', r: 5, note: 'deploys at 2 a.m.', ns: 'right-[96%] top-[4%] lg:right-auto lg:left-[98%] lg:top-[30%]', row: 'flex-row-reverse lg:flex-row', svg: '-scale-x-100 lg:scale-x-100' },
-  { pos: 'left-[3%] top-[65%] w-[56%] lg:left-auto lg:right-[0%] lg:top-[2%] lg:w-[31%]', r: -3, note: 'designs it, then deploys it', ns: 'left-[96%] top-[6%] lg:left-auto lg:right-[99%] lg:top-[34%]', row: 'lg:flex-row-reverse', svg: 'lg:-scale-x-100' },
+  { pos: 'left-[0%] top-[1%] w-[56%] lg:left-[1%] lg:top-[6%] lg:w-[31%]', r: -7, note: 'draws the blueprint', ns: 'left-[96%] top-[2%] lg:left-[98%] lg:-top-[4%]', row: '', svg: '' },
+  { pos: 'right-[0%] top-[33%] w-[56%] lg:right-auto lg:left-[35%] lg:top-[40%] lg:w-[31%]', r: 5, note: 'co-boss, pixel police', ns: 'right-[96%] top-[4%] lg:right-auto lg:left-[98%] lg:top-[30%]', row: 'flex-row-reverse lg:flex-row', svg: '-scale-x-100 lg:scale-x-100' },
+  { pos: 'left-[3%] top-[65%] w-[56%] lg:left-auto lg:right-[0%] lg:top-[2%] lg:w-[31%]', r: -3, note: 'solves it sideways', ns: 'left-[96%] top-[6%] lg:left-auto lg:right-[99%] lg:top-[34%]', row: 'lg:flex-row-reverse', svg: 'lg:-scale-x-100' },
 ]
 
 /** "HELLO my name is" sticker, slapped onto the cover */

@@ -76,7 +76,7 @@ const STICKERS = [
 const ICONS = [
   <path key="w" d="M3 5.5h18v13H3zM3 9h18M6 7.2h.01M8.5 7.2h.01" />,
   <path key="m" d="M7 2.5h10v19H7zM10.5 18.5h3" />,
-  <path key="a" d="M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z" />,
+  <path key="a" d="M5 8.5h14v11H5zM12 4.5v4M12 4.5h.01M9.2 13.2h.01M14.8 13.2h.01M9.5 16.5h5M2.5 12.5v3M21.5 12.5v3" />,
   <path key="g" d="M3 17l6-6 4 4 8-8M15 7h6v6" />,
   <path key="d" d="M4 20l4-1L19 8l-3-3L5 16zM14 7l3 3" />,
   <path key="c" d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.1 9.2 4.4 4.4 0 0 0 7 18z" />,
@@ -489,7 +489,6 @@ export function WhatWeDo({ footer }: { footer: ReactNode }) {
         tl.fromTo(el, { scale: 2.8, autoAlpha: 0, rotate: i % 2 ? 40 : -40 }, { scale: 1, autoAlpha: 1, rotate: 0, duration: 0.5, ease: 'back.out(2.6)' }, at)
         if (!reduce) tl.fromTo(shake, { x: i % 2 ? 6 : -6, y: 3 }, { x: 0, y: 0, duration: 0.45, ease: 'elastic.out(1, 0.3)' }, at + 0.22)
       })
-      tl.from(q('[data-hero-foot] > *'), { y: 30, autoAlpha: 0, duration: 1, stagger: 0.1 }, 2.6)
 
       /* stickers drift with the pointer at different depths; HALF re-decodes on hover */
       if (hover && !reduce) {
@@ -652,7 +651,7 @@ export function WhatWeDo({ footer }: { footer: ReactNode }) {
           .to(q('[data-la]'), { x: () => -W() * 0.6, rotate: -12, ease: 'power2.in' }, 0)
           .to(q('[data-lb]'), { x: () => W() * 0.6, rotate: 12, ease: 'power2.in' }, 0)
           .to(q('[data-lc-out]'), { scale: 2.6, autoAlpha: 0, ease: 'power2.in' }, 0)
-          .to(q('[data-eye-out], [data-hero-foot]'), { autoAlpha: 0, y: -40, ease: 'power1.in', duration: 0.5 }, 0)
+          .to(q('[data-eye-out]'), { autoAlpha: 0, y: -40, ease: 'power1.in', duration: 0.5 }, 0)
           .to(q('[data-stk]'), {
             x: (_i: number, el: HTMLElement) => { const r = el.getBoundingClientRect(); return (r.left + r.width / 2 - W() / 2) * 1.4 },
             y: (_i: number, el: HTMLElement) => { const r = el.getBoundingClientRect(); return (r.top + r.height / 2 - window.innerHeight / 2) * 1.4 },
@@ -842,18 +841,6 @@ export function WhatWeDo({ footer }: { footer: ReactNode }) {
                 </span>
               </h1>
             </div>
-          </div>
-
-          <div data-hero-foot className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-6 px-[5%] pb-6 md:pb-9">
-            <p data-hero className="max-w-[330px] text-[13.5px] leading-relaxed text-white/65 md:text-[15px]">
-              Six crews in one: web, mobile, AI, growth, design and cloud. One team from first sketch to scale.
-            </p>
-            <p data-hero className="flex shrink-0 items-center gap-3 font-mono text-[11px] tracking-[0.2em] text-white/60 uppercase">
-              <span className="hidden sm:inline">Scroll to meet them</span>
-              <span className="grid h-10 w-6 justify-center overflow-hidden rounded-full border border-white/30 pt-2">
-                <span className="wd-cue block h-2 w-1 rounded-full bg-[#c4ff5a]" />
-              </span>
-            </p>
           </div>
 
           <div data-burst aria-hidden="true" className="pointer-events-none absolute top-1/2 left-1/2 z-20 -mt-[10vmax] -ml-[10vmax] size-[20vmax] rounded-full" style={{ background: CREW[0].bg, transform: 'scale(0)' }} />
