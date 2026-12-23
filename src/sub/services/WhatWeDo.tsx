@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { setNavTheme, type NavTheme } from '../../lib/navTheme'
 import { scroller } from '../../lib/useSmoothScroll'
+import { Mark } from '../../components/Mark'
 import { Sparkle } from '../../components/Sparkle'
 import { Arrow, Chars, Eyebrow, Line } from '../kit'
 import { SERVICES } from '../pages'
@@ -382,7 +383,7 @@ function ChatFaq() {
 
       <div data-rv className="min-w-0 overflow-hidden rounded-[30px] border-2 border-ink bg-white shadow-[8px_8px_0_#0b0b10]">
         <div className="flex items-center gap-3 border-b-2 border-ink bg-[#c4ff5a] px-5 py-3.5 md:px-7">
-          <span className="grid size-10 place-items-center rounded-full border-2 border-ink bg-white"><img src="/icon-192.png" alt="" width={26} height={26} className="size-6 rounded-full" /></span>
+          <span className="grid size-10 place-items-center rounded-full border-2 border-ink bg-white text-ink"><Mark tone="dark" className="h-[19px]" /></span>
           <span className="leading-tight">
             <span className="block text-[15px] font-bold">GiveUp crew</span>
             <span className="flex items-center gap-1.5 font-mono text-[10.5px] tracking-[0.12em] text-ink/60 uppercase">
@@ -423,7 +424,7 @@ function ChatFaq() {
                 <div id={`ans-${f.i}`} className="sp-acc" data-open={isOpen} role="region">
                   <div>
                     <div className="flex items-end gap-2.5 pt-2 pr-2 pb-2">
-                      <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink bg-white"><img src="/icon-192.png" alt="" width={22} height={22} className="size-5 rounded-full" /></span>
+                      <span className="grid size-9 shrink-0 place-items-center rounded-full border-2 border-ink bg-white text-ink"><Mark tone="dark" className="h-[17px]" /></span>
                       <div className="relative max-w-[90%] md:max-w-[80%]">
                         <span data-typing aria-hidden="true" className="invisible absolute bottom-0 left-0 flex gap-1.5 rounded-[18px] rounded-bl-[6px] border-2 border-ink bg-white px-4 py-3.5">
                           {[0, 1, 2].map((d) => <span key={d} className="sp-bob size-2 rounded-full bg-ink" style={{ ['--t' as string]: '0.8s', ['--d' as string]: `${d * 0.13}s` } as CSSProperties} />)}
@@ -892,7 +893,7 @@ export function WhatWeDo({ footer }: { footer: ReactNode }) {
         </section>
 
         {/* ============================== FAQ */}
-        <section data-theme="light" className="wd-wall relative overflow-hidden bg-frame px-[5%] py-24 md:py-32">
+        <section data-theme="light" className="wd-wall relative overflow-clip bg-frame px-[5%] py-24 md:py-32">
           <div className="mx-auto max-w-[1400px]">
             <ChatFaq />
           </div>

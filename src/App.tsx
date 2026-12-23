@@ -3,7 +3,7 @@ import { Navbar, scrollToHash } from './components/Navbar'
 import { HeroShowcase } from './sections/HeroShowcase'
 import { Beyond } from './sections/Beyond'
 import { Work } from './sections/Work'
-import { Cta } from './sections/Cta'
+import { Clothesline } from './sections/Clothesline'
 import { Team } from './sections/Team'
 import { Footer } from './sections/Footer'
 import { useSmoothScroll } from './lib/useSmoothScroll'
@@ -29,7 +29,7 @@ export default function App() {
         <HeroShowcase />
         <Beyond />
         <Work />
-        <Cta />
+        <Clothesline />
         <Team />
       </main>
       <Footer />

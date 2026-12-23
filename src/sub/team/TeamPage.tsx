@@ -99,10 +99,10 @@ export const CREW: Person[] = [
     tease: 'thinks sideways, ships straight',
     deck: 'Applications developer who builds software, websites and mobile apps — and solves the tricky parts in ways nobody saw coming.',
     bio: [
-      'Sharathi builds user-centric products right where modern web meets cloud infrastructure. She’s studying Computer Science at D.G. Vaishnav College, co-built NotesDock — 2,300+ views and 1,000+ downloads — and runs her own production deploys on AWS with Docker, Nginx and PM2.',
-      'Before GiveUp she interned as a Full Stack Developer at Webbed, building GoPro: a platform where students browse and submit project ideas. Between deploys, she presents research on AI at international conferences.',
+      'Sharathi builds user-centric products right where modern web meets cloud infrastructure. He’s studying Computer Science at D.G. Vaishnav College, co-built NotesDock — 2,300+ views and 1,000+ downloads — and runs his own production deploys on AWS with Docker, Nginx and PM2.',
+      'Before GiveUp he interned as a Full Stack Developer at Webbed, building GoPro: a platform where students browse and submit project ideas. Between deploys, he presents research on AI at international conferences.',
     ],
-    quote: { t: 'From student platforms to real-time chat apps — deployed on the cloud.', by: 'Sharathi, on what she builds' },
+    quote: { t: 'From student platforms to real-time chat apps — deployed on the cloud.', by: 'Sharathi, on what he builds' },
     file: [
       ['At GiveUp', 'Applications developer'],
       ['Superpower', 'Creative + logical problem solving'],

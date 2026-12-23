@@ -156,8 +156,7 @@ export function Navbar() {
           </a>
         ))}
         <a
-          href="#lets-cook"
-          onClick={go}
+          href="/lets-cook/"
           className="nav-cta ml-1 hidden rounded-full px-4 py-2 transition-transform duration-300 hover:scale-[1.03] sm:block md:px-5"
         >
           Let&apos;s Cook
@@ -197,8 +196,8 @@ export function Navbar() {
 
         {/* the one CTA */}
         <a
-          href="#lets-cook"
-          onClick={pick}
+          href="/lets-cook/"
+          onClick={() => setOpen(false)}
           tabIndex={open ? 0 : -1}
           className="nav-sheet-item nav-sheet-cta mt-1.5 flex items-center justify-between rounded-2xl px-4 py-4 text-white"
           style={{ transitionDelay: open ? '0.22s' : '0s' }}

@@ -190,18 +190,44 @@
 .ck-bob { animation: ck-bob 2.2s ease-in-out infinite; }
 @keyframes ck-flame { 0%, 100% { transform: scaleY(0.55) scaleX(0.9); } 50% { transform: scaleY(0.75) scaleX(1); } }
 .ck-flame { animation: ck-flame 0.9s ease-in-out infinite; opacity: 0.55; transition: opacity 0.6s; }
-.ck-on .ck-flame { animation-duration: 0.45s; opacity: 1; }
+.ck-on .ck-flame, .ck-stove[data-heat='2'] .ck-flame, .ck-stove[data-heat='3'] .ck-flame { animation-duration: 0.45s; }
 @keyframes ck-on-flame { 0%, 100% { transform: scaleY(0.85) scaleX(0.95); } 50% { transform: scaleY(1.15) scaleX(1.05); } }
-.ck-on .ck-flame { animation-name: ck-on-flame; }
+.ck-on .ck-flame, .ck-stove[data-heat='2'] .ck-flame, .ck-stove[data-heat='3'] .ck-flame { animation-name: ck-on-flame; }
 @keyframes ck-pop { 0% { transform: scale(0) rotate(-30deg); } 70% { transform: scale(1.15) rotate(6deg); } 100% { transform: scale(1) rotate(0); } }
 .ck-pop { animation: ck-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 @keyframes ck-spin { to { transform: rotate(360deg); } }
 .ck-spin { animation: ck-spin 0.7s linear infinite; }
+/* kitchen pass: lid rattles harder as the heat goes up */
+.ck-lid { transform-origin: 50% 100%; rotate: -6deg; transition: translate 0.6s var(--ease-out-expo), rotate 0.6s var(--ease-out-expo); }
+.ck-stove[data-heat='0'] .ck-lid { translate: 0 6px; rotate: 0deg; }
+@keyframes ck-rattle { 0%, 100% { transform: translateY(0) rotate(0); } 25% { transform: translateY(-5px) rotate(-4deg); } 60% { transform: translateY(-1px) rotate(3deg); } }
+.ck-stove[data-heat='1'] .ck-lid { animation: ck-rattle 1.6s ease-in-out infinite; }
+.ck-stove[data-heat='2'] .ck-lid { animation: ck-rattle 0.7s ease-in-out infinite; }
+.ck-stove[data-heat='3'] .ck-lid { animation: ck-rattle 0.32s ease-in-out infinite; }
+/* wooden spoon: still when cold, stirs faster as it heats */
+.ck-stir { transform-box: view-box; transform-origin: 228px 44px; rotate: -8deg; }
+@keyframes ck-stir { 0%, 100% { transform: rotate(-14deg) translateX(-14px); } 50% { transform: rotate(12deg) translateX(14px); } }
+.ck-stove[data-heat='1'] .ck-stir { animation: ck-stir 2.6s ease-in-out infinite; }
+.ck-stove[data-heat='2'] .ck-stir { animation: ck-stir 1.6s ease-in-out infinite; }
+.ck-stove[data-heat='3'] .ck-stir { animation: ck-stir 1s ease-in-out infinite; }
+@keyframes ck-bubble { 0% { transform: scale(0); opacity: 0; } 40% { opacity: 1; } 100% { transform: scale(1.4) translateY(-4px); opacity: 0; } }
+.ck-bubble { transform-box: fill-box; transform-origin: center; opacity: 0; }
+.ck-stove[data-heat='2'] .ck-bubble { animation: ck-bubble 1.4s ease-out infinite; }
+.ck-stove[data-heat='3'] .ck-bubble { animation: ck-bubble 0.8s ease-out infinite; }
+@keyframes ck-print { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.ck-print { animation: ck-print 0.45s var(--ease-out-expo) both; }
+@keyframes ck-stamp { 0% { transform: translateX(-50%) scale(2.4) rotate(-4deg); opacity: 0; } 60% { transform: translateX(-50%) scale(0.92) rotate(-13deg); opacity: 1; } 100% { transform: translateX(-50%) scale(1) rotate(-12deg); opacity: 0.9; } }
+.ck-stamp { animation: ck-stamp 0.55s cubic-bezier(0.3, 1.4, 0.5, 1) 0.2s both; }
+@keyframes ck-swing { 0%, 100% { transform: rotate(-1.4deg); } 50% { transform: rotate(1deg); } }
+.ck-swing { animation: ck-swing 5s ease-in-out infinite; }
+@keyframes ck-live { 50% { opacity: 0.25; } }
+.ck-live { animation: ck-live 1.2s steps(2, jump-none) infinite; }
 .ck-choice:focus-visible, .ck-input:focus-visible { outline: 3px solid #ff5a36; outline-offset: 3px; }
 .ck-faq summary::-webkit-details-marker { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ck-steam, .ck-bob, .ck-flame, .ck-pop { animation: none; }
+  .ck-steam, .ck-bob, .ck-flame, .ck-pop, .ck-lid, .ck-stir, .ck-bubble, .ck-print, .ck-stamp, .ck-swing, .ck-live { animation: none !important; }
+  .ck-stamp { transform: translateX(-50%) rotate(-12deg); }
   .tm-wobble, .tm-seal { animation: none; }
   .tm-mark { transition: none; }
   .wk-live .wk-holo::before, .wk-flapping .wk-tile, .wk-blink, .wk-flight:hover .wk-plane { animation: none; }

@@ -1,3 +1,4 @@
+import { Mark } from '../components/Mark'
 import { useEffect, useRef, useState } from 'react'
 import { gsap, useGSAP } from '../lib/gsap'
 
@@ -43,8 +44,8 @@ export function SubNav({ active, here = 'Menu' }: { active?: string; here?: stri
         aria-label="Primary"
         className="nav-pill pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5 text-[13px] font-medium backdrop-blur-xl md:text-sm"
       >
-        <a href="/" aria-label="GiveUp Solutions home" className="flex items-center gap-2 rounded-full py-1 pr-2 pl-1 sm:pr-3">
-          <img src="/icon-192.png" alt="" width={28} height={28} className="size-7 rounded-full" />
+        <a href="/" aria-label="GiveUp Solutions home" className="group flex items-center gap-2 rounded-full py-1 pr-2 pl-2 sm:pr-3">
+          <Mark className="h-[26px] transition-transform duration-500 ease-[var(--ease-out-expo)] group-hover:-translate-y-0.5 group-hover:rotate-[-6deg]" />
           <span className="hidden font-semibold tracking-[-0.02em] lg:inline">GiveUp</span>
         </a>
         <span className="mx-1 h-4 w-px bg-current opacity-20" />

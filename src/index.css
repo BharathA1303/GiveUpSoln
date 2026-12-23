@@ -79,6 +79,11 @@ body {
   background: var(--color-ink);
   color: #fff;
 }
+
+/* logo mark: light artwork on the dark pill, dark artwork on the light pill */
+.mk-dark { display: none; }
+[data-nav="light"] .nav-pill .mk-light { display: none; }
+[data-nav="light"] .nav-pill .mk-dark { display: block; }
 .nav-pill a:not(.nav-cta):hover {
   color: currentColor;
   opacity: 1;
@@ -825,3 +830,12 @@ body {
 }
 @media (prefers-reduced-motion: reduce) { .k-chip, .k-done { animation: none; } .kc, .k-meter { transition: none; } }
 
+
+/* ---------- Clothesline testimonials ---------- */
+@keyframes cl-sway { 0%, 100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+.cl-live .cl-sway { animation: cl-sway 5.5s ease-in-out infinite; animation-delay: var(--d); }
+.cl-card { rotate: var(--t); transition: rotate .6s cubic-bezier(.2,.8,.2,1), translate .6s cubic-bezier(.2,.8,.2,1); }
+figure:hover > .cl-sway > .cl-card { rotate: 0deg; translate: 0 -6px; }
+.cl-torn { -webkit-mask: linear-gradient(135deg, #000 50%, transparent 0) 0 0 / 12px 12px repeat-x, linear-gradient(225deg, #000 50%, transparent 0) 0 0 / 12px 12px repeat-x; mask: linear-gradient(135deg, #000 50%, transparent 0) 0 0 / 12px 12px repeat-x, linear-gradient(225deg, #000 50%, transparent 0) 0 0 / 12px 12px repeat-x; }
+.cl-fringe { background: repeating-linear-gradient(90deg, #a78bfa 0 2px, transparent 2px 6px); }
+@media (prefers-reduced-motion: reduce) { .cl-live .cl-sway { animation: none; } .cl-card { transition: none; } }

@@ -1,6 +1,6 @@
 import '@fontsource/anton/latin-400.css'
 import '@fontsource/instrument-serif/latin-400-italic.css'
-import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { setNavTheme } from '../../lib/navTheme'
 import { scroller } from '../../lib/useSmoothScroll'
@@ -15,6 +15,10 @@ const TOMATO = '#ff5a36'
 const STEPS = ['Dish', 'Size', 'Idea', 'You'] as const
 const BUDGET_HINT: Record<string, string> = { Tight: 'Keep it lean', Comfy: 'Room for polish', 'Go big': 'The full works', 'Not sure': 'Help me figure it out' }
 const TIME_HINT: Record<string, string> = { ASAP: 'Yesterday, ideally', 'This month': 'In a few weeks', 'This quarter': 'Next 3 months', Flexible: 'No rush' }
+/** extra tile for anything not on the menu — picking it opens a short text box */
+const OTHER = { key: 'O', label: 'Something else', sub: 'not on the list? tell us', color: '#e9e4da' }
+const ALL = [...SERVICES, OTHER]
+
 const NUDGES = ['It’s for ', 'People will use it to ', 'Something like ___, but ', 'It must have ']
 
 export const COOK_FAQ = [
@@ -29,7 +33,7 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 /* ------------------------------------------------------------------ the pot */
 
 function Pot({ picked, progress, compact }: { picked: string[]; progress: number; compact?: boolean }) {
-  const items = SERVICES.filter((s) => picked.includes(s.label))
+  const items = ALL.filter((s) => picked.includes(s.label))
   if (compact) {
     return (
       <div data-pot-mini className="flex items-center gap-3 rounded-[18px] bg-ink px-3 py-2.5 text-white">
@@ -52,42 +56,160 @@ function Pot({ picked, progress, compact }: { picked: string[]; progress: number
       </div>
     )
   }
+  return null
+}
+
+/* ------------------------------------------------------------------ the kitchen pass (desktop) */
+
+const STAGES = [
+  { at: 0, label: 'Raw', line: 'Waiting for your first pick' },
+  { at: 1, label: 'Prepping', line: 'Chopping the ingredients' },
+  { at: 34, label: 'Simmering', line: 'Smells good already' },
+  { at: 67, label: 'Almost', line: 'Nearly ready to plate' },
+  { at: 100, label: 'Ready', line: 'Hit send — it’s ready' },
+]
+const stageOf = (p: number) => [...STAGES].reverse().find((s) => p >= s.at)!
+
+/** "on the stove" clock — its own component so only this re-renders every second */
+function StoveClock({ stop }: { stop: boolean }) {
+  const [t, setT] = useState(0)
+  useEffect(() => {
+    if (stop) return
+    const id = window.setInterval(() => setT((v) => v + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [stop])
+  return <span className="tabular-nums">{String(Math.floor(t / 60)).padStart(2, '0')}:{String(t % 60).padStart(2, '0')}</span>
+}
+
+function Stove({ picked, progress, sent }: { picked: string[]; progress: number; sent: boolean }) {
+  const items = ALL.filter((s) => picked.includes(s.label))
+  const heat = sent ? 3 : progress === 0 ? 0 : progress < 34 ? 1 : progress < 67 ? 2 : 3
+  const st = sent ? { label: 'Served', line: 'Served — we reply within 24h' } : stageOf(progress)
+  const liquid = ['#3b2a22', '#c9572f', '#ff7a45', '#ff9a52'][heat]
   return (
-    <div className={`relative ${progress > 0 ? 'ck-on' : ''}`}>
-      {/* steam */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 flex h-[90px] justify-center gap-6" style={{ opacity: Math.min(1, 0.15 + progress / 100) }}>
-        {[0, 1, 2].map((k) => (
-          <span key={k} className="ck-steam block h-[70px] w-[14px] rounded-full bg-white/25 blur-[6px]" style={{ animationDelay: `${k * 0.7}s` }} />
-        ))}
-      </div>
-      {/* ingredients floating in the pot */}
-      <div data-pot className="relative z-10 mx-auto mt-[70px] flex min-h-[64px] w-[78%] flex-wrap content-end justify-center gap-1.5 px-2">
-        {items.map((s, k) => (
-          <span key={s.label} className="ck-bob rounded-full border-2 border-ink px-3 py-1 text-[13px] font-bold text-ink shadow-[0_3px_0_#0b0b10]" style={{ background: s.color, animationDelay: `${k * -0.45}s`, rotate: `${[-6, 4, -2, 7, -5, 3, -8, 5][k % 8]}deg` }}>
-            {s.label}
-          </span>
-        ))}
-        {!items.length && <span className="pb-2 text-center font-mono text-[11px] tracking-[0.14em] text-white/45 uppercase">empty pot · pick a dish</span>}
-      </div>
-      {/* the pot itself */}
-      <svg viewBox="0 0 320 170" aria-hidden="true" className="relative -mt-3 block w-full">
-        <ellipse cx="160" cy="22" rx="128" ry="18" fill="#2a2320" />
-        <ellipse cx="160" cy="24" rx="116" ry="13" fill={progress > 0 ? '#ff7a45' : '#3b322d'} className="transition-[fill] duration-700" />
-        <path d="M32 22h256v86c0 30-36 50-128 50S32 138 32 108Z" fill={TOMATO} />
-        <path d="M32 22h256v18c-40 12-216 12-256 0Z" fill="#000" opacity="0.12" />
-        <path d="M60 60v60" stroke="#fff" strokeOpacity="0.35" strokeWidth="9" strokeLinecap="round" />
-        <rect x="4" y="44" width="32" height="14" rx="7" fill="#0b0b10" />
-        <rect x="284" y="44" width="32" height="14" rx="7" fill="#0b0b10" />
-        <text x="160" y="110" textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="30" fill="#fff" letterSpacing="2">GIVEUP</text>
-      </svg>
-      {/* stove */}
-      <div aria-hidden="true" className="relative mx-auto -mt-1 h-[26px] w-[70%]">
-        <div className="absolute inset-x-0 bottom-0 h-[10px] rounded-full bg-[#2a2320]" />
-        <div className="absolute inset-x-[12%] bottom-[8px] flex justify-between">
-          {[0, 1, 2, 3, 4].map((k) => (
-            <span key={k} className="ck-flame block h-[18px] w-[12px] origin-bottom rounded-[50%_50%_40%_40%] bg-[linear-gradient(#ffd56b,#ff5a36)]" style={{ animationDelay: `${k * 0.13}s` }} />
-          ))}
+    <div data-heat={heat} className="ck-stove">
+      <div className="relative h-[430px] overflow-hidden rounded-[22px] bg-[#140e0c]">
+        {/* back wall: tiles, a pendant light and the heat glow */}
+        <span aria-hidden="true" className="absolute inset-0 opacity-[0.06] [background:linear-gradient(#fff_1px,transparent_1px)_0_0/38px_38px,linear-gradient(90deg,#fff_1px,transparent_1px)_0_0/38px_38px]" />
+        <span aria-hidden="true" className="absolute top-0 left-1/2 h-[70%] w-[90%] -translate-x-1/2 bg-[radial-gradient(50%_70%_at_50%_0%,rgb(255_214_140/0.16),transparent_70%)]" />
+        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[65%] bg-[radial-gradient(50%_55%_at_50%_100%,rgb(255_90_54/0.6),transparent_70%)] transition-opacity duration-700" style={{ opacity: [0.12, 0.4, 0.7, 1][heat] }} />
+
+        {/* timer + doneness gauge */}
+        <p className="absolute top-4 left-4 z-20 font-mono text-[10px] font-bold tracking-[0.16em] text-white/45 uppercase">
+          On the stove <span className="text-[#ffd56b]"><StoveClock stop={sent} /></span>
+        </p>
+        <div className="absolute top-3 right-3 z-20 text-center">
+          <svg viewBox="0 0 64 64" className="size-[64px] -rotate-90" aria-hidden="true">
+            <circle cx="32" cy="32" r="26" fill="#1f1714" stroke="#ffffff1f" strokeWidth="6" />
+            <circle cx="32" cy="32" r="26" fill="none" stroke="#ffd56b" strokeWidth="6" strokeLinecap="round" pathLength={100} strokeDasharray="100" style={{ strokeDashoffset: 100 - (sent ? 100 : progress), transition: 'stroke-dashoffset 0.8s var(--ease-out-expo)' }} />
+          </svg>
+          <span className="absolute inset-x-0 top-[20px] font-mono text-[13px] font-bold tabular-nums">{sent ? 100 : progress}</span>
+          <span className="mt-1 block font-mono text-[9px] font-bold tracking-[0.16em] text-[#ffd56b] uppercase">{st.label}</span>
         </div>
+
+        {/* the burner: grate + ring of flames */}
+        <div aria-hidden="true" className="absolute inset-x-[10%] bottom-[34px] z-[3] h-[40px]">
+          <div className="absolute inset-x-[8%] bottom-[14px] flex justify-between">
+            {Array.from({ length: 11 }, (_, k) => (
+              <span key={k} className="ck-flame block h-[26px] w-[11px] origin-bottom rounded-[50%_50%_45%_45%] bg-[linear-gradient(#ffe08a,#ff6a2c_55%,#5b8cff)]" style={{ animationDelay: `${(k % 5) * 0.11}s`, opacity: heat === 0 ? 0.08 : heat === 1 ? (k % 2 ? 0.85 : 0.3) : 1 }} />
+            ))}
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-[16px] rounded-[6px] bg-[linear-gradient(#3a302b,#1d1714)] shadow-[0_6px_14px_rgb(0_0_0/0.6)]" />
+          <div className="absolute inset-x-[4%] bottom-[12px] flex justify-between">
+            {Array.from({ length: 7 }, (_, k) => <span key={k} className="block h-[10px] w-[5px] rounded-t-[2px] bg-[#2a221e]" />)}
+          </div>
+        </div>
+
+        {/* the pot block — steam, lid and ingredients are placed relative to the pot itself */}
+        <div className="absolute bottom-[62px] left-1/2 z-[5] w-[78%] -translate-x-1/2">
+          {/* steam */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-[15%] bottom-[104%] flex h-[110px] justify-around transition-opacity duration-700" style={{ opacity: [0.08, 0.4, 0.75, 1][heat] }}>
+            {[0, 1, 2, 3, 4].map((k) => (
+              <span key={k} className="ck-steam block h-[80px] w-[13px] rounded-full bg-white/30 blur-[7px]" style={{ animationDelay: `${k * 0.48}s` }} />
+            ))}
+          </div>
+          {/* lid, lifted by the steam */}
+          <svg viewBox="0 0 160 52" aria-hidden="true" className="ck-lid absolute bottom-[92%] left-[18%] z-10 w-[64%] overflow-visible">
+            <defs>
+              <linearGradient id="ck-lid-g" x1="0" x2="1">
+                <stop offset="0" stopColor="#2a2220" />
+                <stop offset="0.35" stopColor="#5a4d47" />
+                <stop offset="1" stopColor="#221b19" />
+              </linearGradient>
+            </defs>
+            <path d="M6 42C10 20 42 12 80 12s70 8 74 30Z" fill="url(#ck-lid-g)" />
+            <path d="M4 42h152" stroke="#0b0b10" strokeWidth="6" strokeLinecap="round" />
+            <path d="M30 30c12-9 30-12 48-12" stroke="#fff" strokeOpacity="0.28" strokeWidth="4" strokeLinecap="round" fill="none" />
+            <rect x="66" y="0" width="28" height="13" rx="6.5" fill="#0b0b10" />
+            <rect x="72" y="3" width="10" height="4" rx="2" fill="#fff" opacity="0.25" />
+          </svg>
+          {/* ingredients bobbing on the surface */}
+          <div data-pot className="absolute inset-x-[6%] bottom-[80%] z-[6] flex min-h-[40px] flex-wrap content-end justify-center gap-1">
+            {items.map((s, k) => (
+              <span key={s.label} className="ck-bob rounded-full border-2 border-ink px-2.5 py-[3px] text-[11.5px] font-bold text-ink shadow-[0_2px_0_#0b0b10]" style={{ background: s.color, animationDelay: `${k * -0.45}s`, rotate: `${[-6, 4, -2, 7, -5, 3, -8, 5, -3][k % 9]}deg` }}>
+                {s.label}
+              </span>
+            ))}
+          </div>
+
+          <svg viewBox="0 0 360 236" aria-hidden="true" className="relative block w-full overflow-visible">
+            <defs>
+              <linearGradient id="ck-body" x1="0" x2="1">
+                <stop offset="0" stopColor="#a9301a" />
+                <stop offset="0.16" stopColor="#ff6a45" />
+                <stop offset="0.42" stopColor="#ff9068" />
+                <stop offset="0.72" stopColor="#ff5a36" />
+                <stop offset="1" stopColor="#9c2a14" />
+              </linearGradient>
+              <radialGradient id="ck-soup" cx="0.5" cy="0.4" r="0.7">
+                <stop offset="0" stopColor="#ffffff" stopOpacity="0.35" />
+                <stop offset="1" stopColor="#ffffff" stopOpacity="0" />
+              </radialGradient>
+            </defs>
+            <ellipse cx="180" cy="226" rx="150" ry="10" fill="#000" opacity="0.45" />
+            {/* inside wall + soup */}
+            <ellipse cx="180" cy="32" rx="152" ry="26" fill="#2b130c" />
+            <ellipse cx="180" cy="40" rx="138" ry="18" fill={liquid} style={{ transition: 'fill 0.7s' }} />
+            <ellipse cx="180" cy="38" rx="138" ry="18" fill="url(#ck-soup)" />
+            {[90, 140, 185, 230, 270].map((x, k) => (
+              <circle key={x} className="ck-bubble" cx={x} cy={40 + (k % 2) * 4} r={3 + (k % 3)} fill="#ffe0c2" style={{ animationDelay: `${k * 0.33}s` }} />
+            ))}
+            {/* wooden spoon, stirring */}
+            <g className="ck-stir">
+              <path d="M228 44L296 -58" stroke="#c98b4e" strokeWidth="11" strokeLinecap="round" />
+              <path d="M228 44L296 -58" stroke="#e6b27a" strokeWidth="3" strokeLinecap="round" opacity="0.7" />
+            </g>
+            {/* body */}
+            <path d="M28 32V178c0 32 66 50 152 50s152-18 152-50V32a152 26 0 0 1-304 0Z" fill="url(#ck-body)" />
+            <path d="M28 32a152 26 0 0 0 304 0" fill="none" stroke="#ffb59c" strokeWidth="5" />
+            <path d="M30 48a150 24 0 0 0 300 0" fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="8" />
+            {/* shine */}
+            <rect x="58" y="70" width="12" height="110" rx="6" fill="#fff" opacity="0.38" />
+            <rect x="78" y="80" width="5" height="70" rx="2.5" fill="#fff" opacity="0.25" />
+            {/* handles with rivets */}
+            <path d="M2 70h28v24H2a8 8 0 0 1-8-8v-8a8 8 0 0 1 8-8Z" fill="#4a3c36" stroke="#0b0b10" strokeWidth="2" />
+            <path d="M330 70h28a8 8 0 0 1 8 8v8a8 8 0 0 1-8 8h-28Z" fill="#4a3c36" stroke="#0b0b10" strokeWidth="2" />
+            {[[34, 76], [34, 88], [326, 76], [326, 88]].map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3" fill="#ffc1ab" />)}
+            {/* badge */}
+            <rect x="122" y="112" width="116" height="44" rx="22" fill="#000" fillOpacity="0.16" stroke="#fff" strokeOpacity="0.45" strokeWidth="2" />
+            <text x="180" y="143" textAnchor="middle" fontFamily="Anton, sans-serif" fontSize="25" fill="#fff" letterSpacing="3">GIVEUP</text>
+          </svg>
+        </div>
+      </div>
+
+      {/* heat knob + what's happening */}
+      <div className="mt-4 flex items-center gap-4 px-1">
+        <span className="relative grid size-[54px] shrink-0 place-items-center rounded-full bg-[linear-gradient(#3a302b,#1a1311)] shadow-[inset_0_2px_0_rgb(255_255_255/0.12),0_4px_10px_rgb(0_0_0/0.5)]">
+          <span className="block size-[38px] rounded-full bg-[#2a221e] transition-transform duration-700 ease-[var(--ease-out-expo)]" style={{ transform: `rotate(${[-120, -40, 40, 120][heat]}deg)` }}>
+            <span className="mx-auto mt-[3px] block h-[12px] w-[4px] rounded-full bg-[#ffd56b]" />
+          </span>
+        </span>
+        <span className="min-w-0">
+          <span className="block font-mono text-[10px] font-bold tracking-[0.18em] text-white/45 uppercase">
+            Heat · {['Off', 'Low', 'Medium', 'High'][heat]}
+          </span>
+          <span key={st.line} className="ck-print block truncate font-['Instrument_Serif'] text-[24px] leading-tight italic">{st.line}</span>
+        </span>
       </div>
     </div>
   )
@@ -152,6 +274,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
   const [budget, setBudget] = useState<string | null>(null)
   const [timeline, setTimeline] = useState<string | null>(null)
   const [idea, setIdea] = useState('')
+  const [other, setOther] = useState('')
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -161,14 +284,18 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
   const [copied, setCopied] = useState(false)
   const ideaRef = useRef<HTMLTextAreaElement>(null)
 
-  const pickedOk = picked.length > 0
+  const wantsOther = picked.includes(OTHER.label)
+  const otherOk = !wantsOther || other.trim().length >= 2
+  const pickedOk = picked.length > 0 && otherOk
+  /** what actually goes in the brief — "Something else" becomes their own words */
+  const dishes = picked.map((p) => (p === OTHER.label ? `Other: ${other.trim() || '(not described)'}` : p))
   const nameOk = name.trim().length >= 2
   const emailOk = EMAIL_RE.test(email.trim())
   const phoneOk = !phone.trim() || PHONE_RE.test(phone.trim())
   const stepOk = [pickedOk, true, true, nameOk && emailOk && phoneOk]
   const progress = Math.round(([pickedOk, !!budget, !!timeline, idea.trim().length > 3, nameOk, emailOk].filter(Boolean).length / 6) * 100)
   const sent = status === 'sent'
-  const brief: Brief = { order, name, email, phone, services: picked, budget, timeline, idea, from: 'giveupsoln.netlify.app/lets-cook/' }
+  const brief: Brief = { order, name, email, phone, services: dishes, budget, timeline, idea, from: 'giveupsoln.netlify.app/lets-cook/' }
 
   /* --- moves between steps */
   const go = (to: number) => {
@@ -216,7 +343,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
     const a = from.getBoundingClientRect()
     const b = target.getBoundingClientRect()
     if (b.bottom < 0 || b.top > window.innerHeight) return
-    const s = SERVICES.find((x) => x.label === label)!
+    const s = ALL.find((x) => x.label === label)!
     const chip = document.createElement('span')
     chip.textContent = label
     chip.setAttribute('aria-hidden', 'true')
@@ -265,7 +392,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
   }
 
   const restart = () => {
-    setStatus('idle'); setStep(0); setPicked([]); setBudget(null); setTimeline(null); setIdea('')
+    setStatus('idle'); setStep(0); setPicked([]); setOther(''); setBudget(null); setTimeline(null); setIdea('')
     setTried([false, false, false, false]); setCopied(false)
   }
 
@@ -298,7 +425,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
   )
 
   const errs = {
-    picked: tried[0] && !pickedOk && 'Pick at least one — even a rough guess is fine.',
+    picked: tried[0] && !pickedOk && (picked.length && !otherOk ? 'Tell us in a few words what you need.' : 'Pick at least one — even a rough guess is fine.'),
     name: tried[3] && !nameOk && 'What should we call you?',
     email: tried[3] && !emailOk && 'We need a real email to reply to.',
     phone: tried[3] && !phoneOk && 'That number looks off — or leave it empty.',
@@ -407,6 +534,36 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
                               <Choice multi on={picked.includes(s.label)} onClick={() => {}} title={s.label} hint={s.sub} color={s.color} />
                             </span>
                           ))}
+                          {/* not on the list */}
+                          <div className="col-span-2 md:col-span-4">
+                            <span onClickCapture={(e) => toggle(OTHER.label, e.currentTarget)} className="block">
+                              <button
+                                type="button"
+                                aria-pressed={wantsOther}
+                                className={`ck-choice flex w-full items-center justify-between gap-3 rounded-[18px] border-2 border-dashed border-ink px-4 py-3.5 text-left transition-[transform,box-shadow,background-color] duration-200 ${wantsOther ? 'border-solid bg-[#e9e4da] shadow-[2px_2px_0_#0b0b10]' : 'bg-white shadow-[5px_5px_0_#0b0b10] hover:-translate-y-0.5'}`}
+                              >
+                                <span>
+                                  <span className="block text-[16px] font-bold md:text-[17px]">Something else</span>
+                                  <span className="block text-[12.5px] text-ink/65">Not on the list? Pick this and tell us in your own words.</span>
+                                </span>
+                                <span className={`grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink text-[12px] font-black ${wantsOther ? 'bg-ink text-white' : 'bg-white text-transparent'}`}>✓</span>
+                              </button>
+                            </span>
+                            {wantsOther && (
+                              <label className="ck-print mt-3 block">
+                                <span className="text-[14px] font-bold">What do you need?</span>
+                                <input
+                                  value={other}
+                                  onChange={(e) => setOther(e.target.value)}
+                                  maxLength={120}
+                                  autoFocus
+                                  placeholder="e.g. a billing system for my shop, a Chrome extension, a chatbot for my clinic"
+                                  aria-invalid={!!errs.picked && !otherOk}
+                                  className={input}
+                                />
+                              </label>
+                            )}
+                          </div>
                         </div>
                         {errs.picked && <p role="alert" className="mt-4 text-[13.5px] font-semibold text-[#d43a1a]">{errs.picked}</p>}
                       </>
@@ -459,7 +616,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
                           <p className="font-mono text-[10.5px] font-bold tracking-[0.18em] text-ink/50 uppercase">Your order so far</p>
                           <dl className="mt-2 grid gap-1.5 text-[14px]">
                             {([
-                              ['Dish', picked.join(', ') || '—', 0],
+                              ['Dish', dishes.join(', ') || '—', 0],
                               ['Size', [budget, timeline].filter(Boolean).join(' · ') || 'skipped', 1],
                               ['Idea', idea.trim() ? (idea.trim().length > 70 ? idea.trim().slice(0, 70) + '…' : idea.trim()) : 'skipped', 2],
                             ] as const).map(([k, v, s]) => (
@@ -478,7 +635,7 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
                           <div role="alert" className="mt-5 rounded-[16px] border-2 border-[#d43a1a] bg-[#fff1ec] p-4 text-[14px]">
                             <b>That didn’t go through.</b> Your answers are still here — try again, or send the same brief by{' '}
                             <a href={briefMailto(brief)} className="font-bold underline">email</a> or{' '}
-                            <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hi GiveUp Solutions! I want to build: ${picked.join(', ')}. ${idea.trim()}`)}`} target="_blank" rel="noreferrer" className="font-bold underline">WhatsApp</a>.
+                            <a href={`${WHATSAPP}?text=${encodeURIComponent(`Hi GiveUp Solutions! I want to build: ${dishes.join(', ')}. ${idea.trim()}`)}`} target="_blank" rel="noreferrer" className="font-bold underline">WhatsApp</a>.
                           </div>
                         )}
                       </>
@@ -511,26 +668,8 @@ export function LetsCookPage({ footer }: { footer: ReactNode }) {
 
               {/* ---------- the pot (desktop) */}
               <aside aria-label="Your order" className="hidden self-stretch lg:block">
-                <div data-hero data-potbox className="sticky top-24 overflow-hidden rounded-[28px] border-2 border-ink bg-[#1a1412] p-6 text-white shadow-[8px_8px_0_#0b0b10]">
-                  <p className="flex items-center justify-between font-mono text-[10.5px] font-bold tracking-[0.18em] uppercase">
-                    <span className="text-white/60">Your pot</span>
-                    <span style={{ color: '#ffd56b' }}>{sent ? 'Served' : `${progress}% cooked`}</span>
-                  </p>
-                  <Pot picked={picked} progress={sent ? 100 : progress} />
-                  <dl className="mt-5 grid gap-2 border-t border-white/10 pt-4 text-[14px]">
-                    {[
-                      ['Dish', picked.length ? `${picked.length} picked` : '—'],
-                      ['Budget', budget ?? '—'],
-                      ['Ready by', timeline ?? '—'],
-                      ['Chef’s note', idea.trim() ? 'Added' : '—'],
-                      ['For', name.trim() || '—'],
-                    ].map(([k, v]) => (
-                      <div key={k} className="flex justify-between gap-4">
-                        <dt className="text-white/55">{k}</dt>
-                        <dd className="truncate font-semibold">{v}</dd>
-                      </div>
-                    ))}
-                  </dl>
+                <div data-hero data-potbox className="sticky top-24 rounded-[28px] border-2 border-ink bg-[#1a1412] p-4 text-white shadow-[8px_8px_0_#0b0b10] xl:p-5">
+                  <Stove picked={picked} progress={progress} sent={sent} />
                 </div>
               </aside>
             </div>
