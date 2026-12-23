@@ -4,6 +4,7 @@ import { bindNavTheme } from '../lib/navTheme'
 import { scroller } from '../lib/useSmoothScroll'
 import { Sparkle } from '../components/Sparkle'
 import { go } from '../components/Navbar'
+import { SERVICES, hrefOf } from '../sub/pages'
 
 type FootLink = { label: string; href: string; external?: boolean }
 
@@ -14,20 +15,15 @@ const columns: { title: string; links: FootLink[] }[] = [
   {
     title: 'Services',
     links: [
-      { label: 'Web Apps & Platforms', href: '#what-we-do' },
-      { label: 'Mobile Apps', href: '#what-we-do' },
-      { label: 'AI Agents & Automation', href: '#what-we-do' },
-      { label: 'Growth Intelligence', href: '#what-we-do' },
-      { label: 'UI / UX Design', href: '#what-we-do' },
-      { label: 'Cloud & DevOps', href: '#what-we-do' },
+      ...SERVICES.map((p) => ({ label: p.label, href: hrefOf(p) })),
     ],
   },
   {
     title: 'Company',
     links: [
-      { label: 'What we do', href: '#what-we-do' },
-      { label: 'Our work', href: '#our-work' },
-      { label: "Who's behind", href: '#whos-behind' },
+      { label: 'What we do', href: '/services/' },
+      { label: 'Our work', href: '/work/' },
+      { label: "Who's behind", href: '/team/' },
       { label: 'Start a project', href: '#lets-cook' },
       { label: 'Careers', href: 'mailto:devbharath2513@gmail.com?subject=Careers%20at%20GiveUp%20Solutions', external: true },
     ],
@@ -42,7 +38,7 @@ const WORD = ['G', 'i', 'v', 'e', 'U', 'p']
  * then thicken and lift toward the cursor (variable-font weight axis).
  * "Up" is set in the brand gradient and floats like it means it.
  */
-export function Footer() {
+export function Footer({ onHome = true }: { onHome?: boolean }) {
   const root = useRef<HTMLElement>(null)
 
   useGSAP(
@@ -151,8 +147,14 @@ export function Footer() {
                   {c.links.map((l) => (
                     <li key={l.label}>
                       <a
-                        href={l.href}
-                        {...(l.external ? (l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {}) : { onClick: go })}
+                        href={!onHome && l.href === '#lets-cook' ? '/lets-cook/' : !onHome && l.href.startsWith('#') ? '/' + l.href : onHome && l.href.startsWith('/#') ? l.href.slice(1) : l.href}
+                        {...(l.external
+                          ? l.href.startsWith('http')
+                            ? { target: '_blank', rel: 'noreferrer' }
+                            : {}
+                          : onHome
+                            ? { onClick: go }
+                            : {})}
                         className="group relative text-[14px] text-ink/80 transition-colors hover:text-ink"
                       >
                         {l.label}
@@ -228,7 +230,10 @@ export function Footer() {
 
       {/* bottom bar */}
       <div className="mt-6 flex flex-col gap-3 border-t border-ink/10 px-[5%] py-5 font-mono text-[10px] tracking-[0.15em] text-ink/45 uppercase sm:flex-row sm:items-center sm:justify-between md:px-[3.5%] md:text-[11px]">
-        <span>© {new Date().getFullYear()} GiveUp Solutions · Software development &amp; growth intelligence · Chennai</span>
+        <span>
+          © {new Date().getFullYear()} GiveUp Solutions · Software development &amp; growth intelligence · Chennai ·{' '}
+          <a href="/privacy/" className="underline-offset-4 transition-colors hover:text-ink hover:underline">Privacy</a>
+        </span>
         <button onClick={toTop} className="text-left uppercase transition-colors hover:text-ink sm:text-right">
           Back to top ↑
         </button>

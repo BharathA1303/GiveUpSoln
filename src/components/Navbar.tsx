@@ -4,9 +4,9 @@ import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { scroller } from '../lib/useSmoothScroll'
 
 const links = [
-  { label: 'What we Do', href: '#what-we-do' },
-  { label: 'Our Work', href: '#our-work' },
-  { label: "Who's Behind", href: '#whos-behind' },
+  { label: 'What we Do', href: '/services/' },
+  { label: 'Our Work', href: '/work/' },
+  { label: "Who's Behind", href: '/team/' },
 ]
 
 /**
@@ -19,6 +19,11 @@ export function go(e: MouseEvent<HTMLAnchorElement>) {
   const href = e.currentTarget.getAttribute('href') ?? ''
   if (!href.startsWith('#')) return
   e.preventDefault()
+  scrollToHash(href)
+}
+
+/** Smooth-scroll to a homepage section by hash (also used when arriving from a sub-page). */
+export function scrollToHash(href: string, duration = 1.6) {
   let target: number | HTMLElement | null = null
   if (href === '#what-we-do') {
     const st = ScrollTrigger.getById('hero')
@@ -27,7 +32,7 @@ export function go(e: MouseEvent<HTMLAnchorElement>) {
     target = document.querySelector<HTMLElement>(href)
   }
   if (target == null) return
-  if (scroller.lenis) scroller.lenis.scrollTo(target, { duration: 1.6 })
+  if (scroller.lenis) scroller.lenis.scrollTo(target, { duration })
   else if (typeof target === 'number') window.scrollTo({ top: target, behavior: 'smooth' })
   else target.scrollIntoView({ behavior: 'smooth' })
 }
@@ -167,7 +172,7 @@ export function Navbar() {
         aria-hidden={!open}
       >
         {links.map((l, i) => {
-          const active = (l.href === '#our-work' && SPOTS[here].id === 'our-work') || (l.href === '#whos-behind' && SPOTS[here].id === 'whos-behind')
+          const active = (l.href === '/work/' && SPOTS[here].id === 'our-work') || (l.href === '/team/' && SPOTS[here].id === 'whos-behind')
           return (
             <a
               key={l.href}

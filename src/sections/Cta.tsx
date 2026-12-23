@@ -2,39 +2,9 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import { gsap, useGSAP } from '../lib/gsap'
 import { bindNavTheme } from '../lib/navTheme'
 
-/**
- * Briefs are delivered by Netlify Forms (form name "order", registered in
- * index.html). Netlify → Site → Forms → Form notifications → Email:
- * devbharath2513@gmail.com. Every answer is its own field, plus a
- * pre-formatted "summary" block, so the email arrives structured.
- */
-const BRIEF_EMAIL = 'devbharath2513@gmail.com'
-
-const SERVICES = [
-  { key: 'W', label: 'Web app', sub: 'sites · SaaS · dashboards', color: '#7dd3fc' },
-  { key: 'M', label: 'Mobile app', sub: 'iOS · Android', color: '#c4b5fd' },
-  { key: 'A', label: 'AI agent', sub: 'chatbots · copilots · RAG', color: '#f9a8d4' },
-  { key: 'D', label: 'UI / UX', sub: 'flows · prototypes', color: '#fde68a' },
-  { key: 'C', label: 'Cloud & DevOps', sub: 'deploys · scaling', color: '#99f6e4' },
-  { key: 'B', label: 'Brand & posters', sub: 'identity · creatives', color: '#fdba74' },
-  { key: 'G', label: 'Growth & Ads', sub: 'Google · Meta ads', color: '#bef264' },
-  { key: 'F', label: 'Automation', sub: 'n8n · workflows', color: '#fca5a5' },
-] as const
-
-const BUDGETS = ['Tight', 'Comfy', 'Go big', 'Not sure']
-const TIMELINES = ['ASAP', 'This month', 'This quarter', 'Flexible']
-
-/** Unique per brief: GU-YYMMDD-XXXXX (date + 5 random base-32 chars ≈ 33M combos a day). */
-function newBriefId() {
-  const d = new Date()
-  const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
-  const abc = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
-  const rnd = Array.from(crypto.getRandomValues(new Uint8Array(5)), (b) => abc[b % 32]).join('')
-  return `GU-${ymd}-${rnd}`
-}
+import { BRIEF_EMAIL, BUDGETS, EMAIL_RE, SERVICES, TIMELINES, newBriefId } from '../lib/brief'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 /**
  * "Press what you need" — the brief is a keyboard. Services are chunky

@@ -49,33 +49,29 @@ const BLOCKS = (
   </svg>
 )
 
-/** Designer — a pencil, hung from its eraser, tip down */
-const PENCIL = (
+/** Shipper — a shipping container on a crane hook, with "deployed" ticks popping off it */
+const CRATE = (
   <span className="relative block">
-  <svg viewBox="0 0 200 120" className="absolute top-1/2 left-1/2 w-[64cqw] -translate-x-1/2 -translate-y-[10%] overflow-visible" aria-hidden="true">
-    <path className="cc-draw" d="M6 70c20-40 40-40 52-6s30 34 44-4 34-40 50-6 24 30 42 12" fill="none" stroke="#fde047" strokeWidth="5" strokeLinecap="round" />
-    <circle className="cc-pop" cx="22" cy="24" r="7" fill="#fde047" style={{ ['--d' as string]: '0.4s' }} />
-    <rect className="cc-pop" x="160" y="20" width="16" height="16" rx="3" fill="#fff" style={{ ['--d' as string]: '1.2s' }} />
-    <path className="cc-pop" d="M168 96l9 16h-18Z" fill="#ffb3cf" style={{ ['--d' as string]: '2s' }} />
-  </svg>
-  <svg viewBox="0 0 48 200" className="relative h-[44cqw] w-auto overflow-visible" aria-hidden="true">
-    <circle cx="24" cy="5" r="4" fill="none" stroke="#be185d" strokeWidth="2.5" />
-    {/* eraser + ferrule */}
-    <rect x="11" y="9" width="26" height="20" rx="6" fill="#fda4af" />
-    <rect x="10" y="27" width="28" height="16" fill="#d4d4d8" />
-    <path d="M10 31h28M10 35h28M10 39h28" stroke="#a1a1aa" strokeWidth="1.2" />
-    {/* body with facets */}
-    <rect x="10" y="43" width="28" height="112" fill="#e11d74" />
-    <rect x="10" y="43" width="9" height="112" fill="#f472b6" />
-    <rect x="29" y="43" width="9" height="112" fill="#be185d" />
-    <text x="24" y="104" transform="rotate(90 24 104)" textAnchor="middle" fontSize="8" fontWeight="700" letterSpacing="2" fill="#fff" fontFamily="var(--font-mono)">
-      GIVEUP·HB
-    </text>
-    {/* sharpened wood + graphite */}
-    <path d="M10 155h28l-14 34Z" fill="#f5d0a9" />
-    <path d="M10 155c3 3 6 3 9 0 3 3 7 3 10 0 3 3 6 3 9 0" fill="#e11d74" />
-    <path d="M19.6 178h8.8L24 189Z" fill="#27272a" />
-  </svg>
+    <svg viewBox="0 0 170 160" className="relative h-auto w-[56cqw] overflow-visible" aria-hidden="true">
+      <circle cx="85" cy="5" r="4" fill="none" stroke="#fde047" strokeWidth="2.5" />
+      <path d="M85 9v14M85 23L34 50M85 23l51 27" stroke="#fde047" strokeWidth="2.2" strokeLinecap="round" />
+      {/* container */}
+      <rect x="16" y="50" width="138" height="86" rx="6" fill="#e11d74" />
+      <rect x="16" y="50" width="138" height="12" rx="4" fill="#f472b6" />
+      {[30, 44, 58, 112, 126, 140].map((x) => (
+        <path key={x} d={`M${x} 66v62`} stroke="#be185d" strokeWidth="4" strokeLinecap="round" />
+      ))}
+      <rect x="66" y="76" width="38" height="36" rx="4" fill="#fff" />
+      <text x="85" y="91" textAnchor="middle" fontSize="8" fontWeight="700" fill="#500724" fontFamily="var(--font-mono)">GIVEUP</text>
+      <text x="85" y="104" textAnchor="middle" fontSize="7" fontWeight="700" fill="#be185d" fontFamily="var(--font-mono)">SHIPPED</text>
+      {/* little "deployed" ticks popping off it */}
+      <g className="cc-pop" style={{ ['--d' as string]: '0.3s' }}>
+        <circle cx="160" cy="44" r="9" fill="#fde047" />
+        <path d="M155.5 44l3 3 6-6" fill="none" stroke="#500724" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <rect className="cc-pop" x="2" y="30" width="14" height="14" rx="3" fill="#fff" style={{ ['--d' as string]: '1.1s' }} />
+      <path className="cc-pop" d="M152 150l8 -14 8 14Z" fill="#ffb3cf" style={{ ['--d' as string]: '1.9s' }} />
+    </svg>
   </span>
 )
 
@@ -151,28 +147,28 @@ const CREW: Member[] = [
   {
     no: '02',
     name: 'Sharathi M',
-    title: 'The Designer',
-    badge: 'Design lead',
-    does: 'Designs the screens people screenshot — UX flows, UI, brand.',
-    hire: ['UI/UX for apps & SaaS', 'Brand identity & posters', 'Design systems', 'Motion & prototypes'],
-    stack: ['Figma', 'Motion', 'Brand', 'UX research'],
-    power: 'Turns “mid” into iconic.',
+    title: 'The Shipper',
+    badge: 'Full-stack',
+    does: 'Builds the app, containerises it and puts it on the internet — herself.',
+    hire: ['React & Flask web apps', 'Real-time features', 'AWS deploys with Docker', 'PWAs that install like apps'],
+    stack: ['React', 'Flask', 'AWS', 'Docker'],
+    power: 'Deploys it before you finish asking.',
     bg: 'linear-gradient(160deg, #500724 0%, #be185d 55%, #ff5c97 100%)',
     glow: '#ff8fb8',
     accent: '#fde047',
     accentInk: '#500724',
     font: { fontFamily: '"Instrument Serif", Georgia, serif', fontStyle: 'italic', letterSpacing: '-0.02em' },
-    object: PENCIL,
+    object: CRATE,
   },
   {
     no: '03',
     name: 'Shyam V',
     title: 'The Cloud Wizard',
-    badge: 'Cloud & AI',
-    does: 'Keeps it fast, online and smart — cloud, DevOps, AI.',
-    hire: ['Cloud setup on AWS', 'CI/CD & DevOps', 'AI agents & LLM apps', 'Scaling & monitoring'],
-    stack: ['AWS', 'Docker', 'LLMs', 'Terraform'],
-    power: 'Fixes the 3 a.m. outage before you wake up.',
+    badge: 'Design & Cloud',
+    does: 'Designs the screens, then keeps them fast and online — UI/UX, cloud, DevOps.',
+    hire: ['UI/UX for apps & SaaS', 'Design systems & prototypes', 'Cloud setup on AWS', 'CI/CD & DevOps'],
+    stack: ['Figma', 'AWS', 'Docker', 'Terraform'],
+    power: 'Pixel-perfect by day, zero-downtime by night.',
     bg: 'linear-gradient(160deg, #021a19 0%, #0f766e 55%, #2dd4bf 100%)',
     glow: '#5eead4',
     accent: '#5eead4',
@@ -318,7 +314,8 @@ export function Team() {
                 // static hit box: never moves, so lifting/tilting the card can't pull it out from under the cursor
                 <div
                   key={c.name}
-                  className="cc-hit relative w-[80vw] max-w-[360px] shrink-0 snap-center md:w-[clamp(280px,25vw,370px)] md:max-w-none"
+                  className="cc-hit relative w-[80vw] max-w-[360px] shrink-0 cursor-pointer snap-center md:w-[clamp(280px,25vw,370px)] md:max-w-none"
+                  onClick={() => flip(i)}
                   style={{ zIndex: isHov ? 5 : pos === 0 ? 3 : 2 }}
                   onPointerEnter={(e) => {
                     if (e.pointerType !== 'mouse') return
@@ -328,7 +325,7 @@ export function Team() {
                   onPointerMove={(e) => e.pointerType === 'mouse' && aim(e.currentTarget, e.clientX, e.clientY)}
                   onPointerLeave={(e) => rest(e.currentTarget)}
                 >
-                  <div className="cc-slot" style={{ ['--rot' as string]: `${rot}deg`, ['--ty' as string]: `${ty}px`, ['--tx' as string]: `${tx}px` }}>
+                  <div className="cc-slot pointer-events-none" style={{ ['--rot' as string]: `${rot}deg`, ['--ty' as string]: `${ty}px`, ['--tx' as string]: `${tx}px` }}>
                     <div data-cc-deal className="[perspective:1300px]">
                       <div data-cc-peek className="[transform-style:preserve-3d]">
                         <CrewCard m={c} flipped={flipped[i]} onFlip={() => flip(i)} />
@@ -361,7 +358,10 @@ function CrewCard({ m, flipped, onFlip }: { m: Member; flipped: boolean; onFlip:
     <div className="cc-tilt">
       <button
         type="button"
-        onClick={onFlip}
+        onClick={(e) => {
+          e.stopPropagation() // keyboard Enter/Space lands here; mouse clicks go to the hit box
+          onFlip()
+        }}
         aria-pressed={flipped}
         aria-label={`${m.name}, ${m.title}. ${flipped ? 'Show front' : 'Show what they do'}`}
         className="cc-flip relative block aspect-[5/7.2] w-full text-left"

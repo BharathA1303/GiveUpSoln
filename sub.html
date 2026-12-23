@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--page-head-->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="author" content="GiveUp Solutions" />
+    <meta name="theme-color" content="#08070c" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/icon-32.png" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/icon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="GiveUp Solutions" />
+    <meta name="application-name" content="GiveUp Solutions" />
+    <meta property="og:image" content="https://giveupsoln.netlify.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_IN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://giveupsoln.netlify.app/og-image.png" />
+    <!-- Hero pieces wait for JS so they can animate in; they show anyway after 4s if JS fails. -->
+    <script>document.documentElement.classList.add('js')</script>
+    <style>
+      html.js [data-hero] { visibility: hidden; animation: hero-fallback 0s 4s forwards; }
+      @keyframes hero-fallback { to { visibility: visible; } }
+    </style>
+  </head>
+  <body>
+    <div id="root"><!--page-app--></div>
+    <script type="module" src="/src/sub/client.tsx"></script>
+  </body>
+</html>
