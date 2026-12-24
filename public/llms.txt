@@ -20,6 +20,11 @@ Email: devbharath2513@gmail.com (or the "Let's Cook" brief form at https://giveu
 - [Home](https://giveupsoln.netlify.app/): who we are, selected work, the crew, a clothesline of client testimonials from those projects and a link to the Let's Cook brief page.
 - [What we do](https://giveupsoln.netlify.app/services/): every service on one page — web apps, mobile apps, AI agents & automation, business growth intelligence, UI/UX design, cloud & DevOps — plus a services FAQ.
 - [Web app development](https://giveupsoln.netlify.app/services/web-app-development/): SaaS products, dashboards, customer portals, e-commerce and marketing websites; process, stack and FAQ.
+- [Mobile app development](https://giveupsoln.netlify.app/services/mobile-app-development/): iOS and Android apps, store launch checklist, process, stack and FAQ.
+- [AI agents & automation](https://giveupsoln.netlify.app/services/ai-agents-automation/): chatbots, copilots and workflow bots with guardrails; how a bot flow works, process, stack and FAQ.
+- [Business growth intelligence](https://giveupsoln.netlify.app/services/business-growth-intelligence/): dashboards, funnels and the data-to-decision loop; process, stack and FAQ.
+- [UI/UX design](https://giveupsoln.netlify.app/services/ui-ux-design/): wireframes to final UI, design systems, process, tools and FAQ.
+- [Cloud & DevOps](https://giveupsoln.netlify.app/services/cloud-devops/): AWS and Google Cloud setup, CI/CD pipelines, monitoring, backups, process, stack and FAQ.
 - [Our work](https://giveupsoln.netlify.app/work/): case studies of five shipped products with the brief, what we built, results and tech stack.
 - [Who's behind](https://giveupsoln.netlify.app/team/): the three people who build everything — roles, experience, projects, skills and links.
 - [Let's Cook — start a project](https://giveupsoln.netlify.app/lets-cook/): the project brief form on its own page. Pick what you need, budget and timeline, describe the idea; a reply within 24 hours. Also lists WhatsApp, phone and email.
@@ -28,12 +33,12 @@ Email: devbharath2513@gmail.com (or the "Let's Cook" brief form at https://giveu
 ## Services
 
 - Web apps: websites, SaaS products, dashboards, customer portals, e-commerce (React, Node, Python/Flask/FastAPI, TypeScript, Three.js). Details: https://giveupsoln.netlify.app/services/web-app-development/
-- Mobile apps: iOS and Android
-- AI agents & automation: chatbots, copilots, RAG / LLM apps, n8n and custom workflows
-- Business growth intelligence: analytics dashboards, AI-driven business insights, sales and customer data analysis, growth strategy
+- Mobile apps: iOS and Android apps with React Native and Flutter, store launch and updates. Details: https://giveupsoln.netlify.app/services/mobile-app-development/
+- AI agents & automation: chatbots, copilots, RAG / LLM apps, n8n and custom workflows, with human approval steps. Details: https://giveupsoln.netlify.app/services/ai-agents-automation/
+- Business growth intelligence: analytics dashboards, AI-driven business insights, sales and customer data analysis, growth strategy. Details: https://giveupsoln.netlify.app/services/business-growth-intelligence/
 - Growth & ads: data-driven Google and Meta ad campaigns
-- UI / UX design: user flows, interfaces, prototypes, design systems, brand identity and creatives
-- Cloud & DevOps: AWS setup, CI/CD, Docker, deploys, scaling and monitoring
+- UI / UX design: user flows, interfaces, prototypes, design systems, brand identity and creatives. Details: https://giveupsoln.netlify.app/services/ui-ux-design/
+- Cloud & DevOps: AWS setup, CI/CD, Docker, deploys, scaling, monitoring and tested backups. Details: https://giveupsoln.netlify.app/services/cloud-devops/
 All services: https://giveupsoln.netlify.app/services/
 
 ## Selected work

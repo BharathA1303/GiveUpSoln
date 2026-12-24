@@ -263,3 +263,46 @@
   .wk-stampwrap:hover .wk-duo, .wk-stampwrap:focus-visible .wk-duo { filter: none; }
   .wk-stampwrap:hover .wk-ink, .wk-stampwrap:focus-visible .wk-ink { opacity: 0; }
 }
+
+/* ---------- Mobile apps page ---------- */
+@keyframes mb-note { 0% { transform: translate3d(0, -140%, 0); opacity: 0; } 12%, 80% { transform: none; opacity: 1; } 100% { transform: translate3d(0, -140%, 0); opacity: 0; } }
+.mb-note { animation: mb-note 3.4s cubic-bezier(.2, .8, .2, 1) both; animation-delay: 0.5s; }
+@keyframes mb-open { from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.98); } to { opacity: 1; transform: none; } }
+.mb-open { animation: mb-open 0.6s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes mb-jiggle { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+.mb-jiggle { animation: mb-jiggle 0.32s ease-in-out infinite; }
+.mb-paused * { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) { .mb-note, .mb-open, .mb-jiggle { animation: none; } }
+
+/* ---------- AI agents page ---------- */
+@keyframes ai-pop { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); } to { opacity: 1; transform: none; } }
+.ai-pop { animation: ai-pop 0.45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes ai-dot { 0%, 60%, 100% { transform: translateY(0); opacity: 0.5; } 30% { transform: translateY(-4px); opacity: 1; } }
+.ai-dot { animation: ai-dot 1s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ai-pop, .ai-dot { animation: none; } }
+
+/* ---------- UI / UX design page ---------- */
+.ux-dots { background-image: radial-gradient(rgb(11 11 16 / 0.12) 1px, transparent 1.4px); background-size: 22px 22px; }
+.ux-dots-dark { background-image: radial-gradient(rgb(255 255 255 / 0.08) 1px, transparent 1.4px); background-size: 22px 22px; }
+@keyframes ux-c1 { 0%, 100% { transform: translate(48cqw, 60cqh); } 30% { transform: translate(30cqw, 66cqh); } 55% { transform: translate(36cqw, 30cqh); } 80% { transform: translate(60cqw, 44cqh); } }
+@keyframes ux-c2 { 0%, 100% { transform: translate(56cqw, 76cqh); } 35% { transform: translate(62cqw, 46cqh); } 65% { transform: translate(50cqw, 22cqh); } }
+.ux-c1 { animation: ux-c1 9s cubic-bezier(.6, 0, .3, 1) infinite; }
+.ux-c2 { animation: ux-c2 11s cubic-bezier(.6, 0, .3, 1) infinite; }
+@keyframes ux-comment { 0%, 20% { opacity: 0; transform: translateY(8px) scale(.95); } 28%, 85% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: translateY(-4px); } }
+.ux-comment { animation: ux-comment 9s ease-in-out infinite; }
+@keyframes ux-btn { 0%, 55% { transform: none; } 62% { transform: scale(.94); } 70%, 100% { transform: none; } }
+.ux-btn { animation: ux-btn 9s ease-in-out infinite; }
+@keyframes ux-dash { to { stroke-dashoffset: -24; } }
+.ux-dash { animation: ux-dash 1s linear infinite; }
+@keyframes ux-tap { 0% { transform: scale(.6); opacity: 1; } 100% { transform: scale(1.8); opacity: 0; } }
+.ux-tap { animation: ux-tap 1.6s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ux-c1, .ux-c2, .ux-comment, .ux-btn, .ux-dash, .ux-tap { animation: none; } .ux-comment { opacity: 1; } }
+
+/* ---------- cloud & devops */
+@keyframes cd-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.cd-in { animation: cd-in .45s cubic-bezier(.16, 1, .3, 1) both; }
+@keyframes cd-led { 0%, 100% { opacity: 1; } 50% { opacity: .25; } }
+.cd-led { animation: cd-led 1.2s steps(2, jump-none) infinite; }
+.cd-node { transition: background-color .4s, border-color .4s, color .4s, transform .5s cubic-bezier(.34, 1.56, .64, 1); }
+.cd-stage.is-on .cd-node { background-color: #0f766e; border-color: #0f766e; color: #fff; transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .cd-in, .cd-led { animation: none; } }

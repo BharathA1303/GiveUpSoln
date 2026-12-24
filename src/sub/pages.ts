@@ -26,40 +26,45 @@ export const SERVICES: PageMeta[] = [
     path: '/services/mobile-app-development/',
     label: 'Mobile Apps',
     title: 'Mobile App Development Company in Chennai — GiveUp Solutions',
-    description: 'iOS and Android app development in Chennai by GiveUp Solutions.',
-    ready: false,
+    description:
+      'GiveUp Solutions builds iOS and Android apps in Chennai from one codebase with Flutter or React Native: ordering, booking, learning, team and loyalty apps, launched on the App Store and Play Store for you.',
+    ready: true,
   },
   {
     slug: 'ai-agents-automation',
     path: '/services/ai-agents-automation/',
     label: 'AI Agents & Automation',
     title: 'AI Agents & Automation in Chennai — GiveUp Solutions',
-    description: 'AI chatbots, agents and workflow automation by GiveUp Solutions, Chennai.',
-    ready: false,
+    description:
+      'GiveUp Solutions builds AI agents and automation in Chennai: WhatsApp and website chatbots, lead qualifiers, document search (RAG) and n8n or Zapier workflows that connect your tools, with humans in the loop.',
+    ready: true,
   },
   {
     slug: 'business-growth-intelligence',
     path: '/services/business-growth-intelligence/',
     label: 'Growth Intelligence',
     title: 'Business Growth Intelligence in Chennai — GiveUp Solutions',
-    description: 'Analytics dashboards, AI insights and data-driven marketing by GiveUp Solutions, Chennai.',
-    ready: false,
+    description:
+      'GiveUp Solutions sets up business growth intelligence in Chennai: GA4 and conversion tracking, KPI dashboards, Google and Meta ads measured to the sale, SEO and weekly plain-English AI insights.',
+    ready: true,
   },
   {
     slug: 'ui-ux-design',
     path: '/services/ui-ux-design/',
     label: 'UI / UX Design',
     title: 'UI / UX Design Studio in Chennai — GiveUp Solutions',
-    description: 'User research, interface design and design systems by GiveUp Solutions, Chennai.',
-    ready: false,
+    description:
+      'GiveUp Solutions is a UI/UX design studio in Chennai: user research, wireframes, polished UI, clickable prototypes, design systems and brand creatives in Figma, designed by the same crew that builds the product.',
+    ready: true,
   },
   {
     slug: 'cloud-devops',
     path: '/services/cloud-devops/',
     label: 'Cloud & DevOps',
     title: 'Cloud & DevOps Services in Chennai — GiveUp Solutions',
-    description: 'AWS, CI/CD, Docker and scaling by GiveUp Solutions, Chennai.',
-    ready: false,
+    description:
+      'Cloud and DevOps in Chennai: AWS and Google Cloud setup, CI/CD pipelines, Docker, monitoring and tested backups by GiveUp Solutions.',
+    ready: true,
   },
 ]
 

@@ -2,6 +2,11 @@ import { renderToString } from 'react-dom/server'
 import { SubApp, VIEWS } from './App'
 import { PAGES, SERVICES, SITE, type PageMeta } from './pages'
 import { FAQ as WEB_FAQ } from './services/WebApps'
+import { FAQ as MOBILE_FAQ } from './services/MobileApps'
+import { FAQ as CLOUD_FAQ } from './services/CloudDevops'
+import { FAQ as UX_FAQ } from './services/UiUxDesign'
+import { FAQ as GROWTH_FAQ } from './services/GrowthIntel'
+import { FAQ as AI_FAQ } from './services/AiAgents'
 import { FAQ as HUB_FAQ } from './services/WhatWeDo'
 import { COOK_FAQ } from './cook/LetsCookPage'
 import { CREW } from './team/TeamPage'
@@ -10,6 +15,11 @@ import { WORK } from './work/WorkPage'
 const FAQS: Record<string, { q: string; a: string }[]> = {
   services: HUB_FAQ,
   'web-app-development': WEB_FAQ,
+  'mobile-app-development': MOBILE_FAQ,
+  'cloud-devops': CLOUD_FAQ,
+  'ui-ux-design': UX_FAQ,
+  'business-growth-intelligence': GROWTH_FAQ,
+  'ai-agents-automation': AI_FAQ,
   'lets-cook': COOK_FAQ,
 }
 
