@@ -90,6 +90,8 @@ export function Work() {
   const root = useRef<HTMLElement>(null)
   const [active, setActive] = useState(0) // deck index: 0 = intro, 1..N = projects, N+1 = outro
   const activeRef = useRef(0)
+  const [open, setOpen] = useState(false) // has the manifesto's zipper fully opened over us?
+  const openRef = useRef(false)
   const N = projects.length
 
   useGSAP(
@@ -117,6 +119,11 @@ export function Work() {
         defaults: { ease: 'none' },
         // which card is "up" — read from the (scrub-smoothed) timeline itself
         onUpdate: () => {
+          const o = tl.time() >= PRE - 0.02
+          if (o !== openRef.current) {
+            openRef.current = o
+            setOpen(o)
+          }
           const i = gsap.utils.clamp(0, M - 1, Math.round(tl.time() - PRE - HOLD))
           if (i !== activeRef.current) {
             activeRef.current = i
@@ -171,73 +178,12 @@ export function Work() {
       <section ref={root} id="our-work" aria-labelledby="work-title" className="relative h-svh overflow-hidden bg-[#08070c] text-white">
         {/* deck */}
         <div className="absolute inset-x-3 top-[11svh] bottom-[9svh] md:inset-x-[3vw] md:top-[13svh] md:bottom-[9svh]">
-          {/* ---------- intro ---------- */}
+          {/* ---------- intro: light card, centred headline ---------- */}
           <div
             data-card
-            className={`wk-card wk-intro absolute inset-0 overflow-hidden rounded-[22px] bg-[#100c1a] will-change-transform md:rounded-[30px] ${active <= 1 ? 'is-top' : ''}`}
+            className={`wk-card wk-intro wk-cream absolute inset-0 overflow-hidden rounded-[22px] text-[#16150f] will-change-transform md:rounded-[30px] ${active <= 1 ? 'is-top' : ''}`}
           >
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(50%_60%_at_20%_80%,rgb(124_58_237/0.35),transparent_70%),radial-gradient(40%_50%_at_90%_10%,rgb(255_90_54/0.25),transparent_70%)]" />
-            {/* live shuffling mini-deck */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute top-[9%] right-[6%] aspect-[3/4] w-[34%] max-w-[150px] md:top-1/2 md:right-[9%] md:w-[22%] md:max-w-[300px] md:-translate-y-1/2"
-            >
-              {projects.map((p, k) => {
-                const sk = SKIN[p.name]
-                return (
-                  <div
-                    key={p.name}
-                    className="shuffle-card absolute inset-0 flex flex-col justify-between rounded-[14%_14%_14%_14%/10%_10%_10%_10%] p-[9%] shadow-[0_18px_40px_-18px_rgb(0_0_0/0.9)]"
-                    style={{ background: sk.bg, color: sk.fg, animationDelay: `${-k * 2}s` }}
-                  >
-                    <div className="flex items-center justify-between font-mono text-[clamp(7px,0.75vw,11px)] font-bold tracking-[0.12em] opacity-75">
-                      <span>DROP {pad(k + 1)}</span>
-                      <Sparkle className="size-[1.2em]" />
-                    </div>
-                    <div>
-                      <p className="display text-[clamp(1rem,2.3vw,2.3rem)] leading-[0.9]">{p.name.split(' ')[0]}</p>
-                      <p
-                        className="mt-[6%] rounded-[0.3em] px-[0.35em] py-[0.15em] text-[clamp(7px,0.8vw,12px)] leading-tight font-semibold"
-                        style={{ background: sk.accent, color: sk.onAccent }}
-                      >
-                        {p.hook}
-                      </p>
-                    </div>
-                  </div>
-                )
-              })}
-              <span className="absolute -bottom-[14%] left-1/2 -translate-x-1/2 font-mono text-[9px] tracking-[0.25em] whitespace-nowrap text-white/45 uppercase md:text-[10px]">
-                shuffling
-                <span className="dots-loop" />
-              </span>
-            </div>
-
-            <div className="relative flex h-full flex-col justify-between p-6 md:p-12">
-              <p className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase md:text-[11px]">Selected work · {pad(N)} drops</p>
-              <div>
-                <h2 id="work-title" className="display text-[clamp(3rem,10vw,10rem)]">
-                  Shipped,
-                  <br />
-                  <span className="txt-grad">not shelved.</span>
-                </h2>
-                <p className="mt-5 max-w-[40ch] text-[14px] leading-[1.6] text-white/60 md:text-[16px]">
-                  Real products, real users, zero dusty side projects. Keep scrolling — the deck deals itself.
-                </p>
-              </div>
-              {/* the deck preview */}
-              <div className="flex flex-wrap gap-2">
-                {projects.map((p, i) => (
-                  <span
-                    key={p.name}
-                    className="flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold md:text-[12px]"
-                    style={{ background: SKIN[p.name].bg, color: SKIN[p.name].fg, rotate: `${TILT[i % 3] / 2}deg` }}
-                  >
-                    <span className="font-mono opacity-60">{pad(i + 1)}</span>
-                    {p.name.split(' ').slice(0, 2).join(' ')}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <IntroStage live={active <= 1} open={open} n={N} />
             <div data-shade className="pointer-events-none absolute inset-0 bg-black opacity-0" />
           </div>
 
@@ -509,6 +455,102 @@ function OutroSlot({ live }: { live: boolean }) {
             </div>
           </div>
         </div>
+      </div>
+    </div>
+  )
+}
+
+/* ---------- intro: one big centred headline on a drifting colour wash ---------- */
+function IntroStage({ live, open, n }: { live: boolean; open: boolean; n: number }) {
+  const stage = useRef<HTMLDivElement>(null)
+  const tlRef = useRef<gsap.core.Timeline | null>(null)
+
+  useGSAP(
+    () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const q = gsap.utils.selector(stage)
+      const tl = gsap.timeline({ paused: true })
+      tl.fromTo(q('[data-eb]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, 0)
+        .fromTo(q('[data-w]'), { yPercent: 115, rotation: 4 }, { yPercent: 0, rotation: 0, duration: 0.9, ease: 'power4.out', stagger: 0.09 }, 0.1)
+        .fromTo(q('[data-strike]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.55, ease: 'power2.inOut' }, 0.85)
+        .fromTo(q('[data-dim]'), { opacity: 1 }, { opacity: 0.3, duration: 0.5 }, 0.95)
+        .fromTo(q('[data-dot]'), { scale: 0 }, { scale: 1, duration: 0.45, ease: 'back.out(3)' }, 1.15)
+        .fromTo(q('[data-tag]'), { autoAlpha: 0, scale: 0.4, rotation: -30 }, { autoAlpha: 1, scale: 1, rotation: 8, duration: 0.55, ease: 'back.out(2.2)' }, 1.35)
+        .fromTo(q('[data-copy]'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.1 }, 1.4)
+      tlRef.current = tl
+      return () => { tlRef.current = null }
+    },
+    { scope: stage },
+  )
+
+  // play only once the zipper above has fully opened, while this card is on top and on screen;
+  // hide again (back to the start) when the zipper closes or the card leaves the screen
+  const [seen, setSeen] = useState(false)
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.35 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+  useEffect(() => {
+    const tl = tlRef.current
+    if (!tl) return
+    if (open && live && seen) tl.restart()
+    else if (!open || !seen) tl.pause(0)
+  }, [open, live, seen])
+
+  return (
+    <div ref={stage} className="relative h-full">
+      {/* drifting colour wash */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <span className="wk-blob absolute -top-[25%] -left-[15%] size-[75vmax] bg-[radial-gradient(closest-side,rgb(167_139_250/0.38),transparent)] [animation-duration:19s]" />
+        <span className="wk-blob absolute -right-[18%] -bottom-[35%] size-[70vmax] bg-[radial-gradient(closest-side,rgb(255_170_120/0.38),transparent)] [animation-delay:-6s] [animation-duration:23s]" />
+        <span className="wk-blob absolute top-[5%] -right-[20%] size-[55vmax] bg-[radial-gradient(closest-side,rgb(125_190_255/0.36),transparent)] [animation-delay:-11s] [animation-duration:21s]" />
+        <span className="wk-blob absolute -bottom-[30%] -left-[10%] size-[55vmax] bg-[radial-gradient(closest-side,rgb(150_230_180/0.32),transparent)] [animation-delay:-3s] [animation-duration:25s]" />
+      </div>
+
+      <div className="relative flex h-full flex-col items-center justify-center px-5 text-center md:px-12">
+        <p data-eb className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.25em] text-[#16150f]/60 uppercase md:text-[11px]">
+          <span className="h-px w-6 bg-[#1d4ed8]" />
+          Selected work · {pad(n)} drops
+          <span className="h-px w-6 bg-[#1d4ed8]" />
+        </p>
+
+        <h2 id="work-title" className="display relative mt-6 text-[clamp(3.6rem,24vw,8rem)] leading-[0.9] md:mt-8 md:text-[clamp(5rem,12.5vw,13.5rem)]">
+          <span className="block overflow-hidden pb-[0.06em]">
+            <span data-w className="inline-block">Shipped,</span>
+          </span>
+          <span className="block overflow-hidden pb-[0.1em] whitespace-nowrap">
+            <span data-w className="inline-block text-[#1d4ed8] max-md:block md:mr-[0.2em]">not</span>
+            <span data-w className="relative inline-block">
+              <span data-dim>shelved</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 300 40"
+                preserveAspectRatio="none"
+                className="pointer-events-none absolute top-[44%] left-[-4%] h-[0.22em] w-[108%] overflow-visible text-[#e5484d]"
+              >
+                <path data-strike pathLength={1} strokeDasharray="1" d="M4 26 C60 10 110 30 160 18 S250 8 296 16" fill="none" stroke="currentColor" strokeWidth="14" strokeLinecap="round" />
+              </svg>
+            </span>
+            <span data-dot className="ml-[0.04em] inline-block size-[0.17em] rounded-full bg-[#e5484d] align-baseline" />
+          </span>
+          <span
+            data-tag
+            className="absolute -top-[4%] right-0 rounded-full md:-top-[6%] bg-[#1d4ed8] px-[0.8em] py-[0.45em] font-mono text-[max(10px,0.075em)] font-bold tracking-[0.14em] text-white uppercase shadow-[0_10px_24px_-10px_rgb(29_78_216/0.7)] md:-right-[6%]"
+          >
+            {n} for {n} shipped
+          </span>
+        </h2>
+
+        <p data-copy className="mt-6 max-w-[44ch] text-[15px] leading-[1.6] text-[#16150f]/70 md:mt-8 md:text-[18px]">
+          Real products with real users. Nothing left on the shelf.
+        </p>
+        <p data-copy className="mt-6 flex items-center gap-2 font-mono text-[10px] tracking-[0.22em] text-[#16150f]/45 uppercase md:mt-10 md:text-[11px]">
+          Keep scrolling to open each one
+          <span className="wk-nudge inline-block">&darr;</span>
+        </p>
       </div>
     </div>
   )

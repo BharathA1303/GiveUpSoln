@@ -771,22 +771,24 @@ body {
 }
 
 
-/* Drop Deck intro — shuffling mini-deck (transform + z-index only) */
-@keyframes shuffle {
-  0% { transform: none; z-index: 50; }
-  7% { transform: translate(78%, -8%) rotate(16deg); z-index: 50; }
-  11% { transform: translate(70%, -10%) rotate(12deg); z-index: 0; }
-  20% { transform: translate(-22%, -16%) rotate(-10deg) scale(0.84); z-index: 10; }
-  40% { transform: translate(-16%, -12%) rotate(-7deg) scale(0.88); z-index: 20; }
-  60% { transform: translate(-10%, -8%) rotate(-4deg) scale(0.92); z-index: 30; }
-  80% { transform: translate(-5%, -4%) rotate(-2deg) scale(0.96); z-index: 40; }
-  100% { transform: none; z-index: 50; }
+/* Drop Deck intro — light card, centred headline on a drifting colour wash */
+@keyframes wk-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(8%, -6%, 0) scale(1.08); }
+  100% { transform: translate3d(-6%, 5%, 0) scale(0.96); }
 }
-.shuffle-card { animation: shuffle 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; will-change: transform; }
-@keyframes dots-loop { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
-.dots-loop::after { content: ""; animation: dots-loop 1.4s steps(1) infinite; }
-.wk-intro:not(.is-top) * { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) { .shuffle-card, .dots-loop::after { animation: none; } }
+.wk-blob { border-radius: 9999px; animation: wk-drift 20s ease-in-out infinite alternate; will-change: transform; }
+@keyframes wk-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+.wk-nudge { animation: wk-nudge 1.6s ease-in-out infinite; }
+.wk-intro:not(.is-top) .wk-blob, .wk-intro:not(.is-top) .wk-nudge { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .wk-blob, .wk-nudge { animation: none; } }
+.wk-cream {
+  background-color: #f6f1e7;
+  background-image:
+    linear-gradient(rgb(22 21 15 / 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(22 21 15 / 0.05) 1px, transparent 1px);
+  background-size: 34px 34px;
+}
 
 
 /* ---------- Let's Cook — "Press what you need" keyboard (no loops) ---------- */
