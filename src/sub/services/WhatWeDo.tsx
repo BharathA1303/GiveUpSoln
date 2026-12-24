@@ -774,7 +774,7 @@ export function WhatWeDo({ footer }: { footer: ReactNode }) {
     <div ref={root}>
       <main>
         {/* ============================== HERO */}
-        <section data-sec="hero" className="relative h-svh min-h-[580px] overflow-hidden bg-[#08070c] text-white">
+        <section data-sec="hero" className="relative h-stage min-h-[580px] overflow-hidden bg-[#08070c] text-white">
           <div className="sp-grid-bg pointer-events-none absolute inset-0" />
           <div className="pointer-events-none absolute top-1/2 left-1/2 size-[70vmax] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(closest-side,rgb(109_40_217/0.45),transparent)]" />
 

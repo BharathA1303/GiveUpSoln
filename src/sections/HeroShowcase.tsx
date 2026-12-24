@@ -103,12 +103,13 @@ export function HeroShowcase() {
           /* Where the card sits inside the hero */
           // Space-aware placement for small screens (desktop values untouched)
           const mobileFit = () => {
-            const vh = window.innerHeight
+            const vh = window.innerHeight // what's visible right now
+            const stageH = anchor.parentElement?.offsetHeight || vh // the ring box clears the browser bar
             const top = lower.offsetTop + lower.offsetHeight + 20 // under the buttons
             const room = Math.max(120, vh - top - 16)
             const cardH = cards[0].offsetHeight || 300
             const scale = Math.min(0.66, room / cardH)
-            return { scale, y: top + room / 2 - vh / 2 }
+            return { scale, y: top + room / 2 - stageH / 2 }
           }
 
           const heroCard = desktop
@@ -270,7 +271,7 @@ export function HeroShowcase() {
       ref={root}
       id="top"
       aria-label="GiveUp Solutions"
-      className="relative h-svh w-full overflow-hidden bg-paper"
+      className="relative h-stage w-full overflow-hidden bg-paper"
     >
       {/* ---------- Kinetic marquee behind the ring ---------- */}
       <div data-marquee aria-hidden="true" className="invisible absolute inset-x-0 top-1/2 z-[1] -translate-y-1/2">
@@ -337,7 +338,7 @@ export function HeroShowcase() {
 
           <div
             data-lower
-            className="absolute top-[44%] left-[6%] max-w-[88%] md:top-auto md:bottom-[13%] md:left-[8.5%] md:max-w-[400px]"
+            className="absolute top-[36%] left-[6%] max-w-[88%] max-[380px]:top-[38%] md:top-auto md:bottom-[13%] md:left-[8.5%] md:max-w-[400px]"
           >
             <p data-in className="text-[14px] leading-[1.55] text-white/85 max-[380px]:text-[13px] md:text-[15px]">
               You bring the wild idea. We turn it into a real product — designed, engineered and shipped across
@@ -378,7 +379,7 @@ export function HeroShowcase() {
 
       {/* ---------- 3D service ring (card 0 lives in the hero) ---------- */}
       <div
-        className="pointer-events-none absolute inset-0 z-[3] grid place-items-center"
+        className="pointer-events-none absolute inset-x-0 top-0 bottom-[var(--ui-gap)] z-[3] grid place-items-center"
         style={{ perspective: '1500px' }}
       >
         <div data-anchor className="relative will-change-transform" style={{ transformStyle: 'preserve-3d' }}>
@@ -386,7 +387,7 @@ export function HeroShowcase() {
             <ul
               data-ring
               aria-label="What we do"
-              className="relative h-[calc(var(--card-w)*1.36)] w-[var(--card-w)] [--card-w:clamp(230px,23vw,340px)]"
+              className="relative h-[calc(var(--card-w)*1.36)] w-[var(--card-w)] [--card-w:clamp(230px,23vw,340px)] max-md:[--card-w:clamp(230px,64vw,280px)]"
               style={{ transformStyle: 'preserve-3d' }}
               onClickCapture={(e) => {
                 const li = (e.target as HTMLElement).closest('[data-card]')
@@ -414,7 +415,7 @@ export function HeroShowcase() {
       </div>
 
       {/* ---------- CTA under the ring ---------- */}
-      <div className="absolute inset-x-0 bottom-[6vh] z-[4] flex justify-center">
+      <div className="absolute inset-x-0 bottom-[calc(var(--ui-gap)+6svh)] z-[4] flex justify-center">
         <a
           data-explore
           href="#our-work"

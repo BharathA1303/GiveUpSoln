@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MouseEvent } from 'react'
 import { gsap, ScrollTrigger, useGSAP } from '../lib/gsap'
 import { scroller } from '../lib/useSmoothScroll'
+import { Mark } from './Mark'
 
 const links = [
   { label: 'What we Do', href: '/services/' },
@@ -40,6 +41,7 @@ export function scrollToHash(href: string, duration = 1.6) {
 /** Sections the phone pill can name, in page order. */
 const SPOTS = [
   { id: 'top', label: 'Home' },
+  { id: 'what-we-do', label: 'What we Do' }, // not an element: the ring phase of the pinned hero
   { id: 'manifesto', label: 'Our Promise' },
   { id: 'our-work', label: 'Our Work' },
   { id: 'lets-cook', label: 'Let’s Cook' },
@@ -59,7 +61,16 @@ export function Navbar() {
       raf = 0
       const line = window.innerHeight * 0.35
       let idx = 0
+      const hero = ScrollTrigger.getById('hero')
+      const pm = document.getElementById('manifesto')
+      const promise = (pm?.parentElement?.classList.contains('pin-spacer') ? pm.parentElement : pm)?.getBoundingClientRect()
       SPOTS.forEach((s, i) => {
+        if (s.id === 'what-we-do') {
+          if (hero && hero.progress > 0.3) idx = i
+          return
+        }
+        // Our Work is parked UNDER the zipper scene — only name it once the zip has opened
+        if (s.id === 'our-work' && promise && promise.bottom > window.innerHeight + 2) return
         const el = document.getElementById(s.id)
         if (!el) return
         // pinned sections live inside a pin-spacer — measure the spacer
@@ -124,26 +135,16 @@ export function Navbar() {
         aria-label="Primary"
         className="nav-pill pointer-events-auto flex items-center gap-0.5 rounded-full p-1.5 text-[13px] font-medium backdrop-blur-xl md:text-sm"
       >
-        {/* phones: menu toggle (desktop/tablet never see it) */}
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((o) => !o)}
-          className="flex items-center gap-2.5 rounded-full py-2 pr-4 pl-3 outline-none focus-visible:ring-2 focus-visible:ring-white/60 sm:hidden"
+        {/* phones: logo · "you are here" · menu — one tidy, balanced pill */}
+        <a
+          href="#top"
+          onClick={pick}
+          aria-label="GiveUp Solutions — back to top"
+          className="flex items-center rounded-full py-1 pr-1 pl-2 sm:hidden"
         >
-          <span className="burger relative block h-[10px] w-4" data-open={open}>
-            <span className="absolute inset-x-0 top-0 h-[1.5px] rounded-full bg-current" />
-            <span className="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full bg-current" />
-          </span>
-          <span className="h-3.5 w-px bg-current opacity-25" />
-          <span className="relative flex h-[18px] min-w-[96px] items-center overflow-hidden font-mono text-[11px] font-medium tracking-[0.16em] uppercase">
-            <span key={open ? 'menu' : here} className="here-roll whitespace-nowrap">
-              {open ? 'Close' : SPOTS[here].label}
-            </span>
-          </span>
-        </button>
+          <Mark className="h-[24px]" />
+        </a>
+        <PhoneToggle open={open} label={SPOTS[here].label} controls="mobile-menu" onToggle={() => setOpen((o) => !o)} />
 
         {links.map((l) => (
           <a
@@ -157,9 +158,10 @@ export function Navbar() {
         ))}
         <a
           href="/lets-cook/"
-          className="nav-cta ml-1 hidden rounded-full px-4 py-2 transition-transform duration-300 hover:scale-[1.03] sm:block md:px-5"
+          className="nav-cta group ml-1 hidden items-center gap-1.5 rounded-full px-4 py-2 sm:flex md:px-5"
         >
           Let&apos;s Cook
+          <span aria-hidden="true" className="text-[0.85em] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
         </a>
       </nav>
 
@@ -171,7 +173,8 @@ export function Navbar() {
         aria-hidden={!open}
       >
         {links.map((l, i) => {
-          const active = (l.href === '/work/' && SPOTS[here].id === 'our-work') || (l.href === '/team/' && SPOTS[here].id === 'whos-behind')
+          const id = SPOTS[here].id
+          const active = (l.href === '/services/' && id === 'what-we-do') || (l.href === '/work/' && id === 'our-work') || (l.href === '/team/' && id === 'whos-behind')
           return (
             <a
               key={l.href}
@@ -210,5 +213,38 @@ export function Navbar() {
         </a>
       </div>
     </header>
+  )
+}
+
+/**
+ * Phone-only menu toggle shared by the homepage and sub-page navs:
+ * a fixed-width "you are here" label (so the pill never jitters as it rolls)
+ * followed by a round burger button on the right edge.
+ */
+export function PhoneToggle({ open, label, controls, onToggle }: { open: boolean; label: string; controls: string; onToggle: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-expanded={open}
+      aria-controls={controls}
+      aria-label={open ? 'Close menu' : `Open menu — now viewing ${label}`}
+      onClick={onToggle}
+      className="flex items-center gap-3 rounded-full py-0.5 pr-0.5 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-current/60 sm:hidden"
+    >
+      <span className="flex w-[112px] items-center gap-2">
+        <span className="nav-here-dot size-1.5 shrink-0 rounded-full" />
+        <span className="relative flex h-[18px] min-w-0 flex-1 items-center overflow-hidden font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase">
+          <span key={open ? 'menu' : label} className="here-roll truncate">
+            {open ? 'Close' : label}
+          </span>
+        </span>
+      </span>
+      <span className="nav-burger-btn grid size-9 shrink-0 place-items-center rounded-full">
+        <span className="burger relative block h-[10px] w-4" data-open={open}>
+          <span className="absolute inset-x-0 top-0 h-[1.5px] rounded-full bg-current" />
+          <span className="absolute inset-x-0 bottom-0 h-[1.5px] rounded-full bg-current" />
+        </span>
+      </span>
+    </button>
   )
 }

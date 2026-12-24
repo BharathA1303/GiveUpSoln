@@ -175,9 +175,9 @@ export function Work() {
 
   return (
     <div className="relative">
-      <section ref={root} id="our-work" aria-labelledby="work-title" className="relative h-svh overflow-hidden bg-[#08070c] text-white">
+      <section ref={root} id="our-work" aria-labelledby="work-title" className="relative h-stage overflow-hidden bg-[#08070c] text-white">
         {/* deck */}
-        <div className="absolute inset-x-3 top-[11svh] bottom-[9svh] md:inset-x-[3vw] md:top-[13svh] md:bottom-[9svh]">
+        <div className="absolute inset-x-3 top-[11svh] bottom-[calc(var(--ui-gap)+7svh)] md:inset-x-[3vw] md:top-[13svh] md:bottom-[9svh]">
           {/* ---------- intro: light card, centred headline ---------- */}
           <div
             data-card

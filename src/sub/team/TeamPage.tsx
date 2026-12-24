@@ -519,7 +519,7 @@ export function TeamPage({ footer }: { footer: ReactNode }) {
       <main className="overflow-x-clip">
         {/* ============================== COVER → CONTENTS (pinned, the cover swings open) */}
         <section aria-label="The Crew Issue — cover and contents" className="relative">
-          <div data-stage className="relative h-svh overflow-hidden bg-[#121014] [perspective:2200px]">
+          <div data-stage className="relative h-stage overflow-hidden bg-[#121014] [perspective:2200px]">
             {/* contents page, underneath */}
             <div data-contents className="absolute inset-0 flex flex-col justify-center overflow-hidden px-[5%] pt-[72px] pb-5 md:pt-24" style={{ color: PAPER }}>
               <span aria-hidden="true" className="tm-dots pointer-events-none absolute inset-0 text-white opacity-[0.06]" />

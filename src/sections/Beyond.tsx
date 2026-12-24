@@ -130,7 +130,7 @@ export function Beyond() {
   )
 
   return (
-    <section ref={root} id="manifesto" aria-labelledby="beyond-title" className="relative z-10 -mt-[30px] h-svh overflow-hidden rounded-t-[30px] text-white">
+    <section ref={root} id="manifesto" aria-labelledby="beyond-title" className="relative z-10 -mt-[30px] h-stage overflow-hidden rounded-t-[30px] text-white">
       {/* ================= the cover (gets unzipped) ================= */}
       <div data-cover data-gone className="absolute inset-0 overflow-hidden bg-[#150834]">
         {/* fabric: soft light + woven texture + stitched hem */}
@@ -220,7 +220,7 @@ export function Beyond() {
         </div>
 
         {/* right flap: the pull counter */}
-        <div data-right className="absolute right-[6%] bottom-[11%] text-right md:top-1/2 md:bottom-auto md:w-[min(38%,560px)] md:-translate-y-1/2">
+        <div data-right className="absolute right-[6%] bottom-[calc(var(--ui-gap)+9svh)] text-right md:top-1/2 md:bottom-auto md:w-[min(38%,560px)] md:-translate-y-1/2">
           <p data-fade className="font-mono text-[10px] tracking-[0.25em] text-white/50 uppercase md:text-[11px]">
             Unzipping · our work
           </p>
