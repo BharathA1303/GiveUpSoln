@@ -4,7 +4,6 @@ import { useRef, type CSSProperties, type MouseEvent, type ReactNode } from 'rea
 import { gsap, ScrollTrigger, useGSAP } from '../../lib/gsap'
 import { setNavTheme, type NavTheme } from '../../lib/navTheme'
 import { scroller } from '../../lib/useSmoothScroll'
-import { Sparkle } from '../../components/Sparkle'
 import { Arrow, Eyebrow, Line } from '../kit'
 import { SERVICES, hrefOf } from '../pages'
 import { MOCKS } from './mocks'
@@ -130,64 +129,163 @@ function Flip({ text, className = '', holo }: { text: string; className?: string
   )
 }
 
-/** the booster pack + the five holo cards that burst out of it */
-function Pack() {
-  return (
-    <div data-hero data-stage className="relative mx-auto h-[300px] w-full max-w-[720px] sm:h-[420px] lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:h-[620px] lg:self-center">
-      <div data-fan className="absolute inset-0">
-        {WORK.map((w, i) => (
-          <a
-            key={w.slug}
-            href={`#${w.slug}`}
-            onClick={jump}
-            data-card={i}
-            aria-label={`${w.name} — jump to the case`}
-            className="absolute inset-0 z-[var(--z)] m-auto h-fit w-[100px] outline-none hover:z-30 focus-visible:z-30 sm:w-[136px] lg:w-[184px] xl:w-[196px]"
-            style={{ ['--z' as string]: 10 - Math.abs(i - 2) } as CSSProperties}
-          >
-            <span data-lift className="@container relative block aspect-[5/7] overflow-hidden rounded-[12px] border-[3px] border-white shadow-[0_18px_40px_rgb(0_0_0/0.55)] sm:rounded-[16px]" style={{ background: w.bg, color: w.fg }}>
-              <span className="flex size-full flex-col p-[7cqw]">
-              <span className="flex items-center justify-between font-mono text-[7.5cqw] font-bold">
-                <span>#{pad(i + 1)}</span>
-                <span className="flex items-center gap-[3cqw]"><span className="size-[5cqw] rounded-full" style={{ background: w.ac }} />{w.link ? 'LIVE' : 'APP'}</span>
-              </span>
-              <span className={`${anton} relative mt-[6cqw] grid flex-1 place-items-center overflow-hidden rounded-[8cqw] text-[44cqw] leading-none`} style={{ background: w.ac, color: w.on }}>
-                <span className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgb(255_255_255/0.45),transparent_55%)]" />
-                <span className="relative">{w.name[0]}</span>
-              </span>
-              <span className={`${anton} mt-[6cqw] truncate text-[13cqw] leading-[1]`}>{w.short}</span>
-              <span className="mt-[2cqw] truncate font-mono text-[6.2cqw] uppercase opacity-70">{w.kind}</span>
-              <span className="mt-[4cqw] flex justify-between border-t border-current/30 pt-[3cqw] font-mono text-[5.6cqw] font-bold tracking-[0.1em] opacity-80">
-                <span>HOLO</span><span>1 OF 1</span>
-              </span>
-              </span>
-              <span className="wk-holo" style={{ ['--d' as string]: `${-i * 0.9}s` } as CSSProperties} />
-            </span>
-          </a>
-        ))}
+/* stamp spots on the envelope: [left, top] in % — desktop (d) and phone (m) — plus a resting tilt */
+type Spot = { d: [number, number]; m: [number, number]; rot: number }
+const STAMPS: Spot[] = [
+  { d: [44, 9], m: [7, 19], rot: -3 },
+  { d: [62, 8], m: [36, 18], rot: 2 },
+  { d: [80, 10], m: [65, 19.5], rot: -1.5 },
+  { d: [53, 41], m: [21.5, 49], rot: 3 },
+  { d: [71, 40], m: [50.5, 48], rot: -2 },
+]
+/** short names that fit on a stamp, in WORK order */
+const STAMP_NAMES = ['Hive', 'Notes Dock', 'Rani', 'DV Homes', 'LockBox']
+const BLUE = '#1f3f9a'
+const PAPER = '#fbf8f0'
+const TO_LINES = ['Real users,', 'everywhere on the internet', 'PIN: 404 not found']
+const WAVES = [0, 1, 2, 3, 4]
 
-        <div data-pack aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 m-auto h-fit w-[136px] sm:w-[170px] lg:w-[228px]">
-          <div className="@container relative aspect-[5/7.6]">
-          <span data-tear className="wk-crimp absolute inset-x-0 top-0 h-[10%] rounded-t-[5cqw] border-b-2 border-dashed border-black/50 bg-[linear-gradient(100deg,#c4ff5a,#60a5fa)]" />
-          <span className="absolute inset-x-0 top-[10%] bottom-0 flex flex-col overflow-hidden rounded-b-[5cqw] bg-[linear-gradient(150deg,#c4ff5a,#60a5fa_38%,#ff4fa3_68%,#fbbf24)] shadow-[0_30px_60px_rgb(0_0_0/0.6)]">
-            <span className="flex flex-1 flex-col items-center justify-center gap-[3cqw] px-[9cqw] text-center text-ink">
-              <span className="font-mono text-[6cqw] font-bold tracking-[0.18em]">GIVEUP SOLUTIONS</span>
-              <span className="w-full rounded-[6cqw] bg-ink px-[5cqw] py-[6cqw] text-white">
-                <span className={`${anton} block text-[19cqw] leading-[0.9]`}>Work</span>
-                <span className={`${anton} block text-[19cqw] leading-[0.9] text-[#c4ff5a]`}>Pack</span>
-              </span>
-              <span className="font-mono text-[6cqw] font-bold tracking-[0.14em]">5 REAL PRODUCTS</span>
-              <span className="rounded-full border-2 border-ink px-[4cqw] py-[1cqw] font-mono text-[5cqw] font-bold">SERIES 2026</span>
+/** postage stamp: perforated edge, the real product printed in blue ink — full colour on hover */
+function Stamp({ w, i }: { w: Case; i: number }) {
+  const Mock = MOCKS[w.slug]
+  const s = STAMPS[i]
+  return (
+    <a
+      href={`#${w.slug}`}
+      onClick={jump}
+      data-stamp-in
+      aria-label={`Stamp No. ${pad(i + 1)}, ${w.name} — read the story`}
+      className="wk-stampwrap @container absolute block w-[28%] left-[var(--lm)] top-[var(--tm)] outline-none lg:w-[17%] lg:left-[var(--l)] lg:top-[var(--t)]"
+      style={{ '--l': `${s.d[0]}%`, '--t': `${s.d[1]}%`, '--lm': `${s.m[0]}%`, '--tm': `${s.m[1]}%` } as CSSProperties}
+    >
+      <span data-stamp className="block drop-shadow-[0_6px_8px_rgb(20_30_70/0.28)]">
+        <span className="wk-stamp block">
+          <span className="flex flex-col gap-[4cqw] border-[1.5px] p-[5cqw]" style={{ borderColor: BLUE, color: BLUE }}>
+            <span className="flex items-center justify-between font-mono text-[max(6px,6.5cqw)] font-bold tracking-[0.08em]">
+              <span>GIVEUP POST</span>
+              <span>{pad(i + 1)}</span>
             </span>
-            <span className="wk-crimp h-[6%] border-t-2 border-dashed border-black/40" />
-            <span className="wk-holo" />
+            <span className="relative block overflow-hidden [isolation:isolate]">
+              <span className="wk-duo block">
+                <Mock />
+              </span>
+              <span className="wk-ink pointer-events-none absolute inset-0 bg-[#f3efe6] mix-blend-multiply" />
+              <span className="wk-ink pointer-events-none absolute inset-0 mix-blend-lighten" style={{ background: BLUE }} />
+            </span>
+            <span className={`${anton} truncate text-[max(10px,13cqw)] leading-[0.95]`}>{STAMP_NAMES[i]}</span>
+            <span className="flex items-center justify-between font-mono text-[max(6px,5.6cqw)] uppercase opacity-75">
+              <span className="truncate">{w.stack[0]}</span>
+              <span>{w.link ? 'Live' : 'App'}</span>
+            </span>
           </span>
+        </span>
+      </span>
+    </a>
+  )
+}
+
+/** the airmail envelope: five stamps, a postmark, an address typed out */
+function Envelope() {
+  return (
+    <div data-hero data-stage className="relative mx-auto w-full max-w-[520px] pt-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-w-[760px] lg:self-center lg:pt-0">
+      <div data-fan className="relative">
+        {/* a second letter peeking out behind */}
+        <div data-env-back aria-hidden="true" className="absolute inset-0 translate-x-[1%] -translate-y-[3%] rotate-[2.5deg] rounded-[6px] lg:translate-x-[3%] lg:-translate-y-[4%] lg:rotate-[4deg] bg-[#dde6f8] shadow-[0_20px_40px_-24px_rgb(20_30_70/0.5)]" />
+
+        <div data-env-in className="relative">
+          <div data-tilt className="relative will-change-transform">
+            {/* envelope: airmail border → paper */}
+            <div className="wk-airmail relative -rotate-[1.5deg] rounded-[6px] p-[9px] shadow-[0_40px_70px_-34px_rgb(20_30_70/0.55),0_10px_20px_-12px_rgb(20_30_70/0.35)] md:p-[12px]">
+              <div className="@container relative aspect-[1/1.32] rounded-[2px] lg:aspect-[1.35/1]" style={{ background: PAPER }}>
+                {/* from */}
+                <div data-env-bit className="absolute top-[6%] left-[7%] font-mono text-[max(8px,2.6cqw)] leading-[1.5] lg:top-[8%] lg:left-[6%] lg:text-[max(8px,1.7cqw)]" style={{ color: BLUE }}>
+                  <span className="block opacity-60">FROM</span>
+                  <span className="block font-bold">GiveUp Solutions</span>
+                  <span className="block">Chennai, Tamil Nadu, IN</span>
+                </div>
+
+                {/* priority label */}
+                <div data-env-bit className="absolute top-[5%] right-[7%] -rotate-[3deg] border-2 px-[0.7em] py-[0.45em] text-center text-[max(8px,2.8cqw)] leading-none lg:top-[73%] lg:right-auto lg:left-[49%] lg:text-[max(8px,1.8cqw)]" style={{ borderColor: BLUE, color: BLUE }}>
+                  <span className={`${anton} block text-[1.9em] leading-none`}>Priority</span>
+                  <span className="mt-[0.4em] block font-mono text-[0.85em] tracking-[0.18em]">END-TO-END DELIVERY</span>
+                </div>
+
+                {/* to */}
+                <div className="absolute bottom-[4%] left-[7%] w-[60%] font-mono text-[max(9px,3.3cqw)] leading-[1.9] text-[#16150f] lg:top-[58%] lg:bottom-auto lg:w-[40%] lg:text-[max(9px,2.05cqw)]">
+                  <span data-env-bit className="block text-[0.8em] tracking-[0.2em] opacity-50">TO</span>
+                  {TO_LINES.map((t) => (
+                    <span key={t} className="block border-b border-dashed border-[#16150f]/25">
+                      <span data-type={t}>{t}</span>&nbsp;
+                    </span>
+                  ))}
+                </div>
+
+                {/* stamps */}
+                {WORK.map((w, i) => (
+                  <Stamp key={w.slug} w={w} i={i} />
+                ))}
+
+                {/* postmark: ring + cancellation waves */}
+                <svg
+                  data-pm
+                  viewBox="0 0 200 200"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[52%] left-[72%] w-[27%] mix-blend-multiply lg:top-[25%] lg:left-[12%] lg:w-[23.5%]"
+                  style={{ color: BLUE }}
+                >
+                  <defs>
+                    <filter id="wk-inkf">
+                      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4" />
+                      <feDisplacementMap in="SourceGraphic" scale="3" />
+                    </filter>
+                    <path id="wk-pm-ring" d="M100 100 m-66 0 a66 66 0 1 1 132 0 a66 66 0 1 1 -132 0" />
+                  </defs>
+                  <g filter="url(#wk-inkf)" opacity="0.88" transform="rotate(-10 100 100)">
+                    <circle cx="100" cy="100" r="84" fill="none" stroke="currentColor" strokeWidth="5" />
+                    <circle cx="100" cy="100" r="52" fill="none" stroke="currentColor" strokeWidth="2.5" />
+                    <text fill="currentColor" fontFamily="ui-monospace, monospace" fontSize="13" fontWeight="700" letterSpacing="3.2">
+                      <textPath href="#wk-pm-ring">GIVEUP POST · CHENNAI · INDIA ·</textPath>
+                    </text>
+                    <text x="100" y="104" textAnchor="middle" fontFamily="Anton" fontSize="27" fill="currentColor">SHIPPED</text>
+                    <text x="100" y="122" textAnchor="middle" fontFamily="ui-monospace, monospace" fontSize="10" fontWeight="700" letterSpacing="1.5" fill="currentColor">5 OF 5 · 2026</text>
+                  </g>
+                </svg>
+                <svg
+                  viewBox="0 0 230 100"
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-[32%] left-[33%] hidden w-[30%] mix-blend-multiply lg:block"
+                  style={{ color: BLUE }}
+                >
+                  <g filter="url(#wk-inkf)" opacity="0.8">
+                    {WAVES.map((k) => (
+                      <path
+                        key={k}
+                        data-wave
+                        d={`M4 ${12 + k * 19} q 14 -9 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0 t 28 0`}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        pathLength={1}
+                        strokeDasharray="1 1"
+                      />
+                    ))}
+                  </g>
+                </svg>
+
+                {/* sticker */}
+                <span
+                  data-hype
+                  className={`${anton} absolute right-[6%] bottom-[7%] rotate-[6deg] lg:right-[4%] rounded-[0.35em] px-[0.7em] py-[0.35em] text-[max(11px,3.6cqw)] leading-none tracking-[0.03em] shadow-[0_8px_16px_-8px_rgb(20_30_70/0.6)] lg:bottom-[5%] lg:text-[max(11px,2.3cqw)]`}
+                  style={{ background: BLUE, color: '#f3efe6' }}
+                >
+                  Handle with hype
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-      <p data-hint className="absolute inset-x-0 bottom-0 text-center font-mono text-[10.5px] tracking-[0.2em] text-white/45 uppercase lg:bottom-4">
-        Tap a card · jump to its story
-      </p>
     </div>
   )
 }
@@ -301,70 +399,66 @@ export function WorkPage({ footer }: { footer: ReactNode }) {
         ScrollTrigger.create({ trigger: el, start: 'top 48px', end: 'bottom 48px', onToggle: (s) => s.isActive && nav(t) })
       })
 
-      /* ---------- hero: letters flip up, the pack drops, rips open and deals five holo cards */
-      const stage = q('[data-stage]')[0] as HTMLElement
-      const pack = q('[data-pack]')[0] as HTMLElement
-      const cards = q('[data-card]') as HTMLElement[]
-      const fanAt = (i: number) => {
-        const sw = stage.clientWidth, sh = stage.clientHeight, cw = cards[0].offsetWidth
-        const spread = Math.min(cw * 0.7, (sw - cw * 1.35) / 4)
-        const k = i - 2
-        return { x: k * spread, y: k * k * cw * 0.07 - sh * 0.03, rotation: k * 8 }
-      }
-      let dealt = false
-      ScrollTrigger.create({ trigger: stage, start: 'top bottom', end: 'bottom top', toggleClass: { targets: stage, className: 'wk-live' } })
+      /* ---------- hero: letters flip up, the letter slides in, stamps get slapped on, the postmark thumps down */
+      const stamps = q('[data-stamp]') as HTMLElement[]
+      const addr = q('[data-type]') as HTMLElement[]
+      gsap.set(stamps, { rotation: (i) => STAMPS[i].rot })
 
       const tl = gsap.timeline({ defaults: { ease: 'expo.out' }, delay: 0.15 })
       tl.set(q('[data-hero]'), { visibility: 'visible' })
         .from(q('[data-hero-eye]'), { y: 16, autoAlpha: 0, duration: 0.8 }, 0)
-        .from(q('[data-ch]'), { yPercent: 70, rotationX: -110, autoAlpha: 0, transformOrigin: '50% 100%', duration: 1, ease: 'back.out(2.4)', stagger: 0.05 }, 0.1)
+        .from(q('[data-ch]'), { yPercent: 70, rotationX: -110, autoAlpha: 0, transformOrigin: '50% 100%', duration: 1, ease: 'back.out(2.4)', stagger: 0.04 }, 0.1)
         .from(q('[data-hero-copy] > *'), { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.08 }, 0.75)
 
       if (reduce) {
-        gsap.set(pack, { autoAlpha: 0 })
-        cards.forEach((c, i) => gsap.set(c, fanAt(i)))
-        dealt = true
+        gsap.set(q('[data-wave]'), { strokeDashoffset: 0 })
       } else {
-        const sh = stage.clientHeight
-        gsap.set(cards, { autoAlpha: 0, scale: 0.6 })
-        tl.from(pack, { y: -sh * 1.1, rotation: -16, duration: 1.1, ease: 'bounce.out' }, 0.3)
-          .to(pack, { keyframes: { rotation: [0, -6, 6, -4, 3, 0] }, duration: 0.6, ease: 'none' }, 1.4)
-          .to(q('[data-tear]'), { x: '135%', y: -40, rotation: 28, autoAlpha: 0, duration: 0.55, ease: 'power2.in' }, 1.95)
-          .to(cards, { autoAlpha: 1, scale: 0.86, y: -sh * 0.4, rotation: () => gsap.utils.random(-22, 22), duration: 0.5, ease: 'power3.out', stagger: 0.07 }, 2.3)
-          .to(pack, { y: sh * 1.1, rotation: 24, autoAlpha: 0, duration: 0.85, ease: 'power3.in' }, 2.55)
-          .to(cards, { x: (i) => fanAt(i).x, y: (i) => fanAt(i).y, rotation: (i) => fanAt(i).rotation, scale: 1, duration: 1.3, ease: 'elastic.out(1, 0.6)', stagger: 0.06 }, 3.05)
-          .add(() => { dealt = true })
+        addr.forEach((el) => { el.textContent = '' })
+        tl.from(q('[data-env-back]'), { x: 80, rotation: 14, autoAlpha: 0, duration: 1.4 }, 0.25)
+          .from(q('[data-env-in]'), { x: 160, y: 40, rotation: 9, autoAlpha: 0, duration: 1.4 }, 0.35)
+          .from(q('[data-env-bit]'), { y: 12, autoAlpha: 0, duration: 0.8, stagger: 0.1 }, 0.95)
+          .from(q('[data-stamp-in]'), { scale: 1.8, rotation: (i) => (i % 2 ? -26 : 26), autoAlpha: 0, duration: 0.5, ease: 'back.out(2.2)', stagger: 0.14 }, 1.2)
+          .from(q('[data-pm]'), { scale: 1.5, autoAlpha: 0, duration: 0.3, ease: 'power4.in' }, 2.15)
+          .to(q('[data-env-in]'), { y: 5, duration: 0.07, yoyo: true, repeat: 1, ease: 'power2.out' }, 2.45)
+          .fromTo(q('[data-wave]'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: 'power2.out', stagger: 0.05 }, 2.45)
+          .from(q('[data-hype]'), { scale: 2, rotation: -30, autoAlpha: 0, duration: 0.5, ease: 'back.out(2.4)' }, 3.1)
+        // the address types itself out
+        let at = 1.4
+        addr.forEach((el) => {
+          const full = el.dataset.type ?? ''
+          const p = { n: 0 }
+          tl.to(p, { n: full.length, duration: full.length * 0.035, ease: 'none', onUpdate: () => { el.textContent = full.slice(0, Math.round(p.n)) } }, at)
+          at += full.length * 0.035 + 0.15
+        })
       }
-      tl.from(q('[data-hint]'), { y: 10, autoAlpha: 0, duration: 0.8 }, reduce ? 0.6 : 3.7)
 
-      const relayout = () => { if (dealt) cards.forEach((c, i) => gsap.set(c, fanAt(i))) }
-      window.addEventListener('resize', relayout)
-      cleanups.push(() => window.removeEventListener('resize', relayout))
-
-      /* hovering a card lifts it and drags the holo foil with the cursor */
+      /* hover a stamp: it lifts and straightens (colour comes back in CSS); the letter tilts toward the pointer */
       if (hover && !reduce) {
-        cards.forEach((c) => {
-          const lift = c.querySelector('[data-lift]') as HTMLElement
-          const over = () => gsap.to(lift, { y: -30, scale: 1.08, duration: 0.45, ease: 'back.out(2.5)', overwrite: 'auto' })
-          const out = () => gsap.to(lift, { y: 0, scale: 1, duration: 0.5, ease: 'power3.out', overwrite: 'auto' })
-          const move = (e: PointerEvent) => {
-            const r = c.getBoundingClientRect()
-            lift.style.setProperty('--hx', String(((e.clientX - r.left) / r.width) * 100))
-          }
-          c.addEventListener('pointerenter', over)
-          c.addEventListener('pointerleave', out)
-          c.addEventListener('pointermove', move)
+        ;(q('[data-stamp-in]') as HTMLElement[]).forEach((a, i) => {
+          const over = () => gsap.to(stamps[i], { rotation: 0, y: -8, scale: 1.1, duration: 0.5, ease: 'back.out(2)', overwrite: 'auto' })
+          const out = () => gsap.to(stamps[i], { rotation: STAMPS[i].rot, y: 0, scale: 1, duration: 0.6, ease: 'power3.out', overwrite: 'auto' })
+          a.addEventListener('pointerenter', over)
+          a.addEventListener('pointerleave', out)
           cleanups.push(() => {
-            c.removeEventListener('pointerenter', over)
-            c.removeEventListener('pointerleave', out)
-            c.removeEventListener('pointermove', move)
+            a.removeEventListener('pointerenter', over)
+            a.removeEventListener('pointerleave', out)
           })
         })
+        const tilt = q('[data-tilt]')[0] as HTMLElement
+        gsap.set(tilt, { transformPerspective: 1100 })
+        const rx = gsap.quickTo(tilt, 'rotationX', { duration: 0.9, ease: 'power3.out' })
+        const ry = gsap.quickTo(tilt, 'rotationY', { duration: 0.9, ease: 'power3.out' })
+        const onMove = (e: PointerEvent) => {
+          ry((e.clientX / window.innerWidth - 0.5) * 8)
+          rx((0.5 - e.clientY / window.innerHeight) * 6)
+        }
+        window.addEventListener('pointermove', onMove, { passive: true })
+        cleanups.push(() => window.removeEventListener('pointermove', onMove))
       }
 
       if (!reduce) {
         const hero = q('[data-sec=hero]')[0]
-        gsap.to(q('[data-fan]'), { y: -70, scale: 1.08, rotation: -5, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
+        gsap.to(q('[data-fan]'), { y: -60, rotation: -2, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
         gsap.to(q('[data-hl]'), { yPercent: 18, ease: 'none', scrollTrigger: { trigger: hero, start: 'top top', end: 'bottom top', scrub: true } })
       }
 
@@ -482,34 +576,29 @@ export function WorkPage({ footer }: { footer: ReactNode }) {
   return (
     <div ref={root}>
       <main>
-        {/* ============================== HERO — open the pack */}
-        <section data-sec="hero" data-theme="dark" className="relative overflow-hidden bg-[#0b0b10] text-white">
-          <div className="sp-grid-bg pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute top-[30%] right-[-20vmax] size-[70vmax] rounded-full bg-[radial-gradient(closest-side,rgb(255_79_163/0.16),rgb(96_165_250/0.08)_55%,transparent)] lg:right-[-8vmax]" />
-          <div className="relative mx-auto grid min-h-svh max-w-[1500px] content-center gap-4 px-[5%] pt-28 pb-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-x-[3vw] lg:gap-y-0 lg:pt-24 lg:pb-16">
+        {/* ============================== HERO — signed, sealed, shipped */}
+        <section data-sec="hero" data-theme="light" className="wk-paper relative overflow-hidden text-[#16150f]">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#f3f3f6]" />
+          <div className="relative mx-auto grid min-h-svh max-w-[1500px] content-center gap-4 px-[5%] pt-28 pb-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-x-[4vw] lg:gap-y-0 lg:pt-24 lg:pb-16">
             <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
-              <p data-hero data-hero-eye className="flex items-center gap-2 font-mono text-[11px] tracking-[0.22em] text-white/55 uppercase">
-                <Sparkle className="size-3 text-[#c4ff5a]" /> (Our work) Series 2026 · 5 cards
+              <p data-hero data-hero-eye className="flex items-center gap-3 font-mono text-[11px] tracking-[0.22em] uppercase" style={{ color: BLUE }}>
+                <span className="h-px w-8 shrink-0 bg-current" /> (Our work) <span className="sm:hidden">5 parcels delivered</span><span className="hidden sm:inline">Five parcels, all delivered</span>
               </p>
-              <h1 data-hero data-hl className={`${anton} mt-5 leading-[0.84]`}>
-                <Flip text="Open the" className="text-[clamp(3.4rem,16vw,7rem)] lg:text-[clamp(4.6rem,8.4vw,10rem)]" />
-                <Flip text="pack." holo className="text-[clamp(6rem,33vw,11rem)] lg:text-[clamp(8rem,15vw,17rem)]" />
+              <h1 data-hero data-hl className={`${anton} mt-5 leading-[0.86]`}>
+                <Flip text="Signed," className="text-[clamp(3.2rem,17vw,6.6rem)] lg:text-[clamp(4.2rem,7vw,8.6rem)]" />
+                <Flip text="sealed," className="text-[clamp(3.2rem,17vw,6.6rem)] lg:text-[clamp(4.2rem,7vw,8.6rem)]" />
+                <Flip text="shipped." className="text-[clamp(3.2rem,17vw,6.6rem)] text-[#1f3f9a] lg:text-[clamp(4.2rem,7vw,8.6rem)]" />
               </h1>
             </div>
-            <Pack />
+            <Envelope />
             <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-              <div data-hero data-hero-copy className="max-w-[520px] lg:mt-5">
-                <p className={`${serif} text-[clamp(1.6rem,7vw,2.4rem)] leading-[1.05] text-white/90 lg:text-[clamp(1.9rem,2.6vw,2.8rem)]`}>every card is a real, shipped product.</p>
-                <p className="mt-4 text-[16px] leading-relaxed text-white/65 md:text-[17px]">
-                  No concept shots, no fake brands. Five products built end to end by one crew — four of them live right now. Pick a card.
+              <div data-hero data-hero-copy className="max-w-[520px] lg:mt-6">
+                <p className="text-[clamp(1.3rem,5vw,1.7rem)] leading-[1.25] font-semibold tracking-[-0.01em] lg:text-[clamp(1.4rem,1.7vw,1.85rem)]">
+                  Five real products, stamped and sent out into the world.
                 </p>
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <a href="#drops" onClick={jump} className="group inline-flex items-center gap-3 rounded-full bg-white py-1.5 pr-1.5 pl-6 text-[15px] font-semibold text-ink transition-transform hover:scale-[1.03]">
-                    See the board
-                    <span className="grid size-9 place-items-center rounded-full bg-ink text-white transition-transform duration-300 group-hover:rotate-90"><Arrow /></span>
-                  </a>
-                  <a href="/lets-cook/" className="inline-flex items-center rounded-full border border-white/25 px-6 py-3 text-[15px] font-medium transition-colors hover:bg-white/10">Start yours</a>
-                </div>
+                <p className="mt-4 text-[16px] leading-relaxed opacity-65 md:text-[17px]">
+                  No concept shots, no fake brands. Built end to end by one crew, four of them live right now. Tap a stamp to open its story.
+                </p>
               </div>
             </div>
           </div>

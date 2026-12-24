@@ -238,3 +238,28 @@
   .sp-marquee, .sp-bob, .sp-blk, .sp-draw, .sp-bar, .sp-spin, .sp-ping { animation: none; }
   .sp-blk { background-color: var(--c); }
 }
+
+/* Work hero — airmail envelope on drafting paper */
+.wk-paper {
+  background:
+    linear-gradient(rgb(22 21 15 / 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgb(22 21 15 / 0.045) 1px, transparent 1px) 0 0 / 32px 32px,
+    #f3efe6;
+}
+.wk-airmail {
+  background: repeating-linear-gradient(-45deg, #1f3f9a 0 14px, #fbf8f0 14px 26px, #8fb0ea 26px 40px, #fbf8f0 40px 52px);
+}
+/* perforated stamp edge: holes only show in the padding ring */
+.wk-stamp {
+  --r: 3.5px; --s: 3.5px;
+  padding: calc(var(--r) + var(--s) + 1px);
+  background: #fffdf8;
+  -webkit-mask: conic-gradient(#000 0 0) content-box, radial-gradient(var(--r), #0000 97%, #000) calc(var(--r) / -2) calc(var(--r) / -2) / calc(2 * var(--r) + var(--s)) calc(2 * var(--r) + var(--s)) round;
+  mask: conic-gradient(#000 0 0) content-box, radial-gradient(var(--r), #0000 97%, #000) calc(var(--r) / -2) calc(var(--r) / -2) / calc(2 * var(--r) + var(--s)) calc(2 * var(--r) + var(--s)) round;
+}
+.wk-duo { filter: grayscale(1) contrast(1.15); transition: filter .5s ease; }
+.wk-ink { transition: opacity .5s ease; }
+@media (hover: hover) {
+  .wk-stampwrap:hover .wk-duo, .wk-stampwrap:focus-visible .wk-duo { filter: none; }
+  .wk-stampwrap:hover .wk-ink, .wk-stampwrap:focus-visible .wk-ink { opacity: 0; }
+}
