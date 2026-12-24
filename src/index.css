@@ -401,6 +401,9 @@ body {
 @keyframes cc-float { 0%, 100% { transform: translateY(-6px) rotate(-3deg); } 50% { transform: translateY(7px) rotate(3deg); } }
 .cc-spin { animation: cc-spin 3.5s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
 @keyframes cc-spin { 0%, 70% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+/* crew card back */
+.cc-rule { transform: scaleX(0); transform-origin: left; transition: transform 0.7s cubic-bezier(0.2, 0.9, 0.2, 1) 0.35s; }
+.cc-flip[data-flipped] .cc-rule { transform: scaleX(1); }
 .cc-item { opacity: 0; transform: translateX(14px); transition: opacity 0.4s, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .cc-flip[data-flipped] .cc-item { opacity: 1; transform: none; }
 /* front-face life: terminal typing, orbit ring, stickers, drawing, data bits, ticker */
@@ -431,7 +434,7 @@ body {
 .cc:not(.is-live) .cc-blk, .cc:not(.is-live) .cc-flag, .cc:not(.is-live) .cc-ring, .cc:not(.is-live) .cc-stk, .cc:not(.is-live) .cc-draw,
 .cc:not(.is-live) .cc-pop, .cc:not(.is-live) .cc-bit, .cc:not(.is-live) .cc-cursor, .cc:not(.is-live) .cc-press, .cc:not(.is-live) .cc-snap, .cc:not(.is-live) .cc-tick { animation-play-state: paused; }
 @media (hover: none) { .cc-holo, .cc-par { transition: none; } }
-@media (prefers-reduced-motion: reduce) { .cc-cursor, .cc-press, .cc-snap, .cc-sweep, .cc-float, .cc-spin, .cc-blk, .cc-flag, .cc-ring, .cc-stk, .cc-draw, .cc-pop, .cc-bit, .cc-tick { animation: none; } .cc-draw { stroke-dashoffset: 0; } .cc-blk { opacity: 1; } .cc-slot, .cc-tilt, .cc-flip { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-cursor, .cc-press, .cc-snap, .cc-sweep, .cc-float, .cc-spin, .cc-blk, .cc-flag, .cc-ring, .cc-stk, .cc-draw, .cc-pop, .cc-bit, .cc-tick { animation: none; } .cc-rule { transition: none; } .cc-draw { stroke-dashoffset: 0; } .cc-blk { opacity: 1; } .cc-slot, .cc-tilt, .cc-flip { transition: none; } }
 
 /* ---------- Kitchen ticket (CTA) ---------- */
 .ticket {

@@ -187,31 +187,6 @@ export function Team() {
 
   const flip = (i: number) => setFlipped((f) => f.map((v, j) => (j === i ? !v : v)))
 
-  // pointer tilt — measured against the static hit box (cached on enter), written once per frame
-  const hit = useRef<DOMRect | null>(null)
-  const raf = useRef(0)
-  const aim = (box: HTMLElement, x: number, y: number) => {
-    const r = hit.current
-    if (!r) return
-    cancelAnimationFrame(raf.current)
-    raf.current = requestAnimationFrame(() => {
-      const t = box.querySelector<HTMLElement>('.cc-tilt')
-      if (!t) return
-      t.style.setProperty('--px', Math.max(-0.5, Math.min(0.5, (x - r.left) / r.width - 0.5)).toFixed(3))
-      t.style.setProperty('--py', Math.max(-0.5, Math.min(0.5, (y - r.top) / r.height - 0.5)).toFixed(3))
-      t.dataset.tilting = ''
-    })
-  }
-  const rest = (box: HTMLElement) => {
-    cancelAnimationFrame(raf.current)
-    hit.current = null
-    const t = box.querySelector<HTMLElement>('.cc-tilt')
-    if (!t) return
-    t.style.setProperty('--px', '0')
-    t.style.setProperty('--py', '0')
-    delete t.dataset.tilting
-  }
-
   useGSAP(
     () => {
       const el = root.current!
@@ -300,27 +275,18 @@ export function Team() {
           >
             {CREW.map((c, i) => {
               const pos = i - 1 // -1, 0, 1
-              const isHov = hov === i
-              const away = hov === null || isHov ? 0 : i < hov ? -1 : 1
-              const rot = hov === null ? pos * 5 : isHov ? 0 : away * 8
-              const ty = hov === null ? (pos === 0 ? -14 : 12) : isHov ? -30 : 26
-              const tx = away * 34
+              // cards stay put in their fan — hover only tints the glow; click flips
+              const rot = pos * 5
+              const ty = pos === 0 ? -14 : 12
               return (
-                // static hit box: never moves, so lifting/tilting the card can't pull it out from under the cursor
                 <div
                   key={c.name}
                   className="cc-hit relative w-[80vw] max-w-[360px] shrink-0 cursor-pointer snap-center md:w-[clamp(280px,25vw,370px)] md:max-w-none"
                   onClick={() => flip(i)}
-                  style={{ zIndex: isHov ? 5 : pos === 0 ? 3 : 2 }}
-                  onPointerEnter={(e) => {
-                    if (e.pointerType !== 'mouse') return
-                    setHov(i)
-                    hit.current = e.currentTarget.getBoundingClientRect()
-                  }}
-                  onPointerMove={(e) => e.pointerType === 'mouse' && aim(e.currentTarget, e.clientX, e.clientY)}
-                  onPointerLeave={(e) => rest(e.currentTarget)}
+                  style={{ zIndex: pos === 0 ? 3 : 2 }}
+                  onPointerEnter={(e) => e.pointerType === 'mouse' && setHov(i)}
                 >
-                  <div className="cc-slot pointer-events-none" style={{ ['--rot' as string]: `${rot}deg`, ['--ty' as string]: `${ty}px`, ['--tx' as string]: `${tx}px` }}>
+                  <div className="cc-slot pointer-events-none" style={{ ['--rot' as string]: `${rot}deg`, ['--ty' as string]: `${ty}px`, ['--tx' as string]: '0px' }}>
                     <div data-cc-deal className="[perspective:1300px]">
                       <div data-cc-peek className="[transform-style:preserve-3d]">
                         <CrewCard m={c} flipped={flipped[i]} onFlip={() => flip(i)} />
@@ -425,34 +391,79 @@ function CrewCard({ m, flipped, onFlip }: { m: Member; flipped: boolean; onFlip:
           </span>
         </span>
 
-        {/* ---------- BACK ---------- */}
+        {/* ---------- BACK — headline + capability grid ---------- */}
         <span className="cc-face cc-back absolute inset-0 flex flex-col overflow-hidden rounded-[26px] p-[6cqw]" style={{ background: m.bg }}>
           <span aria-hidden="true" className="cc-holo" />
-          <span aria-hidden="true" className="absolute inset-0 bg-[#0b0910]/55" />
-          <span className="relative font-mono text-[3.2cqw] tracking-[0.18em] uppercase opacity-70">{m.title} · No.{m.no}</span>
-          <span className="relative mt-[4cqw] block text-[8.4cqw] leading-[1.02] font-semibold tracking-[-0.03em]">
-            Hire {m.name.split(' ')[0]} for
+          <span aria-hidden="true" className="absolute inset-0 bg-[#0b0910]/72" />
+          <span aria-hidden="true" className="absolute -top-[30cqw] -right-[30cqw] size-[80cqw] rounded-full opacity-30 blur-[10cqw]" style={{ background: m.glow }} />
+
+          {/* header */}
+          <span className="relative flex items-center justify-between font-mono text-[2.8cqw] tracking-[0.2em] uppercase">
+            <span className="opacity-60">Profile · No.{m.no}</span>
+            <span className="rounded-full border px-[2.4cqw] py-[0.8cqw]" style={{ borderColor: `${m.accent}66`, color: m.accent }}>
+              {m.badge}
+            </span>
           </span>
-          <span className="relative mt-[4cqw] grid gap-[2.2cqw]">
-            {m.hire.map((h, k) => (
-              <span key={h} className="cc-item flex items-center gap-[2.6cqw] rounded-[3cqw] bg-white/10 px-[3cqw] py-[2.4cqw] text-[4.1cqw] font-semibold" style={{ transitionDelay: flipped ? `${250 + k * 70}ms` : '0ms' }}>
-                <span className="grid size-[6cqw] shrink-0 place-items-center rounded-full text-[3.4cqw] font-bold" style={{ background: m.accent, color: m.accentInk }}>
-                  ✓
+
+          {/* superpower headline */}
+          <span className="relative mt-[6cqw] block">
+            <span className="flex items-center gap-[2cqw] font-mono text-[2.6cqw] tracking-[0.24em] uppercase opacity-60">
+              <span className="cc-rule block h-[0.5cqw] w-[8cqw] rounded-full" style={{ background: m.accent }} />
+              Superpower
+            </span>
+            <span className="mt-[2.6cqw] block font-['Anton'] text-[8cqw] leading-[0.98] tracking-[0.005em] uppercase">
+              {m.power.replace(/\.$/, '').split(' ').slice(0, -1).join(' ')}{' '}
+              <span style={{ color: m.accent }}>{m.power.replace(/\.$/, '').split(' ').slice(-1)}.</span>
+            </span>
+          </span>
+
+          {/* capability grid */}
+          <span className="relative mt-[5cqw] block font-mono text-[2.6cqw] tracking-[0.24em] uppercase opacity-60">What {m.name.split(' ')[0]} does for you</span>
+          <span className="relative mt-[2.4cqw] grid grid-cols-2 gap-[2.2cqw]">
+            {m.hire.map((h, k) => {
+              const lead = k === 0
+              return (
+                <span
+                  key={h}
+                  className="cc-item flex min-h-[21cqw] flex-col justify-between rounded-[3.6cqw] border p-[3cqw]"
+                  style={{
+                    background: lead ? m.accent : 'rgb(255 255 255 / 0.06)',
+                    borderColor: lead ? m.accent : 'rgb(255 255 255 / 0.12)',
+                    color: lead ? m.accentInk : '#fff',
+                    transitionDelay: flipped ? `${260 + k * 80}ms` : '0ms',
+                  }}
+                >
+                  <span className="flex items-center justify-between font-mono text-[2.6cqw] font-bold">
+                    <span style={{ color: lead ? m.accentInk : m.accent }}>{String(k + 1).padStart(2, '0')}</span>
+                    <span aria-hidden="true" className="opacity-50">↗</span>
+                  </span>
+                  <span className="mt-[2cqw] block text-[3.6cqw] leading-[1.15] font-semibold">{h}</span>
                 </span>
-                {h}
+              )
+            })}
+          </span>
+
+          {/* toolkit */}
+          <span className="relative mt-[4.4cqw] flex flex-wrap items-center gap-x-[2.4cqw] gap-y-[1.2cqw] font-mono text-[2.6cqw] tracking-[0.14em] uppercase">
+            <span className="opacity-55">Toolkit</span>
+            {m.stack.map((t, k) => (
+              <span key={t} className="flex items-center gap-[2.4cqw] opacity-90">
+                {k > 0 && <span aria-hidden="true" className="size-[1cqw] rounded-full" style={{ background: m.accent }} />}
+                {t}
               </span>
             ))}
           </span>
-          <span className="relative mt-auto block rounded-[3cqw] px-[3.4cqw] py-[2.6cqw]" style={{ background: m.accent, color: m.accentInk }}>
-            <span className="block font-mono text-[2.8cqw] font-bold tracking-[0.2em] uppercase opacity-70">Superpower</span>
-            <span className="block text-[4.4cqw] font-bold">{m.power}</span>
-          </span>
-          <span className="relative mt-[3cqw] flex flex-wrap gap-[1.6cqw]">
-            {m.stack.map((s) => (
-              <span key={s} className="rounded-full border border-white/25 px-[2.4cqw] py-[0.8cqw] text-[3.2cqw] font-medium">
-                {s}
-              </span>
-            ))}
+
+          {/* footer bar */}
+          <span className="relative mt-auto flex items-center justify-between gap-[3cqw] border-t border-white/15 pt-[3.6cqw]">
+            <span className="min-w-0">
+              <span className="block truncate font-['Anton'] text-[5.4cqw] leading-none tracking-[0.02em] uppercase">{m.name}</span>
+              <span className="mt-[1.2cqw] block truncate font-mono text-[2.5cqw] tracking-[0.18em] uppercase opacity-55">{m.title}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-[1.4cqw] rounded-full px-[2.8cqw] py-[1.3cqw] font-mono text-[2.8cqw] font-bold tracking-[0.12em] uppercase" style={{ background: m.accent, color: m.accentInk }}>
+              <span className="text-[3.6cqw] leading-none">↺</span>
+              Back
+            </span>
           </span>
         </span>
       </button>

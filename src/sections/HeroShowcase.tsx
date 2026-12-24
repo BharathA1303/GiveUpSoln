@@ -3,6 +3,7 @@ import { gsap, useGSAP } from '../lib/gsap'
 import { HeroBackground } from '../three/HeroBackground'
 import { Sparkle } from '../components/Sparkle'
 import { serviceCards } from '../components/ServiceCards'
+import { scroller } from '../lib/useSmoothScroll'
 
 const CARD_COUNT = serviceCards.length
 const STEP = 360 / CARD_COUNT
@@ -41,6 +42,8 @@ export function HeroShowcase() {
   const root = useRef<HTMLElement>(null)
   const [bgActive, setBgActive] = useState(true)
   const bgActiveRef = useRef(true)
+  /** Brings a side card to the front by scrolling to its spot on the ring timeline. Returns false if it's already in front. */
+  const focusCard = useRef<((i: number) => boolean) | null>(null)
 
   useGSAP(
     () => {
@@ -235,6 +238,23 @@ export function HeroShowcase() {
             )
 
             .to({}, { duration: 0.4 })
+
+          // Click a side card -> scroll to where the ring has it in front (inverse of the phase-3 power1.inOut)
+          focusCard.current = (i) => {
+            const a = ((((i * STEP + state.rot) % 360) + 540) % 360) - 180
+            if (Math.abs(a) < STEP / 2) return false
+            const st = tl.scrollTrigger
+            if (!st) return false
+            const f = i / (CARD_COUNT - 1)
+            const p = f < 0.5 ? Math.sqrt(f / 2) : 1 - Math.sqrt((1 - f) / 2)
+            const y = st.start + (st.end - st.start) * ((3.2 + 6.8 * p) / tl.duration())
+            if (scroller.lenis) scroller.lenis.scrollTo(y, { duration: 1.4 })
+            else window.scrollTo({ top: y, behavior: 'smooth' })
+            return true
+          }
+          return () => {
+            focusCard.current = null
+          }
         },
       )
 
@@ -368,6 +388,15 @@ export function HeroShowcase() {
               aria-label="What we do"
               className="relative h-[calc(var(--card-w)*1.36)] w-[var(--card-w)] [--card-w:clamp(230px,23vw,340px)]"
               style={{ transformStyle: 'preserve-3d' }}
+              onClickCapture={(e) => {
+                const li = (e.target as HTMLElement).closest('[data-card]')
+                if (!li?.parentElement) return
+                const i = Array.prototype.indexOf.call(li.parentElement.children, li)
+                if (focusCard.current?.(i)) {
+                  e.preventDefault()
+                  e.stopPropagation()
+                }
+              }}
             >
               {serviceCards.map((c, i) => (
                 <li
