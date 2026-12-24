@@ -231,8 +231,7 @@ export function PhoneToggle({ open, label, controls, onToggle }: { open: boolean
       onClick={onToggle}
       className="flex items-center gap-3 rounded-full py-0.5 pr-0.5 pl-2 outline-none focus-visible:ring-2 focus-visible:ring-current/60 sm:hidden"
     >
-      <span className="flex w-[112px] items-center gap-2">
-        <span className="nav-here-dot size-1.5 shrink-0 rounded-full" />
+      <span className="flex w-[104px] items-center">
         <span className="relative flex h-[18px] min-w-0 flex-1 items-center overflow-hidden font-mono text-[10.5px] font-medium tracking-[0.14em] uppercase">
           <span key={open ? 'menu' : label} className="here-roll truncate">
             {open ? 'Close' : label}
